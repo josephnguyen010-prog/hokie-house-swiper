@@ -1,0 +1,59 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}
+My Store - Products
+{% endblock title %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-xl-9 col-lg-10 mx-auto">
+            <div class="bg-faded rounded p-5">
+                <h2 class="section-heading mb-4">
+                    <span class="section-heading-upper">Browse</span>
+                    <span class="section-heading-lower">Products by Supplier</span>
+                </h2>
+
+                <div class="mb-3">
+                    <label for="sid" class="form-label">Supplier</label>
+                    <select id="sid" class="form-control">
+                        <option value="">-- choose a supplier --</option>
+                        {% for supplier in suppliers %}
+                            {% if supplier.SupplierID == sid %}
+                                <option value="{{ supplier.SupplierID }}" selected>{{ supplier.CompanyName }}</option>
+                            {% else %}
+                                <option value="{{ supplier.SupplierID }}">{{ supplier.CompanyName }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div id="placeholder"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    //Ajax
+    document.addEventListener("DOMContentLoaded", init);
+    function init(){
+        document.getElementById("sid").addEventListener("change", loadTable);
+        // load the table right away if a supplier is already selected (from the session)
+        if (document.getElementById("sid").value != "") {
+            loadTable();
+        }
+    }
+    function loadTable(){
+        var sid = document.getElementById('sid').value;
+        fetch("/searchProducts?sid="+sid,
+            {
+                method: "GET",
+            }).then(response => response.text()).then(data => {
+                document.getElementById("placeholder").innerHTML = data;
+            }).catch(error => {
+                console.error(error);
+            })
+    }
+</script>
+{% endblock content %}

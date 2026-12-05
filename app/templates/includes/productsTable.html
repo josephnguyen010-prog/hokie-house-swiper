@@ -1,0 +1,22 @@
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Product</th>
+            <th>Unit Price</th>
+            <th>In Stock</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in products %}
+            <tr>
+                <td>{{ p['ProductID'] }}</td>
+                <td>{{ p['ProductName'] }}</td>
+                <td>{{ p['UnitPrice'] }}</td>
+                <td>{{ p['UnitsInStock'] }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">No products for this supplier</td></tr>
+        {% endfor %}
+    </tbody>
+</table>

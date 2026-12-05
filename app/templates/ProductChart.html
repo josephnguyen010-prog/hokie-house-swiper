@@ -1,0 +1,48 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}
+My Store - Product Chart
+{% endblock title %}
+
+{% block javascripts %}
+<!-- Include the FusionCharts core library -->
+<script src="https://cdn.fusioncharts.com/fusioncharts/latest/fusioncharts.js"></script>
+<!-- Include the fusion theme (swap "fusion" for gammel, candy, or umber to change themes) -->
+<script src="https://cdn.fusioncharts.com/fusioncharts/latest/themes/fusioncharts.theme.fusion.js"></script>
+{% endblock javascripts %}
+
+{% block content %}
+<div class="container">
+    <div class="bg-faded rounded p-5">
+        <div id="chart-container"></div>
+    </div>
+</div>
+
+<script>
+    // parse the json string passed from views.py into a JavaScript object
+    var importedData = JSON.parse({{ chartData | tojson | safe }});
+
+    const dataSource = {
+        chart: {
+            caption: "Units in Stock per Product",
+            subcaption: "All Products",
+            xaxisname: "Product Name",
+            yaxisname: "Number of instock units",
+            theme: "fusion"
+        },
+        data: importedData
+    };
+
+    FusionCharts.ready(function () {
+        var myChart = new FusionCharts({
+            type: "bar2d",
+            renderAt: "chart-container",
+            width: "100%",
+            // give each product bar enough room to be readable
+            height: Math.max(400, importedData.length * 22),
+            dataFormat: "json",
+            dataSource
+        }).render();
+    });
+</script>
+{% endblock content %}
