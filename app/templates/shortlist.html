@@ -11,6 +11,10 @@
                     <span class="section-heading-upper">{{ current_student.display_name }}'s</span>
                     <span class="section-heading-lower">Shortlist</span>
                 </h2>
+                {% if groups %}
+                <p class="mb-4"><a class="btn btn-like" href="{{ url_for('decide_for_me') }}">Decide for me</a>
+                    <span class="small ms-2">Can't choose? I'll pick one of your Likes at random.</span></p>
+                {% endif %}
                 {% for g in groups %}
                 <div class="shortlist-group mb-3{% if loop.first %} top-pick{% endif %}" data-location="{{ g.name }}" data-like-count="{{ g.dishes|length }}">
                     <h3 class="h4 mb-2">

@@ -1,6 +1,6 @@
 # 13 - Decide for me
 
-Status: open
+Status: done
 Type: AFK
 PRD stories: 33a, 33b
 
@@ -10,11 +10,11 @@ The Shortlist gets a "Decide for me" button. It shows one Dish picked at random 
 
 ## Acceptance criteria
 
-- [ ] The Shortlist page shows a "Decide for me" button when the Student has Likes.
-- [ ] The pick is always one of the current Student's Likes, never a Pass or another Student's Like.
-- [ ] The pick page shows the Dish's name, Location, Area and price, and offers "Pick again".
-- [ ] With no Likes, the Student is returned to the Shortlist with a message.
-- [ ] Without a current Student, the page asks for one.
+- [x] The Shortlist page shows a "Decide for me" button when the Student has Likes.
+- [x] The pick is always one of the current Student's Likes, never a Pass or another Student's Like.
+- [x] The pick page shows the Dish's name, Location, Area and price, and offers "Pick again".
+- [x] With no Likes, the Student is returned to the Shortlist with a message.
+- [x] Without a current Student, the page asks for one.
 
 ## Blocked by
 

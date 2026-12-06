@@ -512,3 +512,19 @@ def reset_swipes():
 @app.errorhandler(404)
 def not_found(error):
     return render_template('page-404.html'), 404
+
+
+@app.route('/shortlist/decide')
+@requires_student
+def decide_for_me():
+    """Pick one of the current Student's liked Dishes at random."""
+    dish = query_one(
+        DISH_COLUMNS
+        + " JOIN swipe w ON w.dish_id = d.dish_id AND w.student_id = %s AND w.verdict = 'Like'"
+        + DISH_GROUP + " ORDER BY RAND() LIMIT 1",
+        (current_student()['student_id'],),
+    )
+    if dish is None:
+        flash("Like some Dishes first, then I can decide for you.", 'info')
+        return redirect(url_for('shortlist'))
+    return render_template('decide.html', dish=dish)

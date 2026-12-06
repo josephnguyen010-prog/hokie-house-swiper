@@ -1,0 +1,27 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Decide for me{% endblock title %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-xl-7 col-lg-8 mx-auto">
+            <div class="bg-faded dish-card text-center" data-pick-id="{{ dish.dish_id }}">
+                <h2 class="section-heading mb-3">
+                    <span class="section-heading-upper">Tonight you're eating</span>
+                    <span class="section-heading-lower">{{ dish.name }}</span>
+                </h2>
+                <p class="mb-2">at <a href="{{ url_for('location_detail', location_id=dish.location_id) }}"><strong>{{ dish.location_name }}</strong></a>
+                    <span class="area-badge">{{ dish.area }}</span></p>
+                <p class="price mb-2">{{ dish.price|money }}</p>
+                <p>{{ dish.description }}</p>
+                <p>{% for t in (dish.tags or '').split(', ') if t %}<span class="tag-badge">{{ t }}</span>{% endfor %}</p>
+                <div class="swipe-buttons d-flex justify-content-center gap-3 mt-4">
+                    <a class="btn btn-pass" href="{{ url_for('shortlist') }}">Back to Shortlist</a>
+                    <a class="btn btn-like" href="{{ url_for('decide_for_me') }}">Pick again</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
