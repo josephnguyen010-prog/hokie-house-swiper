@@ -58,3 +58,25 @@ def test_invalid_rent_and_bed_values_are_ignored(client, db):
         resp = client.get("/deck" + query)
         assert resp.status_code == 200
         assert "No Floor plans match" not in resp.get_data(as_text=True)
+
+
+def test_the_price_filter_is_easy_to_find(client):
+    from conftest import choose_student
+    choose_student(client, 1)
+    page = client.get("/deck").get_data(as_text=True)
+    assert '<label for="f-max-rent">Max price per month</label>' in page
+    assert 'class="price-prefix"' in page
+    for p in (500, 600, 700, 800):
+        assert f'data-price="{p}"' in page
+
+
+def test_the_filters_button_shows_the_price_limit(client):
+    from conftest import choose_student
+    choose_student(client, 1)
+    page = client.get("/deck?max_rent=600").get_data(as_text=True)
+    assert "<summary>Filters · under $600</summary>" in page
+    assert 'data-price="600" aria-pressed="true"' in page
+    page = client.get("/deck?max_rent=600&beds=4&commute=Bus+route").get_data(as_text=True)
+    assert "<summary>Filters · under $600 · 2 more</summary>" in page
+    page = client.get("/deck?beds=4").get_data(as_text=True)
+    assert "<summary>Filters · 1 on</summary>" in page

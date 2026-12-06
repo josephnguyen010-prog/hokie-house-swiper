@@ -7,7 +7,8 @@
     {% set n = filters.amenity|length + (1 if filters.commute else 0) + (1 if filters.home_type else 0) + (1 if filters.max_rent else 0) + (1 if filters.beds else 0) %}
     <div class="deck-bar">
     <details class="filters">
-        <summary>Filters{% if n %} · {{ n }} on{% endif %}</summary>
+        {% set others = n - (1 if filters.max_rent else 0) %}
+        <summary>Filters{% if filters.max_rent %} · under {{ filters.max_rent|money }}{% endif %}{% if others %} · {{ others }}{{ ' more' if filters.max_rent else ' on' }}{% endif %}</summary>
         <form method="get" action="{{ url_for('deck') }}" class="filter-form">
             <fieldset>
                 <legend>Must have</legend>
@@ -29,22 +30,25 @@
                 <option value="{{ t }}" {% if filters.home_type == t %}selected{% endif %}>{{ t }}</option>
                 {% endfor %}
             </select>
-            <div class="field-row">
-                <div>
-                    <label for="f-max-rent">Max rent / person</label>
-                    <input class="form-control" type="number" inputmode="numeric" name="max_rent" id="f-max-rent"
-                           min="1" step="1" placeholder="Any" value="{{ filters.max_rent or '' }}">
-                </div>
-                <div>
-                    <label for="f-beds">Bedrooms</label>
-                    <select class="form-select" name="beds" id="f-beds">
-                        <option value="" {% if not filters.beds %}selected{% endif %}>Any</option>
-                        {% for n in range(1, 7) %}
-                        <option value="{{ n }}" {% if filters.beds == n %}selected{% endif %}>{{ n }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
+            <label for="f-max-rent">Max price per month</label>
+            <div class="price-field">
+                <span class="price-prefix" aria-hidden="true">$</span>
+                <input class="form-control" type="number" inputmode="numeric" name="max_rent" id="f-max-rent"
+                       min="1" step="1" placeholder="Any price" value="{{ filters.max_rent or '' }}" aria-describedby="f-max-rent-note">
             </div>
+            <p class="field-note" id="f-max-rent-note">Per person</p>
+            <div class="price-picks" role="group" aria-label="Quick price limits">
+                {% for p in [500, 600, 700, 800] %}
+                <button type="button" class="price-pick" data-price="{{ p }}" aria-pressed="{{ 'true' if filters.max_rent == p else 'false' }}">${{ p }}</button>
+                {% endfor %}
+            </div>
+            <label for="f-beds">Bedrooms</label>
+            <select class="form-select" name="beds" id="f-beds">
+                <option value="" {% if not filters.beds %}selected{% endif %}>Any</option>
+                {% for n in range(1, 7) %}
+                <option value="{{ n }}" {% if filters.beds == n %}selected{% endif %}>{{ n }}</option>
+                {% endfor %}
+            </select>
             <div class="form-actions">
                 <button class="btn btn-primary" type="submit">Apply</button>
                 {% if n %}<a class="btn btn-quiet" href="{{ url_for('deck') }}">Clear</a>{% endif %}

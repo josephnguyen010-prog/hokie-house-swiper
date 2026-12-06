@@ -153,3 +153,23 @@
     paint(0);
   });
 })();
+
+// The filters work even when no card is showing (nothing matches), so this stands alone.
+(function () {
+  "use strict";
+  // Quick price picks fill in the max price; tapping the chosen one again clears it.
+  var priceInput = document.getElementById("f-max-rent");
+  var picks = Array.prototype.slice.call(document.querySelectorAll(".price-pick"));
+  function markPicks() {
+    picks.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-price") === priceInput.value)); });
+  }
+  if (priceInput) {
+    picks.forEach(function (b) {
+      b.addEventListener("click", function () {
+        priceInput.value = priceInput.value === b.getAttribute("data-price") ? "" : b.getAttribute("data-price");
+        markPicks();
+      });
+    });
+    priceInput.addEventListener("input", markPicks);
+  }
+})();
