@@ -310,7 +310,9 @@ def validate_dish(form, dish_id=None):
     price, price_error = parse_price(form['price'])
     if price_error:
         errors.append(price_error)
-    if len(form['description']) > 500:
+    if not form['description']:
+        errors.append("Please enter a description, including anything people with allergies should know.")
+    elif len(form['description']) > 500:
         errors.append("Descriptions must be 500 characters or fewer.")
     if location and form['name'] and query_one(
             "SELECT dish_id FROM dish WHERE location_id = %s AND name = %s AND dish_id <> %s",
@@ -345,7 +347,7 @@ def dish_form(dish=None):
         if not errors:
             valid_tag_ids = {t['tag_id'] for t in tags}
             tag_ids = sorted({int(t) for t in form['tags'] if t.isdigit() and int(t) in valid_tag_ids})
-            values = (int(form['location_id']), form['name'], price, form['description'] or None)
+            values = (int(form['location_id']), form['name'], price, form['description'])
             try:
                 with transaction():
                     if dish:

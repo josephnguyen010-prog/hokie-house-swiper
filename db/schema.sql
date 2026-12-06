@@ -25,7 +25,7 @@ CREATE TABLE dish (
     location_id INT NOT NULL,
     name        VARCHAR(100) NOT NULL,
     price       DECIMAL(5, 2) NOT NULL,
-    description VARCHAR(500) NULL,
+    description VARCHAR(500) NOT NULL,  -- required, so Students with allergies can check
     CONSTRAINT fk_dish_location FOREIGN KEY (location_id)
         REFERENCES location (location_id) ON DELETE RESTRICT,
     CONSTRAINT uq_dish_name_per_location UNIQUE (location_id, name),

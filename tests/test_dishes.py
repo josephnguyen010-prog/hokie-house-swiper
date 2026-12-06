@@ -30,9 +30,22 @@ def test_adding_a_valid_dish_saves_it_with_tags(client, db):
     assert [t["tag_id"] for t in tags] == [1, 2]
 
 
-def test_description_is_optional(client, db):
-    client.post("/dishes/new", data=form(description=""))
-    assert db("SELECT * FROM dish WHERE name = 'Veggie Sub' AND description IS NULL")
+def test_description_is_required_for_people_with_allergies(client, db):
+    for blank in ("", "   "):
+        page = client.post("/dishes/new", data=form(description=blank)).get_data(as_text=True)
+        assert "Please enter a description" in page
+    assert dish_count(db) == 40
+
+
+def test_editing_to_an_empty_description_is_rejected(client, db):
+    page = client.post("/dishes/2/edit", data=form(name="Margherita Flatbread", location_id="1",
+                                                   description="")).get_data(as_text=True)
+    assert "Please enter a description" in page
+    assert db("SELECT description FROM dish WHERE dish_id = 2")[0]["description"]
+
+
+def test_every_seeded_dish_has_a_description(db):
+    assert not db("SELECT * FROM dish WHERE description IS NULL OR TRIM(description) = ''")
 
 
 @pytest.mark.parametrize("overrides, message", [

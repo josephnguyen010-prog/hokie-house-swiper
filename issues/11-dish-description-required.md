@@ -1,6 +1,6 @@
 # 11 - Dish descriptions are required
 
-Status: open
+Status: done
 Type: AFK
 PRD stories: 42a, 43
 
@@ -10,10 +10,10 @@ A Dish can no longer be saved without a description, so Students with allergies 
 
 ## Acceptance criteria
 
-- [ ] Adding a Dish with an empty or blank description shows a message and saves nothing.
-- [ ] Editing a Dish to an empty description is rejected the same way.
-- [ ] The schema declares the description as required.
-- [ ] Every seeded Dish has a description.
+- [x] Adding a Dish with an empty or blank description shows a message and saves nothing.
+- [x] Editing a Dish to an empty description is rejected the same way.
+- [x] The schema declares the description as required.
+- [x] Every seeded Dish has a description.
 
 ## Blocked by
 
