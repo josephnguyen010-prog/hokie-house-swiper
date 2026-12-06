@@ -1,6 +1,6 @@
 # 14 - Seed data with real campus and downtown places
 
-Status: open
+Status: done
 Type: AFK
 PRD stories: 50
 
@@ -10,11 +10,11 @@ Replace the demo Locations with real ones: campus dining venues (D2 at Dietrick,
 
 ## Acceptance criteria
 
-- [ ] 8 real Locations, 4 per Area, and 40 Dishes, each with a description.
-- [ ] The same Dish name appears at two Locations at least once, to show that case.
-- [ ] Every Tag has Dishes, and each Student's Shortlist has Likes at several Locations.
-- [ ] The seed file and README note that prices are approximate and Tags should be confirmed with the restaurant.
-- [ ] All tests pass against the new data.
+- [x] 8 real Locations, 4 per Area, and 40 Dishes, each with a description.
+- [x] The same Dish name appears at two Locations at least once, to show that case.
+- [x] Every Tag has Dishes, and each Student's Shortlist has Likes at several Locations.
+- [x] The seed file and README note that prices are approximate and Tags should be confirmed with the restaurant.
+- [x] All tests pass against the new data.
 
 ## Blocked by
 

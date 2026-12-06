@@ -16,7 +16,7 @@ def dish_count(db):
 
 def test_dishes_page_lists_location_area_price_and_tags(client):
     page = client.get("/dishes").get_data(as_text=True)
-    assert "Falafel Wrap" in page
+    assert "Falafel Bowl" in page
     assert "Owens Food Court" in page
     assert "$7.25" in page
     assert "Halal" in page
@@ -45,7 +45,7 @@ def test_description_is_optional(client, db):
     ({"price": "NaN"}, "Price must be a number"),
     ({"location_id": ""}, "Please choose a Location."),
     ({"location_id": "999"}, "Please choose a Location."),
-    ({"name": "Falafel Wrap"}, "already has a Dish called"),
+    ({"name": "Falafel Bowl"}, "already has a Dish called"),
     ({"name": "q" * 101}, "100 characters or fewer"),
 ])
 def test_invalid_dish_is_rejected_with_message(client, db, overrides, message):
@@ -70,8 +70,8 @@ def test_boundary_prices_are_accepted(client, db):
 
 
 def test_same_name_at_a_different_location_is_accepted(client, db):
-    client.post("/dishes/new", data=form(name="Falafel Wrap", location_id="5"))
-    assert len(db("SELECT * FROM dish WHERE name = 'Falafel Wrap'")) == 2
+    client.post("/dishes/new", data=form(name="Falafel Bowl", location_id="5"))
+    assert len(db("SELECT * FROM dish WHERE name = 'Falafel Bowl'")) == 2
 
 
 def test_editing_moves_location_and_changes_tags(client, db):

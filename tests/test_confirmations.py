@@ -16,7 +16,7 @@ def test_names_with_quotes_cannot_break_the_confirm_script(client):
 
 
 def test_location_with_apostrophe_still_asks_for_confirmation(client):
-    page = client.get("/locations/5").get_data(as_text=True)   # Benny Marzano's
+    page = client.get("/locations/6").get_data(as_text=True)   # Gillie's
     assert len(confirm_handlers(page)) == 1
 
 

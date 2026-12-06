@@ -7,10 +7,10 @@ def test_locations_page_lists_area_and_dish_count(client):
 
 
 def test_location_page_lists_its_dishes(client):
-    page = client.get("/locations/6").get_data(as_text=True)
+    page = client.get("/locations/5").get_data(as_text=True)
     assert "Fish Tacos" in page
     assert "Chips and Queso" in page
-    assert "Garlic Knots" not in page
+    assert "Tofu Scramble" not in page
 
 
 def test_missing_location_is_404(client):

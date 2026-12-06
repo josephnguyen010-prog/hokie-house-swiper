@@ -74,4 +74,6 @@ python -m venv .venv
 ## Credits
 
 Based on the AppSeed Flask template used in class. The idea is inspired by a "swipe on dining hall food" project for
-another university; no code from it is used. Dish names and prices in the seed data are illustrative.
+another university; no code from it is used. The seed data uses real campus dining venues and downtown Blacksburg
+restaurants, but Dishes are typical of each place, prices are approximate, and Tags are illustrative. Always confirm
+allergens with the restaurant.
