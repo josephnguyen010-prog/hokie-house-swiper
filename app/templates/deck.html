@@ -1,4 +1,5 @@
 {% extends "layouts/base.html" %}
+{% from "macros.html" import drawing %}
 {% block title %}Deck{% endblock title %}
 {% block content %}
 <div class="screen deck-screen">
@@ -43,17 +44,17 @@
             </div>
         </form>
     </details>
-    <p class="deck-progress">{{ progress.swiped }} of {{ progress.total }} swiped · {{ progress.likes|int }} Liked</p>
+    <p class="deck-progress label">{{ progress.swiped }} of {{ progress.total }} swiped · {{ progress.likes }} Liked</p>
     </div>
 
     {% if plan %}
     <article class="plan-card" data-plan-id="{{ plan.floor_plan_id }}">
         <span class="stamp stamp-like" aria-hidden="true">Like</span>
         <span class="stamp stamp-pass" aria-hidden="true">Pass</span>
+        <div class="card-drawing">{{ drawing(plan) }}</div>
         <p class="plan-complex">{{ plan.complex_name }}</p>
         <h1 class="plan-name">{{ plan.name }}</h1>
         <p class="plan-rent"><span class="rent">{{ plan.rent|money }}</span> / person / month</p>
-        <div class="rooms" aria-hidden="true">{% for _ in range(plan.beds) %}<i class="room"></i>{% endfor %}</div>
         <ul class="plan-facts">
             <li>{{ plan.beds }} bed</li>
             <li>{{ plan.baths|baths }} bath</li>
@@ -92,22 +93,41 @@
     </div>
     {% endif %}
 </div>
-<aside class="deck-rail" aria-label="Your Shortlist so far">
-    <h2 class="section-title">Cheapest Likes so far</h2>
-    {% if top_likes %}
-    <ol class="rows">
-        {% for p in top_likes %}
-        <li class="row-item">
-            <span class="row-main"><span class="row-title">{{ p.complex_name }} · {{ p.name }}</span>
-                <span class="row-sub">{{ p.beds }} bed · {{ p.commute }}</span></span>
-            <span class="row-meta"><span class="rent">{{ p.rent|money }}</span></span>
-        </li>
-        {% endfor %}
-    </ol>
-    <p class="hint"><a href="{{ url_for('shortlist') }}">See all {{ progress.likes|int }} on your Shortlist</a></p>
-    {% else %}
-    <p class="hint">Nothing Liked yet. Floor plans you Like show up here, cheapest first.</p>
-    {% endif %}
+<aside class="deck-rail rail" aria-label="Your progress">
+    <section class="block">
+        <h2 class="label-head"><span>Progress</span><span>{{ progress.swiped }}/{{ progress.total }}</span></h2>
+        <dl class="stat-strip compact">
+            <div><dd>{{ progress.total - progress.swiped }}</dd><dt>Left</dt></div>
+            <div><dd>{{ progress.likes }}</dd><dt>Liked</dt></div>
+            <div><dd>{{ progress.roommates }}</dd><dt>Matches</dt></div>
+        </dl>
+        <span class="bar wide" aria-hidden="true"><i style="width: {{ (progress.swiped / progress.total * 100)|round(0) if progress.total else 0 }}%"></i></span>
+    </section>
+    <section class="block">
+        <h2 class="label-head"><span>Cheapest Likes so far</span><a href="{{ url_for('shortlist') }}">Shortlist</a></h2>
+        {% if top_likes %}
+        <ol class="mini-list">
+            {% for p in top_likes %}
+            <li><span class="mini">{{ drawing(p) }}</span>
+                <span class="mini-text"><span class="tile-name">{{ p.complex_name }} · {{ p.name }}</span>
+                <span class="tile-meta">{{ p.beds }} bed · {{ p.commute }}</span></span>
+                <span class="rent">{{ p.rent|money }}</span></li>
+            {% endfor %}
+        </ol>
+        {% else %}
+        <p class="empty">Nothing Liked yet. Floor plans you Like show up here, cheapest first.</p>
+        {% endif %}
+    </section>
+    <section class="block">
+        <h2 class="label-head"><span>Your Likes by commute</span></h2>
+        <ul class="bars">
+            {% for c in commutes %}{% set n = liked_by_commute.get(c, 0) %}
+            <li><span class="bar-name">{{ c }}</span>
+                <span class="bar" aria-hidden="true"><i style="width: {{ (n / progress.likes * 100)|round(0) if progress.likes else 0 }}%"></i></span>
+                <span class="bar-value">{{ n }}</span></li>
+            {% endfor %}
+        </ul>
+    </section>
 </aside>
 </div>
 {% endblock content %}

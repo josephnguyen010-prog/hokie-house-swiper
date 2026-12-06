@@ -1,20 +1,81 @@
 {% extends "layouts/base.html" %}
+{% from "macros.html" import plan_tile %}
 {% block title %}Home{% endblock title %}
 {% block content %}
 <div class="screen">
-    <header class="screen-head stacked">
-        <h1>Where should you live next year?</h1>
-        <p class="lede">Swipe through Blacksburg floor plans one at a time. Your Likes become a Shortlist, cheapest first, and Roommate match shows the places you and a roommate both want to tour.</p>
-    </header>
-    <dl class="catalog-counts">
-        <div><dt>In the Catalog</dt><dd>{{ counts.complexes }} Complexes</dd></div>
-        <div><dt>To swipe on</dt><dd>{{ counts.floor_plans }} Floor plans</dd></div>
-        <div><dt>Swiping</dt><dd>{{ counts.students }} Students</dd></div>
-    </dl>
-    <div class="form-actions">
-        <a class="btn btn-like btn-lg" href="{{ url_for('deck') }}">Start swiping</a>
-        <a class="btn btn-quiet btn-lg" href="{{ url_for('complexes') }}">Browse Complexes</a>
+    <section class="profile-head">
+        {% if current_student %}
+        <span class="avatar" aria-hidden="true">{{ current_student.display_name[:2] }}</span>
+        <div class="profile-name">
+            <h1>{{ current_student.display_name }}</h1>
+            <p class="label">Looking for a place in Blacksburg</p>
+        </div>
+        <dl class="stat-strip">
+            <div><dd>{{ mine.swiped }}</dd><dt>Swiped</dt></div>
+            <div><dd>{{ mine.total - mine.swiped }}</dd><dt>Left to swipe</dt></div>
+            <div><dd>{{ mine.likes }}</dd><dt>Liked</dt></div>
+            <div><dd>{{ mine.roommates }}</dd><dt>Roommate matches</dt></div>
+        </dl>
+        {% else %}
+        <div class="profile-name">
+            <h1>Where should you live next year?</h1>
+            <p class="lede">Swipe through Blacksburg floor plans one at a time. Your Likes become a Shortlist, cheapest first, and Roommate match shows the places you and a roommate both want to tour.</p>
+        </div>
+        {% endif %}
+    </section>
+    <p class="catalog-line">{{ counts.complexes }} Complexes · {{ counts.floor_plans }} Floor plans · {{ counts.students }} Students</p>
+
+    <div class="with-rail">
+        <div>
+            {% if current_student %}
+            <section class="block">
+                <h2 class="label-head"><span>Your cheapest Likes</span><a href="{{ url_for('shortlist') }}">Shortlist</a></h2>
+                {% if likes %}
+                <ul class="tile-grid">
+                    {% for p in likes %}<li class="tile">{{ plan_tile(p) }}</li>{% endfor %}
+                </ul>
+                {% else %}
+                <p class="empty">Nothing Liked yet. <a href="{{ url_for('deck') }}">Start swiping</a> and your Likes land here, cheapest first.</p>
+                {% endif %}
+            </section>
+            {% endif %}
+            <section class="block">
+                <h2 class="label-head"><span>Cheapest in the Catalog</span><a href="{{ url_for('floor_plans') }}">All Floor plans</a></h2>
+                <ul class="tile-grid">
+                    {% for p in cheapest %}
+                    <li class="tile"><a class="tile-link" href="{{ url_for('complex_detail', complex_id=p.complex_id) }}">{{ plan_tile(p) }}</a></li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% if not current_student %}
+            <div class="form-actions">
+                <a class="btn btn-like btn-lg" href="{{ url_for('deck') }}">Start swiping</a>
+                <a class="btn btn-quiet btn-lg" href="{{ url_for('complexes') }}">Browse Complexes</a>
+            </div>
+            {% endif %}
+        </div>
+        <aside class="rail">
+            <section class="block">
+                <h2 class="label-head"><span>By commute</span><span>{{ counts.floor_plans }}</span></h2>
+                <ul class="bars">
+                    {% for c in commutes %}
+                    <li>
+                        <span class="bar-name">{{ c.commute }}</span>
+                        <span class="bar" aria-hidden="true"><i style="width: {{ (c.plans / most * 100)|round(0) }}%"></i></span>
+                        <span class="bar-value">{{ c.plans }} from {{ c.from_rent|money }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </section>
+            <section class="block">
+                <h2 class="label-head"><span>How it works</span></h2>
+                <ol class="steps">
+                    <li><b>Swipe.</b> Drag a card right to Like, left to Pass.</li>
+                    <li><b>Shortlist.</b> Your Likes, cheapest first.</li>
+                    <li><b>Match.</b> The places you and a roommate both Liked.</li>
+                </ol>
+            </section>
+        </aside>
     </div>
-    <p class="hint">Rents and Amenities are demo data. Confirm them with each Complex before you sign.</p>
 </div>
 {% endblock content %}

@@ -1,0 +1,20 @@
+{# A schematic floor plan, drawn from the plan's beds and baths. #}
+{% macro drawing(plan) -%}
+<svg class="plan-drawing" viewBox="0 0 240 150" role="img" aria-label="{{ plan.beds }} bedroom, {{ plan.baths|baths }} bath layout">
+    <rect class="shell" x="2" y="2" width="236" height="146" />
+    {% for r in plan_rooms(plan.beds, plan.baths) -%}
+    <g class="room {{ r.kind }}"><rect x="{{ r.x }}" y="{{ r.y }}" width="{{ r.w }}" height="{{ r.h }}" /><text x="{{ r.x + r.w / 2 }}" y="{{ r.y + r.h / 2 + 3 }}">{{ r.label }}</text></g>
+    {%- endfor %}
+</svg>
+{%- endmacro %}
+
+{# One Floor plan as a card in a grid: the drawing, then the facts. #}
+{% macro plan_tile(p, show_address=false) -%}
+<div class="tile-drawing">{{ drawing(p) }}</div>
+<div class="tile-head">
+    <span class="tile-name">{{ p.complex_name }} · {{ p.name }}</span>
+    <span class="rent">{{ p.rent|money }}</span>
+</div>
+<p class="tile-meta">{{ p.beds }} bed · {{ p.baths|baths }} bath · <span class="commute commute-{{ p.commute|lower|replace(' ', '-') }}">{{ p.commute }}</span></p>
+{% if show_address %}<p class="tile-meta">{{ p.address }}</p>{% endif %}
+{%- endmacro %}

@@ -1,4 +1,5 @@
 {% extends "layouts/base.html" %}
+{% from "macros.html" import plan_tile %}
 {% block title %}Floor plans{% endblock title %}
 {% block content %}
 <div class="screen">
@@ -6,27 +7,24 @@
         <h1>Floor plans</h1>
         <a class="btn btn-primary" href="{{ url_for('floor_plan_new') }}">Add a Floor plan</a>
     </header>
-    <ul class="rows">
+    {% if plans %}
+    <ul class="tile-grid">
     {% for f in plans %}
-        <li class="row-item">
-            <span class="row-main">
-                <strong>{{ f.complex_name }} · {{ f.name }}</strong>
-                <span class="row-sub">{{ f.beds }} bed · {{ f.baths|baths }} bath ·
-                    <span class="commute commute-{{ f.commute|lower|replace(' ', '-') }}">{{ f.commute }}</span></span>
-                <span class="amenities">{% for a in (f.amenities or '').split(', ') if a %}<span class="amenity">{{ a }}</span>{% endfor %}</span>
-            </span>
-            <span class="row-meta">
-                <span class="rent">{{ f.rent|money }}</span>
-                <a class="btn btn-quiet btn-sm" href="{{ url_for('floor_plan_edit', floor_plan_id=f.floor_plan_id) }}">Edit</a>
+        <li class="tile">
+            {{ plan_tile(f) }}
+            {% if f.amenities %}<p class="amenities">{% for a in f.amenities.split(', ') %}<span class="amenity">{{ a }}</span>{% endfor %}</p>{% endif %}
+            <div class="tile-actions">
+                <a class="btn btn-text" href="{{ url_for('floor_plan_edit', floor_plan_id=f.floor_plan_id) }}">Edit</a>
                 <form class="inline-form" method="post" action="{{ url_for('floor_plan_delete', floor_plan_id=f.floor_plan_id) }}"
                       onsubmit='return confirm({{ ("Delete " ~ f.complex_name ~ " " ~ f.name ~ "? Every Swipe on it is deleted too.")|tojson }});'>
-                    <button class="btn btn-danger-quiet btn-sm" type="submit">Delete</button>
+                    <button class="btn btn-text danger" type="submit">Delete</button>
                 </form>
-            </span>
+            </div>
         </li>
-    {% else %}
-        <li class="empty">No Floor plans yet.</li>
     {% endfor %}
     </ul>
+    {% else %}
+    <p class="empty">No Floor plans yet.</p>
+    {% endif %}
 </div>
 {% endblock content %}

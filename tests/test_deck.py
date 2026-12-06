@@ -140,3 +140,15 @@ def test_deck_loads_the_drag_script_and_hints_but_keeps_its_buttons(client):
     assert 'class="stamp stamp-like"' in page and 'class="stamp stamp-pass"' in page
     assert ">Like<" in page and ">Pass<" in page
     assert client.get("/static/js/swipe.js").status_code == 200
+
+
+def test_card_draws_the_floor_plan_from_its_beds_and_baths(client, db):
+    import math
+    choose_student(client, 1)
+    for _ in range(6):
+        page = client.get("/deck").get_data(as_text=True)
+        plan = db("SELECT beds, baths FROM floor_plan WHERE floor_plan_id = %s", (shown_plan_id(page),))[0]
+        card = re.search(r'<article class="plan-card".*?</article>', page, re.S).group(0)
+        drawing = re.search(r'<svg class="plan-drawing".*?</svg>', card, re.S).group(0)
+        assert drawing.count('class="room bed"') == plan["beds"]
+        assert drawing.count('class="room bath') == math.ceil(plan["baths"])

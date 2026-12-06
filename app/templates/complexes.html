@@ -1,4 +1,5 @@
 {% extends "layouts/base.html" %}
+{% from "macros.html" import drawing %}
 {% block title %}Complexes{% endblock title %}
 {% block content %}
 <div class="screen">
@@ -6,17 +7,20 @@
         <h1>Complexes</h1>
         <a class="btn btn-primary" href="{{ url_for('complex_new') }}">Add a Complex</a>
     </header>
-    <ul class="rows">
+    {% set ns = namespace(last=None) %}
+    <ul class="complex-list">
     {% for c in complexes %}
-        <li class="row-item">
-            <a class="row-main" href="{{ url_for('complex_detail', complex_id=c.complex_id) }}">
-                <strong>{{ c.name }}</strong>
-                <span class="row-sub">{{ c.address }}</span>
+        {% if c.commute != ns.last %}{% set ns.last = c.commute %}<li class="group-head">{{ c.commute }}</li>{% endif %}
+        <li class="complex-row">
+            <a class="complex-main" href="{{ url_for('complex_detail', complex_id=c.complex_id) }}">
+                <span class="complex-name">{{ c.name }}</span>
+                <span class="tile-meta">{{ c.address }}</span>
+                <span class="tile-meta"><span class="commute commute-{{ c.commute|lower|replace(' ', '-') }}">{{ c.commute }}</span> ·
+                    <span data-plan-count="{{ c.plan_count }}">{{ c.plan_count }} plans{% if c.from_rent %} from <span class="rent">{{ c.from_rent|money }}</span>{% endif %}</span></span>
             </a>
-            <span class="row-meta">
-                <span class="commute commute-{{ c.commute|lower|replace(' ', '-') }}">{{ c.commute }}</span>
-                <span data-plan-count="{{ c.plan_count }}">{{ c.plan_count }} plans{% if c.from_rent %} from {{ c.from_rent|money }}{% endif %}</span>
-            </span>
+            <a class="mini-plans" href="{{ url_for('complex_detail', complex_id=c.complex_id) }}" tabindex="-1" aria-hidden="true">
+                {% for p in plans.get(c.complex_id, [])[:4] %}<span class="mini">{{ drawing(p) }}<span>{{ p.name }}</span></span>{% endfor %}
+            </a>
         </li>
     {% else %}
         <li class="empty">No Complexes yet.</li>

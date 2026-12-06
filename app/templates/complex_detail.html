@@ -1,4 +1,5 @@
 {% extends "layouts/base.html" %}
+{% from "macros.html" import drawing %}
 {% block title %}{{ complex.name }}{% endblock title %}
 {% block content %}
 <div class="screen">
@@ -15,15 +16,16 @@
             </form>
         </div>
     </header>
-    <div class="section-head"><h2 class="section-title">Floor plans ({{ plans|length }})</h2>
+    <div class="section-head"><h2 class="label-head flush"><span>Floor plans · {{ plans|length }}</span></h2>
         <a class="btn btn-quiet" href="{{ url_for('floor_plan_new', complex_id=complex.complex_id) }}">Add a Floor plan</a></div>
-    <ul class="rows">
+    <ul class="tile-grid">
     {% for f in plans %}
-        <li class="row-item">
-            <span class="row-main"><strong>{{ f.name }}</strong>
-                <span class="row-sub">{{ f.beds }} bed · {{ f.baths|baths }} bath · {{ f.description }}</span></span>
-            <span class="row-meta"><span class="rent">{{ f.rent|money }}</span>
-                <a class="btn btn-quiet btn-sm" href="{{ url_for('floor_plan_edit', floor_plan_id=f.floor_plan_id) }}">Edit</a></span>
+        <li class="tile">
+            <div class="tile-drawing">{{ drawing(f) }}</div>
+            <div class="tile-head"><span class="tile-name">{{ f.name }}</span><span class="rent">{{ f.rent|money }}</span></div>
+            <p class="tile-meta">{{ f.beds }} bed · {{ f.baths|baths }} bath</p>
+            <p class="tile-desc">{{ f.description }}</p>
+            <div class="tile-actions"><a class="btn btn-text" href="{{ url_for('floor_plan_edit', floor_plan_id=f.floor_plan_id) }}">Edit</a></div>
         </li>
     {% else %}
         <li class="empty">No Floor plans yet.</li>

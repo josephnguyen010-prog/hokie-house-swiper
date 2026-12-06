@@ -96,7 +96,31 @@ def index():
         "       (SELECT COUNT(*) FROM floor_plan) AS floor_plans,"
         "       (SELECT COUNT(*) FROM student) AS students"
     )
-    return render_template('index.html', counts=counts)
+    student = current_student()
+    mine, likes = None, []
+    if student:
+        mine = student_stats(student['student_id'])
+        likes = query(PLAN_COLUMNS + " JOIN swipe w ON w.floor_plan_id = f.floor_plan_id"
+                      " WHERE w.student_id = %s AND w.verdict = 'Like'" + PLAN_GROUP + " ORDER BY f.rent, c.name, f.name"
+                      " LIMIT 4", (student['student_id'],))
+    cheapest = query(PLAN_COLUMNS + PLAN_GROUP + " ORDER BY f.rent, c.name, f.name LIMIT 4")
+    commutes = query("SELECT c.commute, COUNT(f.floor_plan_id) AS plans, MIN(f.rent) AS from_rent"
+                     " FROM complex c JOIN floor_plan f ON f.complex_id = c.complex_id"
+                     " GROUP BY c.commute ORDER BY FIELD(c.commute, 'Walk to campus', 'Bus route', 'Car needed')")
+    return render_template('index.html', counts=counts, mine=mine, likes=likes, cheapest=cheapest,
+                           commutes=commutes, most=max((c['plans'] for c in commutes), default=1))
+
+
+def student_stats(student_id):
+    """Swiped, Liked and roommate-match counts for one Student."""
+    return query_one(
+        "SELECT (SELECT COUNT(*) FROM floor_plan) AS total,"
+        "       (SELECT COUNT(*) FROM swipe WHERE student_id = %s) AS swiped,"
+        "       (SELECT COUNT(*) FROM swipe WHERE student_id = %s AND verdict = 'Like') AS likes,"
+        "       (SELECT COUNT(DISTINCT theirs.student_id) FROM swipe mine JOIN swipe theirs"
+        "          ON theirs.floor_plan_id = mine.floor_plan_id AND theirs.student_id <> mine.student_id"
+        "         WHERE mine.student_id = %s AND mine.verdict = 'Like' AND theirs.verdict = 'Like') AS roommates",
+        (student_id, student_id, student_id))
 
 
 # ---------------------------------------------------------------- Students
@@ -212,7 +236,10 @@ def complexes():
         " GROUP BY c.complex_id, c.name, c.address, c.commute"
         " ORDER BY FIELD(c.commute, 'Walk to campus', 'Bus route', 'Car needed'), c.name"
     )
-    return render_template('complexes.html', complexes=rows)
+    plans = {}
+    for p in query("SELECT floor_plan_id, complex_id, name, beds, baths, rent FROM floor_plan ORDER BY rent"):
+        plans.setdefault(p['complex_id'], []).append(p)
+    return render_template('complexes.html', complexes=rows, plans=plans)
 
 
 @app.route('/complexes/<int:complex_id>')
@@ -486,14 +513,18 @@ def deck():
         where, args = unswiped_plan_sql(student_id, {})
         filtered_out = query_one("SELECT COUNT(*) AS n FROM floor_plan f JOIN complex c"
                                  " ON c.complex_id = f.complex_id" + where, args)['n'] > 0
-    progress = query_one("SELECT (SELECT COUNT(*) FROM floor_plan) AS total,"
-                         " COUNT(w.floor_plan_id) AS swiped, COALESCE(SUM(w.verdict = 'Like'), 0) AS likes"
-                         " FROM swipe w WHERE w.student_id = %s", (student_id,))
+    progress = student_stats(student_id)
+    liked_by_commute = query("SELECT c.commute, COUNT(*) AS n FROM swipe w"
+                             " JOIN floor_plan f ON f.floor_plan_id = w.floor_plan_id"
+                             " JOIN complex c ON c.complex_id = f.complex_id"
+                             " WHERE w.student_id = %s AND w.verdict = 'Like' GROUP BY c.commute", (student_id,))
+    liked_by_commute = {r['commute']: r['n'] for r in liked_by_commute}
     top_likes = query(PLAN_COLUMNS + " JOIN swipe w ON w.floor_plan_id = f.floor_plan_id"
                       " WHERE w.student_id = %s AND w.verdict = 'Like'" + PLAN_GROUP + " ORDER BY f.rent, c.name, f.name"
                       " LIMIT 3", (student_id,))
     return render_template('deck.html', plan=plan, filters=filters, filtered_out=filtered_out,
-                           amenities=all_amenities(), commutes=COMMUTES, progress=progress, top_likes=top_likes)
+                           amenities=all_amenities(), commutes=COMMUTES, progress=progress, top_likes=top_likes,
+                           liked_by_commute=liked_by_commute)
 
 
 @app.route('/deck/swipe', methods=['POST'])
@@ -595,6 +626,48 @@ def match():
                       " AND theirs.student_id = %s AND theirs.verdict = 'Like'"
                       + PLAN_GROUP + CHEAPEST_FIRST, (me['student_id'], other_id))
     return render_template('match.html', others=others, other=other, plans=plans)
+
+
+# ---------------------------------------------------------------- Floor plan drawings
+
+PLAN_W, PLAN_H, WALL = 240, 150, 4
+
+
+def _row(units, y, h):
+    """Lay out (kind, label, weight) units left to right across the full width."""
+    total = sum(weight for _, _, weight in units) or 1
+    x, rooms = WALL, []
+    inner = PLAN_W - 2 * WALL
+    for kind, label, weight in units:
+        w = inner * weight / total
+        rooms.append({'kind': kind, 'label': label, 'x': round(x, 1), 'y': y, 'w': round(w, 1), 'h': h})
+        x += w
+    return rooms
+
+
+@app.template_global()
+def plan_rooms(beds, baths):
+    """A schematic floor plan drawn from beds and baths: bedrooms on the top and bottom rows,
+    the baths beside the bottom bedrooms, and the living room through the middle."""
+    beds = int(beds)
+    full = int(Decimal(baths))
+    half = Decimal(baths) - full >= Decimal('0.5')
+    top_beds = (beds + 1) // 2
+    bottom_beds = beds - top_beds
+    numbered = iter(range(1, beds + 1))
+    top = [('bed', f"Bed {next(numbered)}", 1) for _ in range(top_beds)]
+    bottom = [('bed', f"Bed {next(numbered)}", 1) for _ in range(bottom_beds)]
+    bottom += [('bath', 'Bath', 0.55) for _ in range(full)]
+    if half:
+        bottom.append(('bath half', '½', 0.35))
+    if not bottom_beds:
+        bottom.insert(0, ('kitchen', 'Kitchen', 1))
+    row_h = 52
+    mid_h = PLAN_H - 2 * WALL - 2 * row_h
+    rooms = _row(top, WALL, row_h)
+    rooms += _row([('living', 'Living', 1)], WALL + row_h, mid_h)
+    rooms += _row(bottom, WALL + row_h + mid_h, row_h)
+    return rooms
 
 
 # ---------------------------------------------------------------- Shared
