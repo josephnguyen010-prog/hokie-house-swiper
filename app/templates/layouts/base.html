@@ -25,8 +25,8 @@
                     <span class="brand-name">Hokie House Swiper</span>
                 </a>
                 <nav class="top-nav" aria-label="Main">
-                    {% for endpoint, label in tabs[:3] + more_links %}
-                    <a href="{{ url_for(endpoint) }}"{% if active_section == endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
+                    {% for endpoint, label in tabs %}
+                    <a href="{{ url_for(endpoint) }}"{% if active_section == endpoint or (endpoint == 'more' and active_section in more_links|map('first')|list) %} aria-current="page"{% endif %}>{{ label }}</a>
                     {% endfor %}
                 </nav>
                 {% if current_student %}
@@ -37,7 +37,6 @@
                 {% else %}
                 <a class="who" href="{{ url_for('student_new') }}">Add a Student</a>
                 {% endif %}
-                <a class="btn btn-like top-cta" href="{{ url_for('deck') }}">Start swiping</a>
             </div>
         </header>
 
