@@ -66,6 +66,7 @@
     }
     if (reduceMotion.matches) { submit(verdict); return; }
     // Turn the page all the way over; its back is hidden, so it is gone past 90 degrees.
+    stamps[verdict].style.opacity = 1;
     card.classList.add("is-leaving");
     var side = dx > 0 ? 1 : -1;
     turn(side, side * 180);
@@ -120,6 +121,18 @@
     card.classList.remove("is-dragging");
     card.classList.add("is-returning");
     paint(0);
+  });
+
+  // The Like and Pass buttons turn the page too, then submit. Our own requestSubmit
+  // comes back through here with done set, and goes straight through.
+  Object.keys(forms).forEach(function (verdict) {
+    if (!forms[verdict]) return;
+    forms[verdict].addEventListener("submit", function (e) {
+      if (done) return;
+      e.preventDefault();
+      dx = (verdict === "Like" ? 1 : -1) * threshold();
+      settle();
+    });
   });
 
   // The filters drop down over the card: close them on a click elsewhere or Escape.
