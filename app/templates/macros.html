@@ -1,9 +1,18 @@
 {# A schematic floor plan, drawn from the plan's beds and baths. #}
 {% macro drawing(plan) -%}
-<svg class="plan-drawing" viewBox="0 0 240 150" role="img" aria-label="{{ plan.beds }} bedroom, {{ plan.baths|baths }} bath layout">
-    <rect class="shell" x="2" y="2" width="236" height="146" />
-    {% for r in plan_rooms(plan.beds, plan.baths) -%}
-    <g class="room {{ r.kind }}"><rect x="{{ r.x }}" y="{{ r.y }}" width="{{ r.w }}" height="{{ r.h }}" /><text x="{{ r.x + r.w / 2 }}" y="{{ r.y + r.h / 2 + 3 }}">{{ r.label }}</text></g>
+{%- set L = plan_layout(plan.beds, plan.baths) -%}
+<svg class="plan-drawing" viewBox="0 0 320 220" role="img" aria-label="{{ plan.beds }} bedroom, {{ plan.baths|baths }} bath floor plan">
+    <defs><mask id="{{ L.id }}" maskUnits="userSpaceOnUse" x="-5" y="-5" width="330" height="230"><rect x="-5" y="-5" width="330" height="230" fill="#fff" /><path d="{{ L.cuts }}" fill="#000" /></mask></defs>
+    <rect class="shell" x="3" y="3" width="314" height="214" />
+    {% for r in L.rooms -%}
+    <g class="room {{ r.kind }}"><rect x="{{ r.x }}" y="{{ r.y }}" width="{{ r.w }}" height="{{ r.h }}" /></g>
+    {%- endfor %}
+    <path class="furniture" d="{{ L.furniture }}" />
+    <g class="walls" mask="url(#{{ L.id }})"><rect class="outer" x="3" y="3" width="314" height="214" /><path class="inner" d="{{ L.walls }}" /></g>
+    <path class="windows" d="{{ L.windows }}" />
+    <path class="doors" d="{{ L.doors }}" />
+    {% for r in L.rooms -%}
+    <text class="label" x="{{ r.lx }}" y="{{ r.ly }}">{{ r.label }}</text>
     {%- endfor %}
 </svg>
 {%- endmacro %}

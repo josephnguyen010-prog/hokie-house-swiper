@@ -2,7 +2,7 @@
 """Hokie House Swiper routes."""
 
 from decimal import Decimal, InvalidOperation
-from functools import wraps
+from functools import lru_cache, wraps
 
 import pymysql
 
@@ -140,8 +140,8 @@ def index():
             " ORDER BY in_common DESC, s.display_name", (student['student_id'], student['student_id']))
         likes = query(PLAN_COLUMNS + " JOIN swipe w ON w.floor_plan_id = f.floor_plan_id"
                       " WHERE w.student_id = %s AND w.verdict = 'Like'" + PLAN_GROUP + " ORDER BY f.rent, c.name, f.name"
-                      " LIMIT 4", (student['student_id'],))
-    cheapest = query(PLAN_COLUMNS + PLAN_GROUP + " ORDER BY f.rent, c.name, f.name LIMIT 4")
+                      " LIMIT 3", (student['student_id'],))
+    cheapest = query(PLAN_COLUMNS + PLAN_GROUP + " ORDER BY f.rent, c.name, f.name LIMIT 3")
     commutes = query("SELECT c.commute, COUNT(f.floor_plan_id) AS plans, MIN(f.rent) AS from_rent"
                      " FROM complex c JOIN floor_plan f ON f.complex_id = c.complex_id"
                      " GROUP BY c.commute ORDER BY FIELD(c.commute, 'Walk to campus', 'Bus route', 'Car needed')")
@@ -667,45 +667,294 @@ def match():
 
 
 # ---------------------------------------------------------------- Floor plan drawings
+#
+# An architectural-style plan drawn from beds and baths. Bedrooms and baths line the top
+# and bottom rows; the living room runs through the middle with the front door on the
+# left. Space left over in a row becomes an open kitchen, a dining nook or a washer and
+# dryer closet, in that order. All units are SVG user units in a 320 x 220 box.
 
-PLAN_W, PLAN_H, WALL = 240, 150, 4
+PLAN_W, PLAN_H = 320, 220
+OUT = 6                       # outer wall thickness; floor runs from OUT to W - OUT
+INNER_W, INNER_H = PLAN_W - 2 * OUT, PLAN_H - 2 * OUT
+WEIGHT = {'bed': 1, 'bath': 0.5, 'bath half': 0.38}
+OPEN = {'kitchen', 'dining'}  # rooms with no wall onto the living room
 
 
-def _row(units, y, h):
-    """Lay out (kind, label, weight) units left to right across the full width."""
-    total = sum(weight for _, _, weight in units) or 1
-    x, rooms = WALL, []
-    inner = PLAN_W - 2 * WALL
-    for kind, label, weight in units:
-        w = inner * weight / total
-        rooms.append({'kind': kind, 'label': label, 'x': round(x, 1), 'y': y, 'w': round(w, 1), 'h': h})
+def _r(v):
+    return round(v, 1)
+
+
+def _rect(x, y, w, h):
+    return f"M{_r(x)} {_r(y)}h{_r(w)}v{_r(h)}h{_r(-w)}z"
+
+
+def _ellipse(cx, cy, rx, ry=None):
+    ry = rx if ry is None else ry
+    return (f"M{_r(cx - rx)} {_r(cy)}a{_r(rx)} {_r(ry)} 0 1 0 {_r(2 * rx)} 0"
+            f"a{_r(rx)} {_r(ry)} 0 1 0 {_r(-2 * rx)} 0")
+
+
+def _line(x1, y1, x2, y2):
+    return f"M{_r(x1)} {_r(y1)}L{_r(x2)} {_r(y2)}"
+
+
+def _rows(beds, full, half):
+    """Split the private rooms between the top and bottom rows, balancing their widths."""
+    if beds == 1:
+        top = ['bed'] + ['bath'] * full + (['bath half'] if half else [])
+        return top, []
+    top, bottom = [], []
+    for i in range(beds):
+        (top if i % 2 == 0 else bottom).append('bed')
+    for kind in ['bath'] * full + (['bath half'] if half else []):
+        weight = lambda row: sum(WEIGHT[k] for k in row)
+        (bottom if weight(bottom) <= weight(top) else top).append(kind)
+    return top, bottom
+
+
+def _furnish_bed(x, y, w, h, against_top):
+    """Bed against the outer wall with pillows and a nightstand, closet on the far side."""
+    bw, bh = min(0.42 * w, 40), min(0.74 * h, 52)
+    bx = x + 6
+    by = y + 5 if against_top else y + h - 5 - bh
+    head = by if against_top else by + bh
+    step = 1 if against_top else -1
+    p = [_rect(bx, by, bw, bh)]
+    pillow_h = 8
+    py = head + step * 3 if against_top else head - 3 - pillow_h
+    p.append(_rect(bx + 3, py, bw / 2 - 4.5, pillow_h))
+    p.append(_rect(bx + bw / 2 + 1.5, py, bw / 2 - 4.5, pillow_h))
+    fold = head + step * bh * 0.38
+    p.append(_line(bx, fold, bx + bw, fold))
+    ns = 9
+    p.append(_rect(bx + bw + 3, by + 2 if against_top else by + bh - 2 - ns, ns, ns))
+    cw, ch = 9, min(h * 0.55, 40)
+    cy = y + 4 if against_top else y + h - 4 - ch
+    p.append(_rect(x + w - 4 - cw, cy, cw, ch))
+    rod_x = x + w - 4 - cw / 2
+    p.append(_line(rod_x, cy + 2, rod_x, cy + ch - 2))
+    return p, (bx + bw + ns + 3 + x + w - 4 - cw) / 2
+
+
+def _toilet(x, cy, facing_right=True):
+    s = 1 if facing_right else -1
+    return [_rect(x if facing_right else x - 4, cy - 6, 4, 12), _ellipse(x + s * 10, cy, 6, 5)]
+
+
+def _furnish_bath(x, y, w, h, against_top, half):
+    p = []
+    if not half:
+        tub_h = 17
+        ty = y + 3 if against_top else y + h - 3 - tub_h
+        p += [_rect(x + 3, ty, w - 6, tub_h), _rect(x + 6, ty + 3, w - 12, tub_h - 6)]
+        mid = y + (tub_h + 3 + h) / 2 if against_top else y + (h - tub_h - 3) / 2
+    else:
+        mid = y + h / 2
+    p += _toilet(x + 2, mid + (6 if against_top else -6))
+    sink_y = mid - (12 if against_top else -2)
+    p += [_rect(x + w - 11, sink_y, 9, 12), _ellipse(x + w - 6.5, sink_y + 6, 2.5, 3.5)]
+    return p, (x + w / 2, mid + (-14 if against_top else 16) if half else mid)
+
+
+def _counter(x, y, w, h, horizontal):
+    """A run of counter with a sink, a four-burner stove and a fridge at one end."""
+    p = [_rect(x, y, w, h)]
+    if horizontal:
+        fridge = min(16, w * 0.22)
+        p += [_rect(x, y, fridge, h + 3), _line(x + 2, y + h - 1, x + fridge - 2, y + h - 1)]
+        sx = x + fridge + (w - fridge) * 0.3
+        p += [_rect(sx, y + 2, 14, h - 4)]
+        stove = x + fridge + (w - fridge) * 0.72
+        for dx in (-3, 3):
+            for dy in (-2.4, 2.4):
+                p.append(_ellipse(stove + dx, y + h / 2 + dy, 1.9))
+    else:
+        fridge = min(16, h * 0.22)
+        p += [_rect(x - 3, y, w + 3, fridge), _line(x - 1, y + 2, x - 1, y + fridge - 2)]
+        sy = y + fridge + (h - fridge) * 0.3
+        p += [_rect(x + 2, sy, w - 4, 14)]
+        stove = y + fridge + (h - fridge) * 0.72
+        for dx in (-2.4, 2.4):
+            for dy in (-3, 3):
+                p.append(_ellipse(x + w / 2 + dx, stove + dy, 1.9))
+    return p
+
+
+def _dining(cx, cy, w):
+    tw, th = min(w * 0.42, 34), 16
+    p = [_rect(cx - tw / 2, cy - th / 2, tw, th)]
+    for fx in (0.25, 0.75):
+        chx = cx - tw / 2 + tw * fx - 4
+        p += [_rect(chx, cy - th / 2 - 7, 8, 5), _rect(chx, cy + th / 2 + 2, 8, 5)]
+    return p
+
+
+def _row_rooms(kinds, y, h, u, fillers, used):
+    """Rooms of one row, left to right, then fill what is left over."""
+    rooms, x = [], OUT
+    for kind in kinds:
+        w = WEIGHT[kind] * u
+        rooms.append({'kind': kind, 'x': x, 'y': y, 'w': w, 'h': h})
         x += w
+    left = OUT + INNER_W - x
+    for kind, low, high in fillers:
+        if kind in used:
+            continue
+        if left >= low:
+            w = min(left, high)
+            rooms.append({'kind': kind, 'x': x, 'y': y, 'w': w, 'h': h})
+            used.add(kind)
+            x += w
+            left -= w
+    if left > 0 and rooms:
+        # Widen the bedrooms (or else the first room) and shift what follows.
+        grow = [r for r in rooms if r['kind'] == 'bed'] or rooms[:1]
+        x = OUT
+        for r in rooms:
+            if r in grow:
+                r['w'] += left / len(grow)
+            r['x'] = x
+            x += r['w']
     return rooms
+
+
+
+@lru_cache(maxsize=64)
+def _plan_layout(beds, baths):
+    used = set()
+    full = int(baths)
+    half = baths - full >= Decimal('0.5')
+    top_kinds, bottom_kinds = _rows(beds, full, half)
+    weight = lambda row: sum(WEIGHT[k] for k in row)
+    row_h = 74 if not bottom_kinds else 70
+    u = min(INNER_W / max(weight(top_kinds), weight(bottom_kinds), 1), 106)
+    fillers = [('kitchen', 0.7 * u, 1.3 * u), ('dining', 0.6 * u, 1.3 * u), ('laundry', 26, 0.45 * u)]
+    top = _row_rooms(top_kinds, OUT, row_h, u, fillers, used)
+    bottom = _row_rooms(bottom_kinds, PLAN_H - OUT - row_h, row_h, u, fillers, used) if bottom_kinds else []
+    mid_y = OUT + row_h
+    mid_h = (PLAN_H - OUT - row_h if bottom else PLAN_H - OUT) - mid_y
+    middle = []
+    if 'kitchen' not in used:
+        kw = 0.36 * INNER_W
+        middle.append({'kind': 'living', 'x': OUT, 'y': mid_y, 'w': INNER_W - kw, 'h': mid_h})
+        middle.append({'kind': 'kitchen', 'x': OUT + INNER_W - kw, 'y': mid_y, 'w': kw, 'h': mid_h, 'mid': True})
+    else:
+        middle.append({'kind': 'living', 'x': OUT, 'y': mid_y, 'w': INNER_W, 'h': mid_h})
+
+    # Number the bedrooms in reading order.
+    bed_rooms = [r for r in top + bottom if r['kind'] == 'bed']
+    for i, r in enumerate(bed_rooms, 1):
+        r['label'] = 'Bedroom' if beds == 1 else f"Bed {i}"
+    names = {'bath': 'Bath', 'bath half': '½ Bath', 'living': 'Living', 'kitchen': 'Kitchen',
+             'dining': 'Dining', 'laundry': 'W/D'}
+
+    walls, cuts, doors, windows, furniture = [], [], [], [], []
+    rooms_out = []
+
+    def window(x1, y1, x2, y2):
+        horizontal = y1 == y2
+        if horizontal:
+            cuts.append(_rect(x1, y1 - OUT / 2 - 1, x2 - x1, OUT + 2))
+            windows.append(_rect(x1, y1 - 1.6, x2 - x1, 3.2) + _line(x1, y1, x2, y1))
+        else:
+            cuts.append(_rect(x1 - OUT / 2 - 1, y1, OUT + 2, y2 - y1))
+            windows.append(_rect(x1 - 1.6, y1, 3.2, y2 - y1) + _line(x1, y1, x1, y2))
+
+    for row, against_top in ((top, True), (bottom, False)):
+        if not row:
+            continue
+        y0, h = row[0]['y'], row[0]['h']
+        wall_y = y0 + h if against_top else y0          # the wall onto the living room
+        outer_y = OUT / 2 if against_top else PLAN_H - OUT / 2
+        for i, r in enumerate(row):
+            x, w, kind = r['x'], r['w'], r['kind']
+            nxt = row[i + 1] if i + 1 < len(row) else None
+            if nxt and not (kind in OPEN and nxt['kind'] in OPEN):
+                walls.append(_line(x + w, y0, x + w, y0 + h))
+            if kind not in OPEN:
+                walls.append(_line(x, wall_y, x + w, wall_y))
+            label = r.get('label') or names[kind]
+            if kind == 'bed':
+                p, lx = _furnish_bed(x, y0, w, h, against_top)
+                furniture += p
+                ly = y0 + h / 2
+                ww = min(w * 0.45, 40)
+                window(x + w * 0.5 - ww / 2 + 6, outer_y, x + w * 0.5 + ww / 2 + 6, outer_y)
+            elif kind.startswith('bath'):
+                p, (lx, ly) = _furnish_bath(x, y0, w, h, against_top, kind == 'bath half')
+                furniture += p
+            elif kind == 'kitchen':
+                cy = y0 + 4 if against_top else y0 + h - 4 - 12
+                furniture += _counter(x + 4, cy, w - 8, 12, True)
+                lx, ly = x + w / 2, y0 + h * (0.62 if against_top else 0.38)
+                window(x + w * 0.45, outer_y, x + w * 0.75, outer_y)
+            elif kind == 'dining':
+                furniture += _dining(x + w / 2, y0 + h * (0.42 if against_top else 0.58), w)
+                lx, ly = x + w / 2, y0 + h * (0.86 if against_top else 0.14)
+                window(x + w * 0.3, outer_y, x + w * 0.7, outer_y)
+            else:  # laundry
+                s = min(w / 2 - 3, 13)
+                wy = y0 + 4 if against_top else y0 + h - 4 - s
+                for k in range(2):
+                    bx = x + w / 2 - s - 1 + k * (s + 2)
+                    furniture += [_rect(bx, wy, s, s), _ellipse(bx + s / 2, wy + s / 2, s * 0.32)]
+                lx, ly = x + w / 2, y0 + h * (0.68 if against_top else 0.32)
+            if kind not in OPEN:
+                dw = min(18 if kind == 'bed' else 15, w - 10)
+                gx = x + w - 5 - dw
+                cuts.append(_rect(gx, wall_y - 2.5, dw, 5))
+                if kind == 'laundry':
+                    doors.append(_line(gx, wall_y, gx + dw, wall_y))
+                elif against_top:
+                    doors.append(f"{_line(gx, wall_y, gx, wall_y - dw)}A{_r(dw)} {_r(dw)} 0 0 1 {_r(gx + dw)} {_r(wall_y)}")
+                else:
+                    doors.append(f"{_line(gx, wall_y, gx, wall_y + dw)}A{_r(dw)} {_r(dw)} 0 0 0 {_r(gx + dw)} {_r(wall_y)}")
+            rooms_out.append({**r, 'label': label, 'lx': _r(lx), 'ly': _r(ly)})
+
+    # The middle: living room, and the kitchen when no row had room for it.
+    for r in middle:
+        x, y, w, h = r['x'], r['y'], r['w'], r['h']
+        if r['kind'] == 'living':
+            gx = x + w * (0.3 if w < 0.8 * INNER_W else 0.26)
+            gy = y + h / 2
+            sw = min(56, w * 0.42)
+            furniture += [_rect(gx - sw / 2, gy + 4, sw, 14), _line(gx - sw / 2 + 5, gy + 9, gx + sw / 2 - 5, gy + 9),
+                          _rect(gx - sw / 2, gy + 4, 5, 14), _rect(gx + sw / 2 - 5, gy + 4, 5, 14),
+                          _rect(gx - sw * 0.28, gy - 12, sw * 0.56, 10)]
+            lx = x + w * (0.68 if len(middle) == 2 else 0.6)
+            # Front door on the left wall, and a window.
+            dw = 20
+            dy = y + h / 2 - dw / 2 if h < 100 else y + h - 12 - dw
+            cuts.append(_rect(-1, dy, OUT + 2, dw))
+            doors.append(f"{_line(OUT, dy, OUT + dw, dy)}A{_r(dw)} {_r(dw)} 0 0 1 {_r(OUT)} {_r(dy + dw)}")
+            if len(middle) == 1:
+                window(PLAN_W - OUT / 2, y + h * 0.3, PLAN_W - OUT / 2, y + h * 0.7)
+            if h >= 100:
+                window(OUT / 2, y + 14, OUT / 2, y + 44)
+            rooms_out.append({**r, 'label': 'Living', 'lx': _r(lx), 'ly': _r(gy - 1)})
+        else:
+            cw = 12
+            furniture += _counter(x + w - 4 - cw, y + 4, cw, h - 8, False)
+            iw, ih = min(w * 0.32, 34), 12
+            furniture.append(_rect(x + w * 0.38 - iw / 2, y + h / 2 + 6, iw, ih))
+            rooms_out.append({**r, 'label': 'Kitchen', 'lx': _r(x + w * 0.38), 'ly': _r(y + h / 2 - 8)})
+
+    for r in rooms_out:
+        r.update({k: _r(r[k]) for k in ('x', 'y', 'w', 'h')})
+    return {
+        'rooms': rooms_out,
+        'walls': ''.join(walls),
+        'cuts': ''.join(cuts),
+        'doors': ''.join(doors),
+        'windows': ''.join(windows),
+        'furniture': ''.join(furniture),
+        'id': f"plan-{beds}-{str(baths).replace('.', '-')}",
+    }
 
 
 @app.template_global()
-def plan_rooms(beds, baths):
-    """A schematic floor plan drawn from beds and baths: bedrooms on the top and bottom rows,
-    the baths beside the bottom bedrooms, and the living room through the middle."""
-    beds = int(beds)
-    full = int(Decimal(baths))
-    half = Decimal(baths) - full >= Decimal('0.5')
-    top_beds = (beds + 1) // 2
-    bottom_beds = beds - top_beds
-    numbered = iter(range(1, beds + 1))
-    top = [('bed', f"Bed {next(numbered)}", 1) for _ in range(top_beds)]
-    bottom = [('bed', f"Bed {next(numbered)}", 1) for _ in range(bottom_beds)]
-    bottom += [('bath', 'Bath', 0.55) for _ in range(full)]
-    if half:
-        bottom.append(('bath half', '½', 0.35))
-    if not bottom_beds:
-        bottom.insert(0, ('kitchen', 'Kitchen', 1))
-    row_h = 52
-    mid_h = PLAN_H - 2 * WALL - 2 * row_h
-    rooms = _row(top, WALL, row_h)
-    rooms += _row([('living', 'Living', 1)], WALL + row_h, mid_h)
-    rooms += _row(bottom, WALL + row_h + mid_h, row_h)
-    return rooms
+def plan_layout(beds, baths):
+    return _plan_layout(int(beds), Decimal(str(baths)).normalize())
 
 
 # ---------------------------------------------------------------- Shared

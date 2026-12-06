@@ -1,3 +1,4 @@
+from markupsafe import escape
 import re
 from urllib.parse import parse_qs, urlparse
 
@@ -40,7 +41,7 @@ def test_card_shows_every_detail(client, db):
     plan = db("SELECT f.*, c.name AS cname, c.commute FROM floor_plan f JOIN complex c USING (complex_id)"
               " WHERE floor_plan_id = %s", (pid,))[0]
     for text in (plan["cname"], plan["name"], plan["commute"], f"{plan['beds']} bed", "/ person"):
-        assert text in page, text
+        assert str(escape(text)) in page, text      # escaped: "Collegiate Suites &amp; Hunters Ridge"
     assert ">Like<" in page and ">Pass<" in page
 
 
