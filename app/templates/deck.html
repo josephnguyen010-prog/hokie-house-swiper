@@ -62,6 +62,10 @@
                     <span class="section-heading-lower">You've seen everything</span>
                 </h2>
                 <p>You've swiped on every Dish. Check your <a href="{{ url_for('shortlist') }}">Shortlist</a> to choose what to eat.</p>
+                <form method="post" action="{{ url_for('reset_swipes') }}"
+                      onsubmit="return confirm('Reset all of your Swipes? Your Shortlist will be emptied and every Dish comes back into your deck.');">
+                    <button class="btn btn-outline-danger" type="submit">Reset my Swipes</button>
+                </form>
             </div>
             {% endif %}
         </div>

@@ -1,6 +1,6 @@
 # 09 - Resetting a Student's Swipes
 
-Status: open
+Status: done
 Type: AFK
 PRD stories: 25
 
@@ -10,9 +10,9 @@ When the deck says the Student has seen everything, it offers a reset button. Af
 
 ## Acceptance criteria
 
-- [ ] The "seen everything" message includes a reset button that asks for confirmation.
-- [ ] Reset deletes all of the current Student's Swipes and none of anyone else's.
-- [ ] After reset the deck shows Dishes again.
+- [x] The "seen everything" message includes a reset button that asks for confirmation.
+- [x] Reset deletes all of the current Student's Swipes and none of anyone else's.
+- [x] After reset the deck shows Dishes again.
 
 ## Blocked by
 

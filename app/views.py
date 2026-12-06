@@ -489,3 +489,11 @@ def shortlist_remove(dish_id):
             (current_student()['student_id'], dish_id))
     flash("Removed. That Dish is back in your deck.", 'success')
     return redirect(url_for('shortlist'))
+
+
+@app.route('/deck/reset', methods=['POST'])
+@requires_student
+def reset_swipes():
+    execute("DELETE FROM swipe WHERE student_id = %s", (current_student()['student_id'],))
+    flash("Your Swipes are reset. The whole deck is back.", 'success')
+    return redirect(url_for('deck'))
