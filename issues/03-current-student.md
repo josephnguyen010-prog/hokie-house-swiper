@@ -1,6 +1,6 @@
 # 03 - Choosing the current Student
 
-Status: open
+Status: done
 Type: AFK
 PRD stories: 1, 2, 3, 4
 
@@ -10,10 +10,10 @@ A dropdown in the navigation bar on every page lists the Students. Choosing one 
 
 ## Acceptance criteria
 
-- [ ] Every page shows the Student dropdown, with the current Student selected.
-- [ ] Choosing a Student stores them in the session and returns to the page the visitor was on.
-- [ ] A page that requires a current Student shows a "choose a Student" prompt when none is set.
-- [ ] Deleting the current Student clears them from the session.
+- [x] Every page shows the Student dropdown, with the current Student selected.
+- [x] Choosing a Student stores them in the session and returns to the page the visitor was on.
+- [x] A page that requires a current Student shows a "choose a Student" prompt when none is set.
+- [x] Deleting the current Student clears them from the session.
 
 ## Blocked by
 

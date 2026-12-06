@@ -1,0 +1,20 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Choose a Student{% endblock title %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-xl-9 col-lg-10 mx-auto">
+            <div class="bg-faded rounded p-5 text-center">
+                <h2 class="section-heading mb-4">
+                    <span class="section-heading-upper">One more thing</span>
+                    <span class="section-heading-lower">Who's swiping?</span>
+                </h2>
+                <p>Choose a Student from the dropdown in the navigation bar to see this page.</p>
+                <p class="mb-0">New here? <a href="{{ url_for('student_new') }}">Add a Student</a>.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

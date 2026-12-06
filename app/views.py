@@ -2,7 +2,9 @@
 """Hokie Food Swiper routes."""
 
 import pymysql
-from flask import abort, flash, redirect, render_template, request, url_for
+from functools import wraps
+
+from flask import abort, flash, g, redirect, render_template, request, session, url_for
 
 from app import app
 from app.db import execute, query, query_one
@@ -21,7 +23,58 @@ NAV = [
 @app.context_processor
 def inject_navigation():
     # Only link pages that exist, so the nav grows as features are added.
-    return {'nav_links': [(e, label) for e, label in NAV if e in app.view_functions]}
+    return {
+        'nav_links': [(e, label) for e, label in NAV if e in app.view_functions],
+        'all_students': query("SELECT student_id, display_name FROM student ORDER BY display_name"),
+        'current_student': current_student(),
+    }
+
+
+# ---------------------------------------------------------------- Current Student
+
+def current_student():
+    """The Student chosen in this browser session, or None.
+
+    If the chosen Student has since been deleted, the session forgets them."""
+    if 'current_student' not in g:
+        student = None
+        student_id = session.get('student_id')
+        if student_id is not None:
+            student = query_one("SELECT * FROM student WHERE student_id = %s", (student_id,))
+            if student is None:
+                session.pop('student_id', None)
+        g.current_student = student
+    return g.current_student
+
+
+def requires_student(view):
+    """For pages that only make sense for a chosen Student."""
+    @wraps(view)
+    def wrapper(*args, **kwargs):
+        if current_student() is None:
+            return render_template('choose_student.html')
+        return view(*args, **kwargs)
+    return wrapper
+
+
+def safe_next(target):
+    # Only redirect to paths inside this app, never to another site.
+    if target and target.startswith('/') and not target.startswith('//'):
+        return target
+    return url_for('index')
+
+
+@app.route('/current-student', methods=['POST'])
+def choose_current_student():
+    student_id = request.form.get('student_id', type=int)
+    student = student_id and query_one("SELECT * FROM student WHERE student_id = %s", (student_id,))
+    if student:
+        session['student_id'] = student['student_id']
+        flash(f"Now swiping as {student['display_name']}.", 'success')
+    else:
+        session.pop('student_id', None)
+        flash("Please choose a Student from the list.", 'error')
+    return redirect(safe_next(request.form.get('next')))
 
 
 @app.route('/')
@@ -112,5 +165,7 @@ def student_edit(student_id):
 def student_delete(student_id):
     student = get_or_404("SELECT * FROM student WHERE student_id = %s", (student_id,))
     execute("DELETE FROM student WHERE student_id = %s", (student_id,))  # Swipes cascade
+    if session.get('student_id') == student_id:
+        session.pop('student_id', None)
     flash(f"Deleted {student['display_name']} and their Swipes.", 'success')
     return redirect(url_for('students'))
