@@ -515,6 +515,50 @@ def reset_swipes():
     return redirect(url_for('deck'))
 
 
+# ---------------------------------------------------------------- Shortlist
+
+CHEAPEST_FIRST = " ORDER BY f.rent, c.name, f.name"
+
+
+@app.route('/shortlist')
+@requires_student
+def shortlist():
+    plans = query(PLAN_COLUMNS + " JOIN swipe w ON w.floor_plan_id = f.floor_plan_id"
+                  " WHERE w.student_id = %s AND w.verdict = 'Like'" + PLAN_GROUP + CHEAPEST_FIRST,
+                  (current_student()['student_id'],))
+    return render_template('shortlist.html', plans=plans)
+
+
+def my_like_or_404(floor_plan_id):
+    """The current Student's Like on this plan; anything else is not on their Shortlist."""
+    student = current_student()
+    if student is None:
+        abort(404)
+    return get_or_404("SELECT w.student_id, w.floor_plan_id, f.name, c.name AS complex_name FROM swipe w"
+                      " JOIN floor_plan f ON f.floor_plan_id = w.floor_plan_id"
+                      " JOIN complex c ON c.complex_id = f.complex_id"
+                      " WHERE w.student_id = %s AND w.floor_plan_id = %s AND w.verdict = 'Like'",
+                      (student['student_id'], floor_plan_id))
+
+
+@app.route('/shortlist/<int:floor_plan_id>/pass', methods=['POST'])
+def shortlist_pass(floor_plan_id):
+    like = my_like_or_404(floor_plan_id)
+    execute("UPDATE swipe SET verdict = 'Pass' WHERE student_id = %s AND floor_plan_id = %s",
+            (like['student_id'], floor_plan_id))
+    flash(f"Moved {like['complex_name']} {like['name']} to your Passes.", 'success')
+    return redirect(url_for('shortlist'))
+
+
+@app.route('/shortlist/<int:floor_plan_id>/undo', methods=['POST'])
+def shortlist_undo(floor_plan_id):
+    like = my_like_or_404(floor_plan_id)
+    execute("DELETE FROM swipe WHERE student_id = %s AND floor_plan_id = %s",
+            (like['student_id'], floor_plan_id))
+    flash(f"{like['complex_name']} {like['name']} is back in your deck.", 'success')
+    return redirect(url_for('shortlist'))
+
+
 # ---------------------------------------------------------------- Shared
 
 @app.template_filter('money')
@@ -528,7 +572,7 @@ def money(value):
 @app.template_filter('baths')
 def baths(value):
     """2.0 -> 2, 2.5 -> 2.5"""
-    return f"{value:g}"
+    return f"{Decimal(value).normalize():f}"
 
 
 @app.errorhandler(404)

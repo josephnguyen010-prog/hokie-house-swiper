@@ -1,6 +1,6 @@
 # 06 - Shortlist, cheapest first
 
-Status: open
+Status: done
 Type: AFK
 PRD stories: 24, 25, 26, 27
 
@@ -10,11 +10,11 @@ The Shortlist lists the current Student's Likes as one list sorted by rent, chea
 
 ## Acceptance criteria
 
-- [ ] Only the current Student's Likes appear, cheapest first (ties by Complex then plan name).
-- [ ] Each entry shows Complex, Commute, beds, baths and rent.
-- [ ] Flip to Pass and undo work and touch only the current Student's Swipes.
-- [ ] An empty Shortlist links to the deck.
-- [ ] Decide for me no longer exists.
+- [x] Only the current Student's Likes appear, cheapest first (ties by Complex then plan name).
+- [x] Each entry shows Complex, Commute, beds, baths and rent.
+- [x] Flip to Pass and undo work and touch only the current Student's Swipes.
+- [x] An empty Shortlist links to the deck.
+- [x] Decide for me no longer exists.
 
 ## Blocked by
 

@@ -1,0 +1,40 @@
+{% extends "layouts/base.html" %}
+{% block title %}Shortlist{% endblock title %}
+{% block content %}
+<div class="screen">
+    <header class="screen-head">
+        <h1>Shortlist</h1>
+        {% if plans %}<p class="hint">{{ plans|length }} Liked, cheapest first</p>{% endif %}
+    </header>
+    {% if plans %}
+    <ol class="rows">
+        {% for p in plans %}
+        <li class="row-item" data-plan-id="{{ p.floor_plan_id }}">
+            <div class="row-main">
+                <span class="row-title">{{ p.complex_name }} · {{ p.name }}</span>
+                <span class="row-sub">{{ p.beds }} bed · {{ p.baths|baths }} bath ·
+                    <span class="commute commute-{{ p.commute|lower|replace(' ', '-') }}">{{ p.commute }}</span></span>
+            </div>
+            <div class="row-meta">
+                <span class="rent">{{ p.rent|money }}</span><span class="per"> / person</span>
+            </div>
+            <div class="row-actions">
+                <form method="post" action="{{ url_for('shortlist_pass', floor_plan_id=p.floor_plan_id) }}">
+                    <button class="btn btn-quiet btn-sm" type="submit">Move to Passes</button>
+                </form>
+                <form method="post" action="{{ url_for('shortlist_undo', floor_plan_id=p.floor_plan_id) }}">
+                    <button class="btn btn-quiet btn-sm" type="submit">Back to deck</button>
+                </form>
+            </div>
+        </li>
+        {% endfor %}
+    </ol>
+    {% else %}
+    <div class="empty-state">
+        <h2>You have no Likes yet</h2>
+        <p>Floor plans you Like on the deck land here, cheapest first.</p>
+        <a class="btn btn-primary" href="{{ url_for('deck') }}">Go to the deck</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock content %}
