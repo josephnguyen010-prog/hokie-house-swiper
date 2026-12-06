@@ -448,3 +448,44 @@ def swipe():
             (student['student_id'], dish['dish_id'], verdict))
     filters = read_deck_filters(request.form)
     return redirect(url_for('deck', tag=filters['tag'], area=filters['area'] or None))
+
+
+# ---------------------------------------------------------------- Shortlist
+
+@app.route('/shortlist')
+@requires_student
+def shortlist():
+    likes = query(
+        DISH_COLUMNS
+        + " JOIN swipe w ON w.dish_id = d.dish_id AND w.student_id = %s AND w.verdict = 'Like'"
+        + DISH_GROUP,
+        (current_student()['student_id'],),
+    )
+    groups = {}
+    for dish in likes:
+        group = groups.setdefault(dish['location_id'], {
+            'location_id': dish['location_id'], 'name': dish['location_name'],
+            'area': dish['area'], 'dishes': []})
+        group['dishes'].append(dish)
+    ordered = sorted(groups.values(), key=lambda g: (-len(g['dishes']), g['name'].lower()))
+    for group in ordered:
+        group['dishes'].sort(key=lambda d: d['name'].lower())
+    return render_template('shortlist.html', groups=ordered)
+
+
+@app.route('/shortlist/<int:dish_id>/pass', methods=['POST'])
+@requires_student
+def shortlist_pass(dish_id):
+    execute("UPDATE swipe SET verdict = 'Pass' WHERE student_id = %s AND dish_id = %s",
+            (current_student()['student_id'], dish_id))
+    flash("Moved to Pass.", 'success')
+    return redirect(url_for('shortlist'))
+
+
+@app.route('/shortlist/<int:dish_id>/remove', methods=['POST'])
+@requires_student
+def shortlist_remove(dish_id):
+    execute("DELETE FROM swipe WHERE student_id = %s AND dish_id = %s",
+            (current_student()['student_id'], dish_id))
+    flash("Removed. That Dish is back in your deck.", 'success')
+    return redirect(url_for('shortlist'))

@@ -61,7 +61,7 @@
                     <span class="section-heading-upper">Deck finished</span>
                     <span class="section-heading-lower">You've seen everything</span>
                 </h2>
-                <p>You've swiped on every Dish. Check your <a href="{{ url_for('shortlist') if 'shortlist' in nav_links|map('first')|list else '#' }}">Shortlist</a> to choose what to eat.</p>
+                <p>You've swiped on every Dish. Check your <a href="{{ url_for('shortlist') }}">Shortlist</a> to choose what to eat.</p>
             </div>
             {% endif %}
         </div>

@@ -1,0 +1,48 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Shortlist{% endblock title %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-xl-9 col-lg-10 mx-auto">
+            <div class="bg-faded rounded p-5">
+                <h2 class="section-heading mb-4">
+                    <span class="section-heading-upper">{{ current_student.display_name }}'s</span>
+                    <span class="section-heading-lower">Shortlist</span>
+                </h2>
+                {% for g in groups %}
+                <div class="mb-4" data-location="{{ g.name }}" data-like-count="{{ g.dishes|length }}">
+                    <h3 class="h4 mb-2">
+                        {% if loop.first %}<span class="small text-uppercase text-primary d-block">Go here</span>{% endif %}
+                        <a href="{{ url_for('location_detail', location_id=g.location_id) }}">{{ g.name }}</a>
+                        <span class="area-badge">{{ g.area }}</span>
+                        <span class="small">&middot; {{ g.dishes|length }} liked</span>
+                    </h3>
+                    <ul class="list-unstyled">
+                    {% for d in g.dishes %}
+                        <li class="mb-2 d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <strong>{{ d.name }}</strong> &middot; {{ d.price|money }}
+                                {% for t in (d.tags or '').split(', ') if t %}<span class="tag-badge">{{ t }}</span>{% endfor %}
+                            </div>
+                            <div class="text-nowrap">
+                                <form class="inline-form" method="post" action="{{ url_for('shortlist_pass', dish_id=d.dish_id) }}">
+                                    <button class="btn btn-sm btn-outline-dark" type="submit">Pass</button>
+                                </form>
+                                <form class="inline-form" method="post" action="{{ url_for('shortlist_remove', dish_id=d.dish_id) }}">
+                                    <button class="btn btn-sm btn-outline-secondary" type="submit" title="Put this Dish back in your deck">Undo swipe</button>
+                                </form>
+                            </div>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                </div>
+                {% else %}
+                <p class="mb-0">No Likes yet. <a href="{{ url_for('deck') }}">Start swiping</a> to build your Shortlist.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
