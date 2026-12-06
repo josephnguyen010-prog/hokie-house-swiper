@@ -7,3 +7,9 @@ Defects I caught in the agent's work, and how they were fixed.
 - **What I caught:** The floor plans weren't labeled and just looked like squares
 - **Fix:** the floor plans are now drawn like real ones, with walls, doors, windows and furniture, and every room is labelled (Bedroom, Bath, Living, Kitchen and so on).
 - **Commit:** `5cd0510`
+
+## 2. Filters pushed the page down
+
+- **What I caught:** The filter moved everything down instead of being a dropdown
+- **Fix:** the filters now open as a dropdown panel over the deck, so nothing else moves. Clicking outside it or pressing Escape closes it.
+- **Commit:** `421e500`
