@@ -15,13 +15,15 @@
             </form>
         </div>
     </header>
-    <h2 class="section-title">Floor plans ({{ plans|length }})</h2>
+    <div class="section-head"><h2 class="section-title">Floor plans ({{ plans|length }})</h2>
+        <a class="btn btn-quiet" href="{{ url_for('floor_plan_new', complex_id=complex.complex_id) }}">Add a Floor plan</a></div>
     <ul class="rows">
     {% for f in plans %}
         <li class="row-item">
             <span class="row-main"><strong>{{ f.name }}</strong>
                 <span class="row-sub">{{ f.beds }} bed · {{ f.baths|baths }} bath · {{ f.description }}</span></span>
             <span class="row-meta"><span class="rent">{{ f.rent|money }}</span>
+                <a class="btn btn-quiet btn-sm" href="{{ url_for('floor_plan_edit', floor_plan_id=f.floor_plan_id) }}">Edit</a></span>
         </li>
     {% else %}
         <li class="empty">No Floor plans yet.</li>

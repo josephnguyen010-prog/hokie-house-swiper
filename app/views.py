@@ -1,14 +1,14 @@
 # -*- encoding: utf-8 -*-
 """Hokie House Swiper routes."""
 
-import pymysql
+from decimal import Decimal, InvalidOperation
 from functools import wraps
+
+import pymysql
 
 from flask import abort, flash, g, redirect, render_template, request, session, url_for
 
 from app import app
-from decimal import Decimal, InvalidOperation
-
 from app.db import execute, query, query_one, transaction
 
 
@@ -260,6 +260,158 @@ def complex_delete(complex_id):
         return redirect(url_for('complex_detail', complex_id=complex_id))
     flash(f"Deleted {cx['name']}.", 'success')
     return redirect(url_for('complexes'))
+
+
+# ---------------------------------------------------------------- Floor plans
+
+PLAN_COLUMNS = (
+    "SELECT f.floor_plan_id, f.name, f.beds, f.baths, f.rent, f.description, f.complex_id,"
+    "       c.name AS complex_name, c.address, c.commute,"
+    "       GROUP_CONCAT(a.name ORDER BY a.amenity_id SEPARATOR ', ') AS amenities"
+    " FROM floor_plan f"
+    " JOIN complex c ON c.complex_id = f.complex_id"
+    " LEFT JOIN floor_plan_amenity fa ON fa.floor_plan_id = f.floor_plan_id"
+    " LEFT JOIN amenity a ON a.amenity_id = fa.amenity_id"
+)
+PLAN_GROUP = (" GROUP BY f.floor_plan_id, f.name, f.beds, f.baths, f.rent, f.description, f.complex_id,"
+              " c.name, c.address, c.commute")
+
+
+def all_amenities():
+    return query("SELECT amenity_id, name FROM amenity ORDER BY amenity_id")
+
+
+def parse_rent(raw):
+    """Return (rent, error). Rent is per person per month, $200.00 to $2,500.00."""
+    raw = (raw or '').strip().lstrip('$').replace(',', '')
+    if not raw:
+        return None, "Please enter the rent per person."
+    try:
+        rent = Decimal(raw)
+    except InvalidOperation:
+        return None, "Rent must be a number, like 650 or 812.50."
+    if not rent.is_finite():
+        return None, "Rent must be a number, like 650 or 812.50."
+    if rent < 200 or rent > 2500:
+        return None, "Rent must be between $200 and $2,500 per person per month."
+    if rent != rent.quantize(Decimal('0.01')):
+        return None, "Rent can have at most two decimal places."
+    return rent.quantize(Decimal('0.01')), None
+
+
+def parse_beds(raw):
+    raw = (raw or '').strip()
+    if raw.isdigit() and 1 <= int(raw) <= 6:
+        return int(raw), None
+    return None, "Beds must be a whole number from 1 to 6."
+
+
+def parse_baths(raw):
+    error = "Baths must be from 1 to 6, in half steps (1, 1.5, 2 ...)."
+    try:
+        value = Decimal((raw or '').strip())
+    except InvalidOperation:
+        return None, error
+    if not value.is_finite() or value < 1 or value > 6 or (value * 2) != (value * 2).to_integral_value():
+        return None, error
+    return value.quantize(Decimal('0.1')), None
+
+
+def validate_floor_plan(form, floor_plan_id=None):
+    errors = []
+    if not form['name']:
+        errors.append("Please enter a name for the Floor plan.")
+    elif len(form['name']) > 100:
+        errors.append("Floor plan names must be 100 characters or fewer.")
+    cx = None
+    if form['complex_id'].isdigit():
+        cx = query_one("SELECT * FROM complex WHERE complex_id = %s", (int(form['complex_id']),))
+    if cx is None:
+        errors.append("Please choose a Complex.")
+    beds, e = parse_beds(form['beds'])
+    errors += [e] if e else []
+    baths_value, e = parse_baths(form['baths'])
+    errors += [e] if e else []
+    rent, e = parse_rent(form['rent'])
+    errors += [e] if e else []
+    if not form['description']:
+        errors.append("Please enter a description: what is included, the lease length, anything notable.")
+    elif len(form['description']) > 500:
+        errors.append("Descriptions must be 500 characters or fewer.")
+    if cx and form['name'] and query_one(
+            "SELECT floor_plan_id FROM floor_plan WHERE complex_id = %s AND name = %s AND floor_plan_id <> %s",
+            (cx['complex_id'], form['name'], floor_plan_id or 0)):
+        errors.append(f"{cx['name']} already has a Floor plan called \"{form['name']}\".")
+    return errors, {'beds': beds, 'baths': baths_value, 'rent': rent}
+
+
+@app.route('/floor-plans')
+def floor_plans():
+    rows = query(PLAN_COLUMNS + PLAN_GROUP + " ORDER BY c.name, f.rent")
+    return render_template('floor_plans.html', plans=rows)
+
+
+def floor_plan_form(plan=None):
+    fields = ('name', 'complex_id', 'beds', 'baths', 'rent', 'description')
+    if plan:
+        form = {'name': plan['name'], 'complex_id': str(plan['complex_id']), 'beds': str(plan['beds']),
+                'baths': f"{plan['baths']:g}", 'rent': f"{plan['rent']:.2f}", 'description': plan['description'],
+                'amenities': [str(r['amenity_id']) for r in query(
+                    "SELECT amenity_id FROM floor_plan_amenity WHERE floor_plan_id = %s", (plan['floor_plan_id'],))]}
+    else:
+        form = {f: '' for f in fields}
+        form.update({'complex_id': request.args.get('complex_id', ''), 'amenities': []})
+    amenities = all_amenities()
+    if request.method == 'POST':
+        form = {f: request.form.get(f, '').strip() for f in fields}
+        form['amenities'] = request.form.getlist('amenities')
+        errors, parsed = validate_floor_plan(form, plan['floor_plan_id'] if plan else None)
+        if not errors:
+            valid = {a['amenity_id'] for a in amenities}
+            amenity_ids = sorted({int(a) for a in form['amenities'] if a.isdigit() and int(a) in valid})
+            values = (int(form['complex_id']), form['name'], parsed['beds'], parsed['baths'],
+                      parsed['rent'], form['description'])
+            try:
+                with transaction():
+                    if plan:
+                        plan_id = plan['floor_plan_id']
+                        execute("UPDATE floor_plan SET complex_id = %s, name = %s, beds = %s, baths = %s,"
+                                " rent = %s, description = %s WHERE floor_plan_id = %s", values + (plan_id,))
+                        execute("DELETE FROM floor_plan_amenity WHERE floor_plan_id = %s", (plan_id,))
+                    else:
+                        plan_id = execute("INSERT INTO floor_plan (complex_id, name, beds, baths, rent, description)"
+                                          " VALUES (%s, %s, %s, %s, %s, %s)", values)
+                    for amenity_id in amenity_ids:
+                        execute("INSERT INTO floor_plan_amenity (floor_plan_id, amenity_id) VALUES (%s, %s)",
+                                (plan_id, amenity_id))
+            except pymysql.err.IntegrityError:
+                errors = ["That Complex already has a Floor plan with this name."]
+        if not errors:
+            flash(f"Saved {form['name']}.", 'success')
+            return redirect(url_for('complex_detail', complex_id=int(form['complex_id'])))
+        for e in errors:
+            flash(e, 'error')
+    complexes_list = query("SELECT complex_id, name FROM complex ORDER BY name")
+    return render_template('floor_plan_form.html', form=form, plan=plan, amenities=amenities,
+                           complexes=complexes_list)
+
+
+@app.route('/floor-plans/new', methods=['GET', 'POST'])
+def floor_plan_new():
+    return floor_plan_form()
+
+
+@app.route('/floor-plans/<int:floor_plan_id>/edit', methods=['GET', 'POST'])
+def floor_plan_edit(floor_plan_id):
+    return floor_plan_form(get_or_404("SELECT * FROM floor_plan WHERE floor_plan_id = %s", (floor_plan_id,)))
+
+
+@app.route('/floor-plans/<int:floor_plan_id>/delete', methods=['POST'])
+def floor_plan_delete(floor_plan_id):
+    plan = get_or_404("SELECT * FROM floor_plan WHERE floor_plan_id = %s", (floor_plan_id,))
+    execute("DELETE FROM floor_plan WHERE floor_plan_id = %s", (floor_plan_id,))  # Amenity links and Swipes cascade
+    flash(f"Deleted {plan['name']} and every Swipe on it.", 'success')
+    return redirect(url_for('complex_detail', complex_id=plan['complex_id']))
 
 
 # ---------------------------------------------------------------- Shared
