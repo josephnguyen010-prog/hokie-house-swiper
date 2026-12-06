@@ -43,3 +43,32 @@
     });
   });
 })();
+
+// Toasts fade away on their own after a few seconds (errors wait to be dismissed).
+(function () {
+  "use strict";
+  function dismiss(notice) {
+    if (notice.classList.contains("is-leaving")) return;
+    notice.classList.add("is-leaving");
+    setTimeout(function () {
+      var box = notice.parentNode;
+      notice.remove();
+      if (box && !box.children.length) box.remove();
+    }, 240);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".notice"), function (notice) {
+    var close = notice.querySelector(".notice-close");
+    if (close) close.addEventListener("click", function () { dismiss(notice); });
+    var wait = Number(notice.getAttribute("data-timeout"));
+    if (!wait) return;
+    var timer = setTimeout(function () { dismiss(notice); }, wait);
+    // Hovering or focusing a notice holds it, so its link can still be reached.
+    notice.addEventListener("mouseenter", function () { clearTimeout(timer); });
+    notice.addEventListener("focusin", function () { clearTimeout(timer); });
+    notice.addEventListener("mouseleave", function () { timer = setTimeout(function () { dismiss(notice); }, 1500); });
+  });
+  // A match is worth a buzz on a phone.
+  if (document.querySelector(".notice-match") && navigator.vibrate) {
+    try { navigator.vibrate([30, 60, 30]); } catch (e) { /* not allowed before a tap: fine */ }
+  }
+})();

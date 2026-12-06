@@ -552,6 +552,11 @@ def deck():
     filters = read_deck_filters(request.args)
     where, args = unswiped_plan_sql(student_id, filters)
     plan = query_one(PLAN_COLUMNS + where + PLAN_GROUP + " ORDER BY RAND() LIMIT 1", args)
+    # How many cards sit under this one, for the stack drawn behind it (at most two show).
+    behind = 0
+    if plan:
+        behind = query_one("SELECT COUNT(*) AS n FROM floor_plan f JOIN complex c ON c.complex_id = f.complex_id"
+                           + where, args)['n'] - 1
     filtered_out = False
     if plan is None and filters_active(filters):
         where, args = unswiped_plan_sql(student_id, {})
@@ -568,7 +573,21 @@ def deck():
                       " LIMIT 3", (student_id,))
     return render_template('deck.html', plan=plan, filters=filters, filtered_out=filtered_out,
                            amenities=all_amenities(), commutes=COMMUTES, home_types=HOME_TYPES, progress=progress, top_likes=top_likes,
-                           liked_by_commute=liked_by_commute)
+                           liked_by_commute=liked_by_commute, behind=min(behind, 2))
+
+
+def flash_match(student, plan):
+    """A Like that a roommate already Liked is a match: say so, with a way to see it."""
+    others = query("SELECT s.student_id, s.display_name FROM swipe w JOIN student s ON s.student_id = w.student_id"
+                   " WHERE w.floor_plan_id = %s AND w.verdict = 'Like' AND w.student_id <> %s"
+                   " ORDER BY s.display_name", (plan['floor_plan_id'], student['student_id']))
+    if not others:
+        return
+    names = [o['display_name'] for o in others]
+    flash({'with': others[0]['student_id'],
+           'names': names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1],
+           'initials': [(o['student_id'] % 5, o['display_name'][:1]) for o in others[:3]],
+           'plan': f"{plan['complex_name']} {plan['name']}"}, 'match')
 
 
 @app.route('/deck/swipe', methods=['POST'])
@@ -580,11 +599,14 @@ def swipe():
     verdict = request.form.get('verdict')
     if verdict not in VERDICTS:
         abort(400)
-    plan = get_or_404("SELECT floor_plan_id FROM floor_plan WHERE floor_plan_id = %s",
+    plan = get_or_404("SELECT f.floor_plan_id, f.name, c.name AS complex_name FROM floor_plan f"
+                      " JOIN complex c ON c.complex_id = f.complex_id WHERE f.floor_plan_id = %s",
                       (request.form.get('floor_plan_id', type=int),))
     execute("INSERT INTO swipe (student_id, floor_plan_id, verdict) VALUES (%s, %s, %s)"
             " ON DUPLICATE KEY UPDATE verdict = VALUES(verdict)",
             (student['student_id'], plan['floor_plan_id'], verdict))
+    if verdict == 'Like':
+        flash_match(student, plan)
     return redirect(url_for('deck', **filter_args(read_deck_filters(request.form))))
 
 
@@ -599,7 +621,7 @@ def reset_swipes():
         flash("You have no Passes to reset.", 'info')
         return redirect(url_for('deck'))
     execute("DELETE FROM swipe WHERE student_id = %s AND verdict = 'Pass'", (student_id,))
-    flash(f"Reset {passes} Passes. Those Floor plans are back in your deck; your Likes are still on your Shortlist.",
+    flash(f"Reset {passes} Passes. Those Floor plans are back in your deck; your Likes are still on your Likes page.",
           'success')
     return redirect(url_for('deck'))
 

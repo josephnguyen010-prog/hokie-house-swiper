@@ -47,9 +47,26 @@
         <main class="wrap">
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
-                <div class="flashes" role="status">
+                <div class="notices" role="status" aria-live="polite">
                     {% for category, message in messages %}
-                    <p class="flash flash-{{ category }}">{{ message }}</p>
+                    {% if category == 'match' %}
+                    <div class="notice notice-match" data-timeout="7000">
+                        <span class="match-faces" aria-hidden="true">
+                            <span class="avatar person-{{ current_student.student_id % 5 if current_student else 0 }}">{{ current_student.display_name[:1] if current_student }}</span>
+                            {% for person, initial in message.initials %}<span class="avatar person-{{ person }}">{{ initial }}</span>{% endfor %}
+                        </span>
+                        <span class="notice-text">
+                            <strong>It's a match with {{ message.names }}</strong>
+                            <span>You both Liked {{ message.plan }}.</span>
+                        </span>
+                        <a class="notice-action" href="{{ url_for('match') }}?with={{ message['with'] }}">See it</a>
+                    </div>
+                    {% else %}
+                    <div class="notice flash flash-{{ category }}"{% if category != 'error' %} data-timeout="4000"{% endif %}>
+                        <span class="notice-text">{{ message }}</span>
+                        <button type="button" class="notice-close" aria-label="Dismiss">&times;</button>
+                    </div>
+                    {% endif %}
                     {% endfor %}
                 </div>
                 {% endif %}

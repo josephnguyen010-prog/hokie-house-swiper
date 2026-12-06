@@ -13,6 +13,7 @@
     Like: document.querySelector('.swipe-buttons form[data-verdict="Like"]'),
     Pass: document.querySelector('.swipe-buttons form[data-verdict="Pass"]')
   };
+  var stack = card.closest(".card-stack");
   var stamps = { Like: card.querySelector(".stamp-like"), Pass: card.querySelector(".stamp-pass") };
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   var ENTER_KEY = "deck-enter";   // which side the next card comes in from, across the page load
@@ -66,6 +67,8 @@
     var side = dx > 0 ? 1 : -1;
     try { sessionStorage.setItem(ENTER_KEY, side > 0 ? "left" : "right"); } catch (e) { /* fine */ }
     stamps[verdict].style.opacity = 1;
+    if (verdict === "Like" && navigator.vibrate) { try { navigator.vibrate(12); } catch (e) { /* fine */ } }
+    if (stack) stack.classList.add("is-advancing");
     card.classList.add("is-leaving");
     card.style.transform = "translateX(" + side * (window.innerWidth + card.offsetWidth) / 1.5 + "px)";
     var sent = false;
@@ -157,6 +160,7 @@
     if (!e.persisted) return;
     done = false;
     card.classList.remove("is-leaving", "is-dragging");
+    if (stack) stack.classList.remove("is-advancing");
     paint(0);
   });
 })();

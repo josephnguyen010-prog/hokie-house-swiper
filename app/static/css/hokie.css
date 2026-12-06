@@ -347,10 +347,6 @@ h1, .screen-head h1, .empty-state h1, .empty-state h2 {
 
 /* ---------------------------------------------------------------- Flash messages */
 
-.flashes { margin-bottom: 18px; }
-.flash { margin: 0 0 8px; padding: 12px 16px; border-radius: var(--radius-inner); background: var(--surface); font-size: 15px; }
-.flash-success { background: var(--ok-bg); color: var(--ok-ink); }
-.flash-error   { background: var(--danger-bg); color: var(--danger-ink); }
 
 /* ---------------------------------------------------------------- Floor plan drawings */
 
@@ -397,7 +393,7 @@ h1, .screen-head h1, .empty-state h1, .empty-state h2 {
 .tile-actions { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; }
 .tile-actions form { margin: 0; }
 
-.money { font-weight: 600; font-size: 17px; white-space: nowrap; color: var(--text); }
+.money { font-weight: 700; font-size: 17px; white-space: nowrap; color: var(--text); }
 .money.small { font-size: 15px; }
 
 /* ---------------------------------------------------------------- Tint tiles */
@@ -611,7 +607,7 @@ legend { float: none; width: auto; padding: 0; }
 .plan-complex { margin: 0; color: var(--muted); font-size: var(--fs-small); font-weight: 600; }
 .plan-name { margin: 2px 0 10px; font-size: var(--fs-title); font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; }
 .plan-rent { margin: 0; }
-.plan-rent .money { font-size: var(--fs-kpi); letter-spacing: -0.01em; }
+.plan-rent .money { font-size: var(--fs-kpi); letter-spacing: -0.02em; }
 .plan-rent .per { color: var(--muted); font-size: var(--fs-small); }
 
 .plan-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 12px 0 12px; padding: 0; list-style: none; font-size: 15px; font-weight: 600; }
@@ -729,4 +725,108 @@ legend { float: none; width: auto; padding: 0; }
 :root[data-theme="dark"] .form-select { --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); }
 @media (prefers-color-scheme: dark) {
     :root[data-theme="system"] .form-select { --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); }
+}
+
+/* ---------------------------------------------------------------- Toasts */
+
+/* Messages float in at the top and fade away, so they never push the page down. */
+.notices {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    left: 50%;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: min(440px, 100vw - 24px);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.notice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 12px 12px 16px;
+    background: var(--text);
+    color: var(--surface);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); /* taste-skill-ignore: a notice floats over the page */
+    font-size: 15px;
+    pointer-events: auto;
+    animation: notice-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.notice.flash-error { background: var(--danger-bg); color: var(--danger-ink); }
+.notice-text { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.35; }
+.notice-close { flex: none; width: 32px; height: 32px; border: 0; border-radius: 999px; background: transparent; color: inherit; font-size: 20px; line-height: 1; opacity: 0.7; }
+.notice-close:hover { opacity: 1; }
+.notice.is-leaving { opacity: 0; transform: translateY(-12px) scale(0.98); transition: opacity 220ms ease, transform 220ms ease; }
+@keyframes notice-in { from { opacity: 0; transform: translateY(-16px) scale(0.96); } }
+
+/* The match: the app's big moment, in maroon with both faces. */
+.notice-match { padding: 14px 14px 14px 16px; background: var(--accent); color: var(--on-accent); animation: notice-pop 520ms cubic-bezier(0.2, 0.9, 0.3, 1.35); }
+.notice-match strong { font-size: 16px; font-weight: 700; }
+.notice-match .notice-text span { opacity: 0.88; font-size: 14px; }
+.match-faces { display: flex; flex: none; }
+.match-faces .avatar { width: 38px; height: 38px; font-size: 16px; border: 2px solid var(--accent); }
+.match-faces .avatar + .avatar { margin-left: -12px; }
+.notice-action { flex: none; padding: 8px 14px; border-radius: 999px; background: var(--on-accent); color: var(--accent); font-weight: 700; font-size: 14px; text-decoration: none; }
+.notice-action:hover { color: var(--accent-hover); }
+@keyframes notice-pop {
+    0% { opacity: 0; transform: translateY(-20px) scale(0.85); }
+    60% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notice, .notice-match { animation: none; }
+    .notice.is-leaving { transition: opacity 150ms ease; transform: none; }
+}
+
+/* ---------------------------------------------------------------- The deck as a stack */
+
+/* The next cards peek out under the current one, so it reads as a deck. */
+.card-stack { position: relative; }
+.card-stack.behind-1 { margin-bottom: 10px; }
+.card-stack.behind-2 { margin-bottom: 20px; }
+.card-stack .plan-card { z-index: 2; }
+.stack-card {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transform-origin: 50% 100%;
+    transition: transform 300ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.stack-1 { z-index: 1; transform: translateY(10px) scale(0.95); }
+.stack-2 { z-index: 0; transform: translateY(20px) scale(0.9); opacity: 0.6; }
+/* As the top card leaves, the ones under it move up. */
+.card-stack.is-advancing .stack-1 { transform: translateY(4px) scale(0.98); }
+.card-stack.is-advancing .stack-2 { transform: translateY(10px) scale(0.95); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .stack-card { transition: none; } }
+
+/* ---------------------------------------------------------------- The deck fits one screen */
+
+/* The drawing gives way first, so the card and both buttons fit without scrolling. */
+.plan-card > .plan-art { padding: 14px; }
+.plan-card .plan-drawing { display: block; width: 100%; max-height: clamp(150px, 26vh, 300px); }
+.plan-card .card-body { padding: 14px 8px 6px; }
+.plan-card .plan-name { margin-bottom: 6px; }
+.plan-card .plan-facts { margin: 10px 0; }
+.plan-card .plan-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.plan-card .amenities { margin: 10px 0 0; }
+.plan-card .plan-address { margin-top: 10px; padding-top: 10px; }
+
+/* And the buttons stay in reach on short screens, above the tab bar. */
+.swipe-buttons { position: sticky; bottom: calc(var(--tab-h) + var(--safe-b) + 12px); z-index: 4; }
+@media (min-width: 768px) {
+    .swipe-buttons { bottom: 16px; }
+    .plan-card .plan-drawing { max-height: clamp(170px, 32vh, 320px); }
+}
+@media (max-width: 767px) {
+    /* On a phone the address is on the plan's own page; the deck keeps to what decides a swipe. */
+    .plan-card .plan-address { display: none; }
+    .plan-card .plan-name { font-size: 24px; }
 }

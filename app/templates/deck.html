@@ -71,6 +71,8 @@
     </div>
 
     {% if plan %}
+    <div class="card-stack behind-{{ behind }}">
+    {% for i in range(behind) %}<span class="stack-card stack-{{ i + 1 }}" aria-hidden="true"></span>{% endfor %}
     <article class="plan-card" data-plan-id="{{ plan.floor_plan_id }}">
         <span class="stamp stamp-like" aria-hidden="true">Like</span>
         <span class="stamp stamp-pass" aria-hidden="true">Pass</span>
@@ -89,6 +91,7 @@
         <p class="plan-address">{{ plan.address }}</p>
         </div>
     </article>
+    </div>
     <div class="swipe-buttons">
         {% for verdict in ['Pass', 'Like'] %}
         <form method="post" action="{{ url_for('swipe') }}" data-verdict="{{ verdict }}">
