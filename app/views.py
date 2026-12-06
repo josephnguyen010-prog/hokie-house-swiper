@@ -385,3 +385,35 @@ def dish_delete(dish_id):
     execute("DELETE FROM dish WHERE dish_id = %s", (dish_id,))  # Tag links and Swipes cascade
     flash(f"Deleted {dish['name']} and every Swipe on it.", 'success')
     return redirect(url_for('dishes'))
+
+
+# ---------------------------------------------------------------- Deck
+
+VERDICTS = ('Like', 'Pass')
+
+
+@app.route('/deck')
+@requires_student
+def deck():
+    student_id = current_student()['student_id']
+    unswiped = (" WHERE NOT EXISTS (SELECT 1 FROM swipe w"
+                "                   WHERE w.dish_id = d.dish_id AND w.student_id = %s)")
+    dish = query_one(DISH_COLUMNS + unswiped + DISH_GROUP + " ORDER BY RAND() LIMIT 1", (student_id,))
+    return render_template('deck.html', dish=dish)
+
+
+@app.route('/deck/swipe', methods=['POST'])
+def swipe():
+    student = current_student()
+    if student is None:
+        flash("Choose a Student before swiping.", 'error')
+        return redirect(url_for('deck'))
+    verdict = request.form.get('verdict')
+    if verdict not in VERDICTS:
+        abort(400)
+    dish = get_or_404("SELECT dish_id FROM dish WHERE dish_id = %s",
+                      (request.form.get('dish_id', type=int),))
+    execute("INSERT INTO swipe (student_id, dish_id, verdict) VALUES (%s, %s, %s)"
+            " ON DUPLICATE KEY UPDATE verdict = VALUES(verdict)",
+            (student['student_id'], dish['dish_id'], verdict))
+    return redirect(url_for('deck'))

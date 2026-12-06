@@ -1,0 +1,40 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Deck{% endblock title %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-xl-7 col-lg-8 mx-auto">
+            {% if dish %}
+            <div class="bg-faded rounded p-5 text-center dish-card" data-dish-id="{{ dish.dish_id }}">
+                <h2 class="section-heading mb-3">
+                    <span class="section-heading-upper">{{ dish.location_name }} <span class="area-badge">{{ dish.area }}</span></span>
+                    <span class="section-heading-lower">{{ dish.name }}</span>
+                </h2>
+                <p class="price mb-2">{{ dish.price|money }}</p>
+                {% if dish.description %}<p>{{ dish.description }}</p>{% endif %}
+                <p>{% for t in (dish.tags or '').split(', ') if t %}<span class="tag-badge">{{ t }}</span>{% endfor %}</p>
+                <div class="swipe-buttons d-flex justify-content-center gap-3 mt-4">
+                    {% for verdict, style in [('Pass', 'btn-outline-dark'), ('Like', 'btn-primary')] %}
+                    <form method="post" action="{{ url_for('swipe') }}">
+                        <input type="hidden" name="dish_id" value="{{ dish.dish_id }}">
+                        <input type="hidden" name="verdict" value="{{ verdict }}">
+                        <button type="submit" class="btn btn-lg {{ style }}">{{ verdict }}</button>
+                    </form>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="bg-faded rounded p-5 text-center">
+                <h2 class="section-heading mb-4">
+                    <span class="section-heading-upper">Deck finished</span>
+                    <span class="section-heading-lower">You've seen everything</span>
+                </h2>
+                <p>You've swiped on every Dish. Check your <a href="{{ url_for('shortlist') if 'shortlist' in nav_links|map('first')|list else '#' }}">Shortlist</a> to choose what to eat.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock content %}

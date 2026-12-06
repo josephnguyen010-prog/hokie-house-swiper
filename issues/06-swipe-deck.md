@@ -1,6 +1,6 @@
 # 06 - The swipe deck
 
-Status: open
+Status: done
 Type: AFK
 PRD stories: 14, 15, 16, 17, 18, 24
 
@@ -10,12 +10,12 @@ The deck page shows the current Student one random Dish they haven't swiped, wit
 
 ## Acceptance criteria
 
-- [ ] The deck shows one unswiped Dish with all its details.
-- [ ] Like and Pass record a Swipe and redirect back to the deck.
-- [ ] Dishes the Student has already swiped never appear.
-- [ ] A second Swipe on the same Dish updates the existing one.
-- [ ] When every Dish is swiped, the deck shows a "you've seen everything" message.
-- [ ] Without a current Student, the deck asks for one.
+- [x] The deck shows one unswiped Dish with all its details.
+- [x] Like and Pass record a Swipe and redirect back to the deck.
+- [x] Dishes the Student has already swiped never appear.
+- [x] A second Swipe on the same Dish updates the existing one.
+- [x] When every Dish is swiped, the deck shows a "you've seen everything" message.
+- [x] Without a current Student, the deck asks for one.
 
 ## Blocked by
 
