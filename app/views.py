@@ -392,14 +392,44 @@ def dish_delete(dish_id):
 VERDICTS = ('Like', 'Pass')
 
 
+def read_deck_filters(source):
+    """Read the Tag and Area filters, ignoring anything that isn't a real Tag or Area."""
+    valid_tags = {t['tag_id'] for t in all_tags()}
+    tags = sorted({int(t) for t in source.getlist('tag') if t.isdigit() and int(t) in valid_tags})
+    area = source.get('area', '')
+    return {'tag': tags, 'area': area if area in AREAS else ''}
+
+
+def unswiped_dish_sql(student_id, filters):
+    """SQL and arguments for the current Student's unswiped Dishes that match the filters."""
+    where = [" NOT EXISTS (SELECT 1 FROM swipe w WHERE w.dish_id = d.dish_id AND w.student_id = %s)"]
+    args = [student_id]
+    if filters['tag']:
+        placeholders = ', '.join(['%s'] * len(filters['tag']))
+        # Only Dishes that carry every selected Tag.
+        where.append(f" d.dish_id IN (SELECT dish_id FROM dish_tag WHERE tag_id IN ({placeholders})"
+                     f" GROUP BY dish_id HAVING COUNT(DISTINCT tag_id) = %s)")
+        args += filters['tag'] + [len(filters['tag'])]
+    if filters['area']:
+        where.append(" l.area = %s")
+        args.append(filters['area'])
+    return " WHERE" + " AND".join(where), args
+
+
 @app.route('/deck')
 @requires_student
 def deck():
     student_id = current_student()['student_id']
-    unswiped = (" WHERE NOT EXISTS (SELECT 1 FROM swipe w"
-                "                   WHERE w.dish_id = d.dish_id AND w.student_id = %s)")
-    dish = query_one(DISH_COLUMNS + unswiped + DISH_GROUP + " ORDER BY RAND() LIMIT 1", (student_id,))
-    return render_template('deck.html', dish=dish)
+    filters = read_deck_filters(request.args)
+    where, args = unswiped_dish_sql(student_id, filters)
+    dish = query_one(DISH_COLUMNS + where + DISH_GROUP + " ORDER BY RAND() LIMIT 1", args)
+    filtered_out = False
+    if dish is None and (filters['tag'] or filters['area']):
+        where, args = unswiped_dish_sql(student_id, {'tag': [], 'area': ''})
+        filtered_out = query_one("SELECT COUNT(*) AS n FROM dish d JOIN location l"
+                                 " ON l.location_id = d.location_id" + where, args)['n'] > 0
+    return render_template('deck.html', dish=dish, filters=filters, filtered_out=filtered_out,
+                           tags=all_tags(), areas=AREAS)
 
 
 @app.route('/deck/swipe', methods=['POST'])
@@ -416,4 +446,5 @@ def swipe():
     execute("INSERT INTO swipe (student_id, dish_id, verdict) VALUES (%s, %s, %s)"
             " ON DUPLICATE KEY UPDATE verdict = VALUES(verdict)",
             (student['student_id'], dish['dish_id'], verdict))
-    return redirect(url_for('deck'))
+    filters = read_deck_filters(request.form)
+    return redirect(url_for('deck', tag=filters['tag'], area=filters['area'] or None))

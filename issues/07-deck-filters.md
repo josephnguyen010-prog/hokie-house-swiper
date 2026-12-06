@@ -1,6 +1,6 @@
 # 07 - Deck filters: Tags and Area
 
-Status: open
+Status: done
 Type: AFK
 PRD stories: 19, 20, 21, 22, 23, 26
 
@@ -10,12 +10,12 @@ The deck page gets a filter form: a checkbox per Tag and an Area choice (Any, On
 
 ## Acceptance criteria
 
-- [ ] Filtering by one Tag shows only Dishes with that Tag.
-- [ ] Filtering by several Tags shows only Dishes with all of them.
-- [ ] Filtering by Area shows only Dishes at Locations in that Area.
-- [ ] Tag and Area filters combine.
-- [ ] Filters stay applied after a Like or Pass.
-- [ ] Filters that match nothing unswiped show a "no Dishes match these filters" message.
+- [x] Filtering by one Tag shows only Dishes with that Tag.
+- [x] Filtering by several Tags shows only Dishes with all of them.
+- [x] Filtering by Area shows only Dishes at Locations in that Area.
+- [x] Tag and Area filters combine.
+- [x] Filters stay applied after a Like or Pass.
+- [x] Filters that match nothing unswiped show a "no Dishes match these filters" message.
 
 ## Blocked by
 
