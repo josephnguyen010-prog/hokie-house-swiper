@@ -909,7 +909,7 @@ legend { float: none; width: auto; padding: 0; }
 
 /* Leaflet popups and the campus label, in the app's type. */
 .leaflet-container { font: inherit; }
-.leaflet-popup-content { display: flex; flex-direction: column; gap: 2px; margin: 12px 14px; font-size: 14px; }
+.leaflet-popup-content { display: flex; flex-direction: column; gap: 2px; min-width: 150px; margin: 12px 14px; font-size: 14px; white-space: nowrap; }
 .pop-name { font-size: 15px; }
 .pop-miles { color: #861f41; font-weight: 700; }
 .pop-meta { color: #5c6064; }
@@ -941,7 +941,40 @@ legend { float: none; width: auto; padding: 0; }
 .pair + .sort-switch { margin: 0 0 16px; }
 .pop-links { display: flex; gap: 14px; margin-top: 6px; }
 .pop-links .pop-link { margin-top: 0; }
-.near-list li { position: relative; }
-.near-list a.near-directions { position: absolute; right: 8px; bottom: 6px; display: inline; padding: 0; border: 0; background: none; color: var(--accent-text); font-size: 12px; font-weight: 700; }
-.near-list a.near-directions:hover { text-decoration: underline; background: none; }
-.near-list li > a:first-child { padding-bottom: 22px; }
+
+/* ---------------------------------------------------------------- Route to campus */
+
+.tile-link { display: block; color: inherit; text-decoration: none; border-radius: var(--radius-inner); }
+.tile-link:hover .tile-route { text-decoration: underline; }
+.tile-link:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; }
+.tile-route { margin: 8px 0 0; color: var(--accent-text); font-size: var(--fs-small); font-weight: 700; }
+.back-link { display: inline-block; margin-bottom: 6px; color: var(--accent-text); font-weight: 600; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+.dot-place { background: #1b1d1f; }
+.dot-stop { background: #e0a100; }
+.map-side { display: grid; gap: var(--gap); align-content: start; }
+.trip-modes { list-style: none; margin: 14px 0 0; padding: 0; }
+.trip-mode { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.trip-mode:first-child { border-top: 0; }
+.trip-label { font-weight: 700; }
+.trip-time { font-size: 18px; font-weight: 700; }
+.trip-time[data-mode="transit"] { font-size: 14px; font-weight: 500; color: var(--muted); }
+.trip-mode a { padding: 6px 14px; border-radius: 999px; background: var(--quiet); color: var(--text); font-size: 14px; font-weight: 700; text-decoration: none; }
+.trip-mode a:hover { background: var(--quiet-hover); }
+.trip-mode.is-fastest .trip-time { color: var(--accent-text); }
+.trip-mode.is-fastest .trip-label::after { content: "Fastest"; display: block; font-size: 11px; font-weight: 700; color: var(--accent-text); }
+.trip-mode.is-fastest a { background: var(--accent); color: var(--on-accent); }
+.trip-sub { margin: 16px 0 6px; font-size: 15px; font-weight: 700; }
+.stop-list { list-style: none; margin: 0; padding: 0; }
+.stop-list li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--rule); font-size: 15px; }
+.stop-list li:first-child { border-top: 0; }
+.stop-list li::before { content: ""; flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: #e0a100; }
+.stop-list li > span:first-child { flex: 1; }
+.stop-list .stop-walk { color: var(--muted); white-space: nowrap; }
+.stop-list .none { color: var(--muted); }
+.stop-list .none::before { display: none; }
+.map-credit { margin: 14px 0 0; color: var(--muted); font-size: 12px; }
+@media (min-width: 1024px) {
+    .map-side .map-list { max-height: none; min-height: 0; overflow: visible; }
+    .map-side { max-height: calc(100vh - 220px); overflow-y: auto; }
+}

@@ -4,6 +4,7 @@
 CREATE DATABASE IF NOT EXISTS hokie_house_swiper;
 USE hokie_house_swiper;
 
+DROP TABLE IF EXISTS bus_stop;
 DROP TABLE IF EXISTS hunt_member;
 DROP TABLE IF EXISTS house_hunt;
 DROP TABLE IF EXISTS swipe;
@@ -95,4 +96,13 @@ CREATE TABLE hunt_member (
         REFERENCES student (student_id) ON DELETE CASCADE,
     CONSTRAINT fk_member_hunt FOREIGN KEY (hunt_id)
         REFERENCES house_hunt (hunt_id) ON DELETE CASCADE
+);
+
+-- Blacksburg Transit stops, from OpenStreetMap (ODbL), for the stops nearest each place.
+CREATE TABLE bus_stop (
+    stop_id INT AUTO_INCREMENT PRIMARY KEY,
+    osm_id  BIGINT NOT NULL UNIQUE,
+    name    VARCHAR(100) NOT NULL,
+    lat     DECIMAL(9, 6) NOT NULL,
+    lng     DECIMAL(9, 6) NOT NULL
 );

@@ -34,11 +34,12 @@ You need Docker and the course's MySQL container, listening on port **3309** (ro
    Students whose Likes overlap, in one House hunt. Running both files again resets it to the demo data.
 
    **Already set up from an earlier version?** Instead of resetting, run the upgrade scripts once each. They add
-   the home types, the new places, House hunts and map locations, and keep your Students and Swipes:
+   the home types, the new places, House hunts, map locations and bus stops, and keep your Students and Swipes:
    ```bash
    docker exec -i mysql mysql -uroot -pchange-me hokie_house_swiper < db/upgrade-home-types.sql
    docker exec -i mysql mysql -uroot -pchange-me hokie_house_swiper < db/upgrade-house-hunts.sql
    docker exec -i mysql mysql -uroot -pchange-me hokie_house_swiper < db/upgrade-map.sql
+   docker exec -i mysql mysql -uroot -pchange-me hokie_house_swiper < db/upgrade-bus-stops.sql
    ```
 
 2. **Run the app (one command):**
@@ -83,9 +84,10 @@ The gesture itself was checked in a real browser at phone size.
      most agreed first.
    - **One roommate:** your roommates as cards, each with how many places you both Liked. Pick one to see those
      places, cheapest first, with addresses for touring.
-5. **Map** (its own tab, after Match): every place on a map of Blacksburg with campus marked, and a list
-   nearest first. Choose one to see a line to the Drillfield and its distance, or tap **Directions** to open Google Maps directions from where you are (walking, bus or driving, by its Commute). Each deck card also shows how far
-   it is from campus, and links here.
+5. **Route to campus:** tap any place on your Likes (or "x.x mi to campus" on a deck card) to see it on a map
+   with the fastest way to the Drillfield: drive and walk times with the routes drawn, a Bus option that opens
+   Google Maps transit directions, and the nearest Blacksburg Transit stops with their walking time. Choose
+   another place in the list beside the map to compare.
 6. **Menu under your name:** add, edit and delete Complexes (with an optional map location), Floor plans and Students, and open Settings.
 
 ## Repository layout
@@ -107,6 +109,6 @@ The gesture itself was checked in a real browser at phone size.
 
 ## Credits
 
-Based on the AppSeed Flask template used in class. Map data © OpenStreetMap contributors, shown with Leaflet; complex locations were looked up on OpenStreetMap. The Complexes and their addresses are real Blacksburg student
+Based on the AppSeed Flask template used in class. Map data and bus stops © OpenStreetMap contributors (ODbL), shown with Leaflet; drive and walk times come from the OSRM routing service at routing.openstreetmap.de; complex locations were looked up on OpenStreetMap. The Complexes and their addresses are real Blacksburg student
 housing, but the Floor plans, rents and Amenities are **demo data**: rents are approximate per-person figures and
 Amenities are illustrative. Confirm everything with each Complex before signing a lease.

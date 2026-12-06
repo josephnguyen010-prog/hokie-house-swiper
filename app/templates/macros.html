@@ -30,7 +30,8 @@
 {%- endmacro %}
 
 {# One Floor plan in a grid: the drawing, then the facts. #}
-{% macro plan_tile(p, show_address=false) -%}
+{% macro plan_tile(p, show_address=false, route_from=none) -%}
+{% if route_from and p|distance %}<a class="tile-link" href="{{ url_for('map_view', focus=p.complex_id, **{'from': route_from}) }}" aria-label="{{ p.complex_name }} {{ p.name }}: route to campus">{% endif %}
 {{ plan_art(p) }}
 <div class="tile-head">
     <span class="tile-name">{{ p.complex_name }} · {{ p.name }}</span>
@@ -38,6 +39,7 @@
 </div>
 <p class="tile-meta">{{ p.beds }} bed · {{ p.baths|baths }} bath · {{ commute_pill(p.commute) }}</p>
 {% if show_address %}<p class="tile-meta">{{ p.address }}</p>{% endif %}
+{% if route_from and p|distance %}<p class="tile-route">{{ p|distance }} to campus · Route &amp; bus stops &rarr;</p></a>{% endif %}
 {%- endmacro %}
 
 {# A Student's avatar in their own hue. #}

@@ -16,13 +16,13 @@ from app.db import execute, query, query_one, transaction
 
 # The phone's bottom tab bar. More holds the Catalog and Students.
 # Deck sits in the middle of the tabs: it is the main screen.
-TABS = [('likes', 'Likes'), ('deck', 'Deck'), ('match', 'Match'), ('map_view', 'Map')]
+TABS = [('likes', 'Likes'), ('deck', 'Deck'), ('match', 'Match')]
 # Everything else lives in the menu under the current Student's name.
 MENU = [('complexes', 'Complexes'), ('floor_plans', 'Floor plans'), ('students', 'Students'), ('settings', 'Settings')]
 # Which section each screen belongs to, by endpoint prefix. Checked in order.
 SECTION_OF = [('deck', 'deck'), ('swipe', 'deck'), ('reset', 'deck'), ('likes', 'likes'),
               ('match', 'match'), ('group', 'match'), ('complex', 'complexes'), ('floor_plan', 'floor_plans'),
-              ('student', 'students'), ('settings', 'settings'), ('map', 'map_view')]
+              ('student', 'students'), ('settings', 'settings')]
 # Appearance choices, kept in a cookie for a year. System follows the device.
 THEMES = [('light', 'Light'), ('dark', 'Dark'), ('system', 'System')]
 THEME_COOKIE = 'theme'
@@ -264,14 +264,35 @@ HOME_TYPES = ('Apartment', 'Townhouse', 'House', 'Duplex')
 CAMPUS = {'name': 'the Drillfield', 'lat': 37.2273, 'lng': -80.4224}
 
 
+def miles_between(lat1, lng1, lat2, lng2):
+    """Straight-line miles between two points (haversine)."""
+    p1, p2 = math.radians(float(lat1)), math.radians(float(lat2))
+    dp, dl = p2 - p1, math.radians(float(lng2) - float(lng1))
+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * 3958.8 * math.asin(math.sqrt(h))
+
+
 def miles_to_campus(lat, lng):
     """Straight-line miles from the Drillfield, or None for a place with no coordinates."""
     if lat is None or lng is None:
         return None
-    p1, p2 = math.radians(CAMPUS['lat']), math.radians(float(lat))
-    dp, dl = p2 - p1, math.radians(float(lng) - CAMPUS['lng'])
-    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * 3958.8 * math.asin(math.sqrt(h))
+    return miles_between(CAMPUS['lat'], CAMPUS['lng'], lat, lng)
+
+
+STOP_RADIUS_MILES = 0.5     # about a ten-minute walk
+WALK_METRES_PER_MIN = 80
+
+
+def nearest_stops(lat, lng, stops, limit=3):
+    """The bus stops closest to a place, within half a mile, with their walk in metres and minutes."""
+    found = []
+    for st in stops:
+        d = miles_between(lat, lng, st['lat'], st['lng'])
+        if d <= STOP_RADIUS_MILES:
+            metres = round(d * 1609.34)
+            found.append({'name': st['name'], 'lat': float(st['lat']), 'lng': float(st['lng']),
+                          'metres': metres, 'minutes': max(1, round(metres / WALK_METRES_PER_MIN))})
+    return sorted(found, key=lambda x: x['metres'])[:limit]
 
 
 @app.template_filter('distance')
@@ -384,12 +405,17 @@ def map_view():
         r['miles'] = miles_to_campus(r['lat'], r['lng'])
     mapped = sorted((r for r in rows if r['miles'] is not None), key=lambda r: (r['miles'], r['name']))
     unmapped = sorted((r for r in rows if r['miles'] is None), key=lambda r: r['name'])
+    stops = query("SELECT name, lat, lng FROM bus_stop")
     points = [{'id': r['complex_id'], 'name': r['name'], 'lat': float(r['lat']), 'lng': float(r['lng']),
+               'stops': nearest_stops(r['lat'], r['lng'], stops),
                'commute': r['commute'], 'type': r['home_type'], 'miles': round(r['miles'], 1),
                'plans': r['plan_count'], 'from': money(r['from_rent']) if r['from_rent'] is not None else None,
                'url': url_for('complex_detail', complex_id=r['complex_id']), 'directions': directions(r)} for r in mapped]
+    focus = request.args.get('focus', type=int)
+    back = request.args.get('from')
+    back = {'likes': ('likes', 'Likes'), 'deck': ('deck', 'Deck')}.get(back)
     return render_template('map.html', mapped=mapped, unmapped=unmapped, points=points, campus=CAMPUS,
-                           focus=request.args.get('focus', type=int))
+                           focus=focus, focused=next((p for p in points if p['id'] == focus), None), back=back)
 
 
 @app.route('/complexes/new', methods=['GET', 'POST'])

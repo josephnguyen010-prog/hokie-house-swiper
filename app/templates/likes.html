@@ -15,7 +15,7 @@
     <ol class="tile-grid">
         {% for p in plans %}
         <li class="tile" data-plan-id="{{ p.floor_plan_id }}">
-            {{ plan_tile(p) }}
+            {{ plan_tile(p, route_from='likes') }}
             <div class="tile-actions">
                 {% if show == 'liked' %}
                 <form method="post" action="{{ url_for('likes_pass', floor_plan_id=p.floor_plan_id) }}">{% if sort != 'cheapest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}

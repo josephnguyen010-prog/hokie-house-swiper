@@ -1,45 +1,68 @@
 {% extends "layouts/base.html" %}
 {% from "macros.html" import commute_pill %}
-{% block title %}Map{% endblock title %}
+{% block title %}{{ focused.name ~ ' to campus' if focused else 'Map' }}{% endblock title %}
 {% block javascripts %}
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 {% endblock javascripts %}
+{% macro gmaps(p, mode) -%}
+https://www.google.com/maps/dir/?api=1&destination={{ campus.lat }},{{ campus.lng }}&origin={{ '%.6f'|format(p.lat) }},{{ '%.6f'|format(p.lng) }}&travelmode={{ mode }}
+{%- endmacro %}
 {% block content %}
 <div class="screen">
     <header class="screen-head stacked">
-        <h1>Map</h1>
-        <p class="lede">How far each place is from {{ campus.name }}, as the crow flies. Tap Directions to get there from where you are.</p>
+        {% if back %}<a class="back-link" href="{{ url_for(back[0]) }}">&larr; {{ back[1] }}</a>{% endif %}
+        <h1>{{ focused.name ~ ' to campus' if focused else 'Map' }}</h1>
+        <p class="lede">{% if focused %}The fastest way to {{ campus.name }}, and the bus stops nearby.{% else %}Choose a place to see the fastest way to {{ campus.name }} and the bus stops nearby.{% endif %}</p>
     </header>
     <div class="map-layout">
         <div class="map-frame">
             <div id="map" class="map" role="region" aria-label="Map of places around campus"></div>
             <ul class="map-key" aria-label="Map key">
                 <li><span class="dot dot-campus"></span>Campus</li>
-                <li><span class="dot dot-walk-to-campus"></span>Walk</li>
-                <li><span class="dot dot-bus-route"></span>Bus</li>
-                <li><span class="dot dot-car-needed"></span>Car</li>
+                <li><span class="dot dot-place"></span>Place</li>
+                <li><span class="dot dot-stop"></span>Bus stop</li>
             </ul>
         </div>
-        <section class="card map-list" aria-label="Places, nearest first">
-            <h2 class="card-title">Nearest first</h2>
-            <ol class="near-list">
-                {% for c in mapped %}
-                <li><a href="{{ url_for('complex_detail', complex_id=c.complex_id) }}" data-id="{{ c.complex_id }}"{% if focus == c.complex_id %} aria-current="true"{% endif %}>
-                    <span class="near-miles">{{ '%.1f'|format(c.miles) }}<small>mi</small></span>
-                    <span class="near-text">
-                        <span class="tile-name">{{ c.name }}</span>
-                        <span class="tile-meta">{{ c.home_type }} · {{ c.plan_count }} plan{{ 's' if c.plan_count != 1 }}{% if c.from_rent is not none %} from {{ c.from_rent|money }}{% endif %}</span>
-                    </span>
-                    {{ commute_pill(c.commute) }}
-                </a>
-                <a class="near-directions" href="{{ c|directions }}" target="_blank" rel="noopener" aria-label="Directions to {{ c.name }}">Directions</a></li>
-                {% endfor %}
-            </ol>
-            {% if unmapped %}
-            <p class="card-note not-mapped">Not on the map yet: {% for c in unmapped %}<a href="{{ url_for('complex_edit', complex_id=c.complex_id) }}">{{ c.name }}</a>{{ ', ' if not loop.last }}{% endfor %}. Add a location to place {{ 'it' if unmapped|length == 1 else 'them' }}.</p>
-            {% endif %}
-        </section>
+
+        <div class="map-side">
+            <section class="card trip" id="trip" aria-live="polite"{% if not focused %} hidden{% endif %}>
+                <h2 class="card-title" id="trip-name">{{ focused.name if focused }}</h2>
+                <p class="card-note" id="trip-crow">{% if focused %}{{ '%.1f'|format(focused.miles) }} mi from {{ campus.name }} as the crow flies{% endif %}</p>
+                <ul class="trip-modes">
+                    <li class="trip-mode is-fastest" id="mode-driving"><span class="trip-label">Drive</span><span class="trip-time" data-mode="driving">…</span>
+                        <a href="{{ gmaps(focused, 'driving') if focused }}" target="_blank" rel="noopener" data-dir="driving">Go</a></li>
+                    <li class="trip-mode" id="mode-transit"><span class="trip-label">Bus</span><span class="trip-time" data-mode="transit">Times in Google Maps</span>
+                        <a href="{{ gmaps(focused, 'transit') if focused }}" target="_blank" rel="noopener" data-dir="transit">Go</a></li>
+                    <li class="trip-mode" id="mode-walking"><span class="trip-label">Walk</span><span class="trip-time" data-mode="walking">…</span>
+                        <a href="{{ gmaps(focused, 'walking') if focused }}" target="_blank" rel="noopener" data-dir="walking">Go</a></li>
+                </ul>
+                <h3 class="trip-sub">Nearest bus stops</h3>
+                <ol class="stop-list" id="trip-stops">
+                    {% if focused %}{% for st in focused.stops %}<li><span>{{ st.name }}</span><span class="stop-walk">{{ st.minutes }} min walk</span></li>{% else %}<li class="none">No bus stop within half a mile</li>{% endfor %}{% endif %}
+                </ol>
+            </section>
+
+            <section class="card map-list" aria-label="Places, nearest first">
+                <h2 class="card-title">Nearest first</h2>
+                <ol class="near-list">
+                    {% for c in mapped %}
+                    <li><a href="{{ url_for('map_view', focus=c.complex_id) }}" data-id="{{ c.complex_id }}"{% if focus == c.complex_id %} aria-current="true"{% endif %}>
+                        <span class="near-miles">{{ '%.1f'|format(c.miles) }}<small>mi</small></span>
+                        <span class="near-text">
+                            <span class="tile-name">{{ c.name }}</span>
+                            <span class="tile-meta">{{ c.home_type }} · {{ c.plan_count }} plan{{ 's' if c.plan_count != 1 }}{% if c.from_rent is not none %} from {{ c.from_rent|money }}{% endif %}</span>
+                        </span>
+                        {{ commute_pill(c.commute) }}
+                    </a></li>
+                    {% endfor %}
+                </ol>
+                {% if unmapped %}
+                <p class="card-note not-mapped">Not on the map yet: {% for c in unmapped %}<a href="{{ url_for('complex_edit', complex_id=c.complex_id) }}">{{ c.name }}</a>{{ ', ' if not loop.last }}{% endfor %}. Add a location to place {{ 'it' if unmapped|length == 1 else 'them' }}.</p>
+                {% endif %}
+            </section>
+        </div>
     </div>
+    <p class="map-credit">Map, routes and bus stops © OpenStreetMap contributors. Drive and walk times from the OSRM routing service; bus times open in Google Maps.</p>
 </div>
 <script type="application/json" id="map-data">{{ {'campus': campus, 'points': points, 'focus': focus}|tojson }}</script>
 {% endblock content %}

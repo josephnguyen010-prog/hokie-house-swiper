@@ -40,12 +40,11 @@ def test_the_map_can_focus_on_one_place(client):
     assert data["focus"] == 4
 
 
-def test_the_map_is_a_tab_after_match(client):
+def test_the_map_is_not_a_tab_or_in_the_menu(client):
     choose_student(client, 1)
-    page = client.get("/map").get_data(as_text=True)
+    page = client.get("/likes").get_data(as_text=True)
     bar = re.search(r'<nav class="tab-bar".*?</nav>', page, re.S).group(0)
-    assert re.findall(r'href="([^"]+)"', bar) == ["/likes", "/deck", "/match", "/map"]
-    assert re.search(r'href="/map"[^>]*aria-current="page"', bar)
+    assert 'href="/map"' not in bar
     menu = page[page.index('class="menu-panel"'):]
     assert 'href="/map"' not in menu[:menu.index("</div>")]
 
@@ -56,7 +55,7 @@ def test_the_deck_card_shows_how_far_it_is_from_campus(client, db):
     db("DELETE FROM swipe WHERE student_id = 1")
     db("INSERT INTO swipe (student_id, floor_plan_id, verdict) SELECT 1, floor_plan_id, 'Pass' FROM floor_plan WHERE complex_id <> 1")
     page = client.get("/deck").get_data(as_text=True)
-    assert re.search(r'<a class="to-campus" href="/map\?focus=1">0\.\d mi to campus</a>', page)
+    assert re.search(r'<a class="to-campus" href="/map\?focus=1&amp;from=deck">0\.\d mi to campus</a>', page)
 
 
 def test_a_card_without_coordinates_shows_no_distance(client, db):
@@ -109,16 +108,46 @@ def test_editing_keeps_and_shows_the_location(client):
     assert re.search(r'name="lat" id="lat" class="form-control" value="37\.\d+"', page)
 
 
-def test_each_place_has_directions_by_its_commute(client):
-    data = map_data(client.get("/map").get_data(as_text=True))
-    by_name = {p["name"]: p["directions"] for p in data["points"]}
-    assert by_name["Turner NW"].startswith("https://www.google.com/maps/dir/?api=1&destination=37.")
-    assert by_name["Turner NW"].endswith("&travelmode=walking")
-    assert by_name["Foxridge"].endswith("&travelmode=transit")
-    page = client.get("/map").get_data(as_text=True)
-    assert page.count('class="near-directions"') == 18
-
-
 def test_a_complex_page_links_to_directions(client):
     page = client.get("/complexes/4").get_data(as_text=True)
     assert "travelmode=transit" in page and ">Directions</a>" in page
+
+
+def test_each_place_comes_with_its_nearest_bus_stops(client):
+    points = {p["name"]: p for p in map_data(client.get("/map").get_data(as_text=True))["points"]}
+    stops = points["Foxridge"]["stops"]
+    assert 1 <= len(stops) <= 3
+    assert [s["metres"] for s in stops] == sorted(s["metres"] for s in stops)
+    assert all(s["metres"] <= 805 and s["name"] for s in stops)       # within half a mile
+
+
+def test_focusing_a_place_shows_its_trip(client):
+    page = client.get("/map?focus=4&from=likes").get_data(as_text=True)
+    assert "<h1>Foxridge to campus</h1>" in page
+    assert '<a class="back-link" href="/likes">' in page
+    trip = page[page.index('id="trip"'):page.index('</section>', page.index('id="trip"'))]
+    assert "hidden" not in trip[:40]
+    for mode in ("driving", "transit", "walking"):
+        assert f"travelmode={mode}" in trip
+    assert "min walk</span>" in trip            # its nearest bus stops
+
+
+def test_the_map_without_a_place_keeps_the_trip_hidden(client):
+    page = client.get("/map").get_data(as_text=True)
+    assert re.search(r'id="trip" aria-live="polite" hidden', page)
+
+
+def test_each_like_opens_its_route_to_campus(client):
+    choose_student(client, 1)
+    page = client.get("/likes").get_data(as_text=True)
+    assert re.search(r'<a class="tile-link" href="/map\?focus=\d+&amp;from=likes"', page)
+    assert "to campus · Route &amp; bus stops" in page
+
+
+def test_nearest_stops_are_measured_and_capped():
+    from app.views import nearest_stops
+    stops = [{"name": "Here", "lat": 37.2273, "lng": -80.4224}, {"name": "Far", "lat": 37.30, "lng": -80.30},
+             {"name": "Near", "lat": 37.2290, "lng": -80.4224}]
+    found = nearest_stops(37.2273, -80.4224, stops)
+    assert [s["name"] for s in found] == ["Here", "Near"]
+    assert found[0]["metres"] == 0 and found[0]["minutes"] == 1
