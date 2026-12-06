@@ -13,3 +13,9 @@ Defects I caught in the agent's work, and how they were fixed.
 - **What I caught:** The filter moved everything down instead of being a dropdown
 - **Fix:** the filters now open as a dropdown panel over the deck, so nothing else moves. Clicking outside it or pressing Escape closes it.
 - **Commit:** `421e500`
+
+## 3. Like and Pass buttons had no animation
+
+- **What I caught:** The like and pass buttons didn't have any animation
+- **Fix:** pressing Like or Pass now slides the card off the same way a drag does, and the next card slides in from the other side, like a carousel.
+- **Commits:** `e218321`, then `e6e958c` (changed to a carousel)
