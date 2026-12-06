@@ -14,7 +14,7 @@ Not anywhere I really saw.
 
 ## What I would do differently
 
-Yea I think there were too many parameters.
+Yea I think there were too many parameters. I meant too many questions in the grill
 
 ## Would I use an AI coding agent this way again
 
