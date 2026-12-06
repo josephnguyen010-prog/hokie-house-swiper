@@ -169,3 +169,90 @@ def student_delete(student_id):
         session.pop('student_id', None)
     flash(f"Deleted {student['display_name']} and their Swipes.", 'success')
     return redirect(url_for('students'))
+
+
+# ---------------------------------------------------------------- Locations
+
+AREAS = ('On campus', 'Downtown')
+
+
+@app.template_filter('money')
+def money(value):
+    return f"${value:,.2f}"
+
+
+def validate_location(name, area):
+    errors = []
+    if not name:
+        errors.append("Please enter a Location name.")
+    elif len(name) > 100:
+        errors.append("Location names must be 100 characters or fewer.")
+    if area not in AREAS:
+        errors.append("Please choose an Area: On campus or Downtown.")
+    return errors
+
+
+@app.route('/locations')
+def locations():
+    rows = query(
+        "SELECT l.location_id, l.name, l.area, COUNT(d.dish_id) AS dish_count"
+        " FROM location l LEFT JOIN dish d ON d.location_id = l.location_id"
+        " GROUP BY l.location_id, l.name, l.area ORDER BY l.area DESC, l.name"
+    )
+    return render_template('locations.html', locations=rows)
+
+
+@app.route('/locations/<int:location_id>')
+def location_detail(location_id):
+    location = get_or_404("SELECT * FROM location WHERE location_id = %s", (location_id,))
+    dishes = query(
+        "SELECT * FROM dish WHERE location_id = %s ORDER BY name", (location_id,)
+    )
+    return render_template('location_detail.html', location=location, dishes=dishes)
+
+
+def location_form(location=None):
+    form = {'name': location['name'] if location else '', 'area': location['area'] if location else ''}
+    if request.method == 'POST':
+        form = {'name': request.form.get('name', '').strip(), 'area': request.form.get('area', '')}
+        errors = validate_location(form['name'], form['area'])
+        if not errors:
+            if location:
+                execute("UPDATE location SET name = %s, area = %s WHERE location_id = %s",
+                        (form['name'], form['area'], location['location_id']))
+                location_id = location['location_id']
+            else:
+                location_id = execute("INSERT INTO location (name, area) VALUES (%s, %s)",
+                                      (form['name'], form['area']))
+            flash(f"Saved {form['name']}.", 'success')
+            return redirect(url_for('location_detail', location_id=location_id))
+        for e in errors:
+            flash(e, 'error')
+    return render_template('location_form.html', form=form, location=location, areas=AREAS)
+
+
+@app.route('/locations/new', methods=['GET', 'POST'])
+def location_new():
+    return location_form()
+
+
+@app.route('/locations/<int:location_id>/edit', methods=['GET', 'POST'])
+def location_edit(location_id):
+    return location_form(get_or_404("SELECT * FROM location WHERE location_id = %s", (location_id,)))
+
+
+@app.route('/locations/<int:location_id>/delete', methods=['POST'])
+def location_delete(location_id):
+    location = get_or_404("SELECT * FROM location WHERE location_id = %s", (location_id,))
+    dish_count = query_one("SELECT COUNT(*) AS n FROM dish WHERE location_id = %s", (location_id,))['n']
+    if dish_count:
+        flash(f"{location['name']} still has {dish_count} Dishes. Remove its Dishes first.", 'error')
+        return redirect(url_for('location_detail', location_id=location_id))
+    try:
+        execute("DELETE FROM location WHERE location_id = %s", (location_id,))
+    except pymysql.err.IntegrityError:
+        # A Dish was added between the check and the delete; the foreign key refuses.
+        flash(f"{location['name']} still has Dishes. Remove its Dishes first.", 'error')
+        return redirect(url_for('location_detail', location_id=location_id))
+    flash(f"Deleted {location['name']}.", 'success')
+    return redirect(url_for('locations'))

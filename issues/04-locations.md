@@ -1,6 +1,6 @@
 # 04 - Locations
 
-Status: open
+Status: done
 Type: AFK
 PRD stories: 34, 35, 36, 37, 38, 39, 40
 
@@ -10,11 +10,11 @@ A Locations page listing every Location with its Area and number of Dishes; a pa
 
 ## Acceptance criteria
 
-- [ ] The Locations page lists each Location with its Area and Dish count.
-- [ ] A Location's page lists its Dishes.
-- [ ] Adding and editing validate that the name is present (at most 100 characters) and the Area is On campus or Downtown; failures show a message and keep the typed values.
-- [ ] Deleting a Location with no Dishes works after confirmation.
-- [ ] Deleting a Location that has Dishes is refused with a message, and nothing is deleted.
+- [x] The Locations page lists each Location with its Area and Dish count.
+- [x] A Location's page lists its Dishes.
+- [x] Adding and editing validate that the name is present (at most 100 characters) and the Area is On campus or Downtown; failures show a message and keep the typed values.
+- [x] Deleting a Location with no Dishes works after confirmation.
+- [x] Deleting a Location that has Dishes is refused with a message, and nothing is deleted.
 
 ## Blocked by
 
