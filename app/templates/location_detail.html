@@ -18,10 +18,12 @@
                         <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
                     </form>
                 </p>
-                <h3 class="h5 mt-4">Dishes ({{ dishes|length }})</h3>
+                <h3 class="h5 mt-4">Dishes ({{ dishes|length }})
+                    <a class="btn btn-sm btn-primary ms-2" href="{{ url_for('dish_new', location_id=location.location_id) }}">Add a Dish here</a></h3>
                 <ul class="list-unstyled">
                 {% for d in dishes %}
                     <li class="mb-2"><strong>{{ d.name }}</strong> &middot; {{ d.price|money }}
+                        &middot; <a href="{{ url_for('dish_edit', dish_id=d.dish_id) }}">Edit</a>
                         {% if d.description %}<br><span class="small">{{ d.description }}</span>{% endif %}</li>
                 {% else %}
                     <li>No Dishes yet.</li>

@@ -7,7 +7,9 @@ from functools import wraps
 from flask import abort, flash, g, redirect, render_template, request, session, url_for
 
 from app import app
-from app.db import execute, query, query_one
+from decimal import Decimal, InvalidOperation
+
+from app.db import execute, query, query_one, transaction
 
 
 NAV = [
@@ -256,3 +258,130 @@ def location_delete(location_id):
         return redirect(url_for('location_detail', location_id=location_id))
     flash(f"Deleted {location['name']}.", 'success')
     return redirect(url_for('locations'))
+
+
+# ---------------------------------------------------------------- Dishes
+
+DISH_COLUMNS = (
+    "SELECT d.dish_id, d.name, d.price, d.description, d.location_id,"
+    "       l.name AS location_name, l.area,"
+    "       GROUP_CONCAT(t.name ORDER BY t.name SEPARATOR ', ') AS tags"
+    " FROM dish d"
+    " JOIN location l ON l.location_id = d.location_id"
+    " LEFT JOIN dish_tag dt ON dt.dish_id = d.dish_id"
+    " LEFT JOIN tag t ON t.tag_id = dt.tag_id"
+)
+DISH_GROUP = " GROUP BY d.dish_id, d.name, d.price, d.description, d.location_id, l.name, l.area"
+
+
+def all_tags():
+    return query("SELECT tag_id, name FROM tag ORDER BY tag_id")
+
+
+def parse_price(raw):
+    """Return (price, error). The price is a Decimal with two places."""
+    raw = (raw or '').strip().lstrip('$')
+    if not raw:
+        return None, "Please enter a price."
+    try:
+        price = Decimal(raw)
+    except InvalidOperation:
+        return None, "Price must be a number, like 8.50."
+    if not price.is_finite():
+        return None, "Price must be a number, like 8.50."
+    if price < 0 or price > 100:
+        return None, "Price must be between $0.00 and $100.00."
+    if price != price.quantize(Decimal('0.01')):
+        return None, "Price can have at most two decimal places."
+    return price.quantize(Decimal('0.01')), None
+
+
+def validate_dish(form, dish_id=None):
+    errors = []
+    if not form['name']:
+        errors.append("Please enter a Dish name.")
+    elif len(form['name']) > 100:
+        errors.append("Dish names must be 100 characters or fewer.")
+    location = None
+    if form['location_id'].isdigit():
+        location = query_one("SELECT * FROM location WHERE location_id = %s", (int(form['location_id']),))
+    if location is None:
+        errors.append("Please choose a Location.")
+    price, price_error = parse_price(form['price'])
+    if price_error:
+        errors.append(price_error)
+    if len(form['description']) > 500:
+        errors.append("Descriptions must be 500 characters or fewer.")
+    if location and form['name'] and query_one(
+            "SELECT dish_id FROM dish WHERE location_id = %s AND name = %s AND dish_id <> %s",
+            (location['location_id'], form['name'], dish_id or 0)):
+        errors.append(f"{location['name']} already has a Dish called \"{form['name']}\".")
+    return errors, price
+
+
+@app.route('/dishes')
+def dishes():
+    rows = query(DISH_COLUMNS + DISH_GROUP + " ORDER BY l.name, d.name")
+    return render_template('dishes.html', dishes=rows)
+
+
+def dish_form(dish=None):
+    if dish:
+        form = {'name': dish['name'], 'location_id': str(dish['location_id']),
+                'price': f"{dish['price']:.2f}", 'description': dish['description'] or '',
+                'tags': [str(r['tag_id']) for r in query(
+                    "SELECT tag_id FROM dish_tag WHERE dish_id = %s", (dish['dish_id'],))]}
+    else:
+        form = {'name': '', 'location_id': request.args.get('location_id', ''),
+                'price': '', 'description': '', 'tags': []}
+    tags = all_tags()
+    if request.method == 'POST':
+        form = {'name': request.form.get('name', '').strip(),
+                'location_id': request.form.get('location_id', '').strip(),
+                'price': request.form.get('price', '').strip(),
+                'description': request.form.get('description', '').strip(),
+                'tags': request.form.getlist('tags')}
+        errors, price = validate_dish(form, dish['dish_id'] if dish else None)
+        if not errors:
+            valid_tag_ids = {t['tag_id'] for t in tags}
+            tag_ids = sorted({int(t) for t in form['tags'] if t.isdigit() and int(t) in valid_tag_ids})
+            values = (int(form['location_id']), form['name'], price, form['description'] or None)
+            try:
+                with transaction():
+                    if dish:
+                        dish_id = dish['dish_id']
+                        execute("UPDATE dish SET location_id = %s, name = %s, price = %s, description = %s"
+                                " WHERE dish_id = %s", values + (dish_id,))
+                        execute("DELETE FROM dish_tag WHERE dish_id = %s", (dish_id,))
+                    else:
+                        dish_id = execute("INSERT INTO dish (location_id, name, price, description)"
+                                          " VALUES (%s, %s, %s, %s)", values)
+                    for tag_id in tag_ids:
+                        execute("INSERT INTO dish_tag (dish_id, tag_id) VALUES (%s, %s)", (dish_id, tag_id))
+            except pymysql.err.IntegrityError:
+                errors = ["That Location already has a Dish with this name."]
+        if not errors:
+            flash(f"Saved {form['name']}.", 'success')
+            return redirect(url_for('dishes'))
+        for e in errors:
+            flash(e, 'error')
+    locations_list = query("SELECT location_id, name, area FROM location ORDER BY name")
+    return render_template('dish_form.html', form=form, dish=dish, tags=tags, locations=locations_list)
+
+
+@app.route('/dishes/new', methods=['GET', 'POST'])
+def dish_new():
+    return dish_form()
+
+
+@app.route('/dishes/<int:dish_id>/edit', methods=['GET', 'POST'])
+def dish_edit(dish_id):
+    return dish_form(get_or_404("SELECT * FROM dish WHERE dish_id = %s", (dish_id,)))
+
+
+@app.route('/dishes/<int:dish_id>/delete', methods=['POST'])
+def dish_delete(dish_id):
+    dish = get_or_404("SELECT * FROM dish WHERE dish_id = %s", (dish_id,))
+    execute("DELETE FROM dish WHERE dish_id = %s", (dish_id,))  # Tag links and Swipes cascade
+    flash(f"Deleted {dish['name']} and every Swipe on it.", 'success')
+    return redirect(url_for('dishes'))

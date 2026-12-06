@@ -1,4 +1,6 @@
 """Small helpers around the app's single MySQL connection."""
+from contextlib import contextmanager
+
 import pymysql
 
 from app import dbConn
@@ -32,3 +34,16 @@ def execute(sql, args=None):
     with dbConn.cursor() as cur:
         cur.execute(sql, args)
         return cur.lastrowid
+
+
+@contextmanager
+def transaction():
+    """Group several statements so they all save or none do."""
+    _ensure_connection()
+    dbConn.begin()
+    try:
+        yield
+        dbConn.commit()
+    except Exception:
+        dbConn.rollback()
+        raise
