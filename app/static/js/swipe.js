@@ -1,8 +1,8 @@
 // Drag the deck card right to Like, left to Pass.
-// The card turns like a book page: dragging right lifts it on a spine at its right edge,
-// dragging left on a spine at its left edge. Past about a third of the card's width (or a
-// quick flick) the page turns over and submits the same form as the buttons; otherwise it
-// settles back. Without this script the buttons do the same job.
+// The deck moves like a carousel: the card follows the pointer sideways and, past about a
+// third of its width (or a quick flick), slides off and submits the same form as the
+// buttons; the next card then slides in from the other side. A shorter drag slides back.
+// Without this script the buttons do the same job.
 (function () {
   "use strict";
 
@@ -15,32 +15,29 @@
   };
   var stamps = { Like: card.querySelector(".stamp-like"), Pass: card.querySelector(".stamp-pass") };
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var ENTER_KEY = "deck-enter";   // which side the next card comes in from, across the page load
 
-  var LIFT = 38;              // degrees the page lifts at the threshold
-  var PERSPECTIVE = "perspective(1400px) ";
   var FLICK_SPEED = 0.7;      // px per ms
   var FLICK_MIN = 60;         // a flick still has to travel this far
 
-  var start = null;           // { x, y, t, id }
+  var start = null;           // { x, y, id }
   var dx = 0;
   var lastX = 0, lastT = 0, speed = 0;
   var dragging = false;
   var done = false;
 
-  function threshold() { return card.offsetWidth / 3; }
+  // The card that just loaded slides in from the side the last one left towards.
+  try {
+    var from = sessionStorage.getItem(ENTER_KEY);
+    sessionStorage.removeItem(ENTER_KEY);
+    if (from && !reduceMotion.matches) card.classList.add("enter-from-" + from);
+  } catch (e) { /* storage blocked: the card simply appears */ }
 
-  // Lift the page on the spine opposite the drag, by progress (-1 to 1).
-  function turn(progress, angle) {
-    card.style.transformOrigin = progress >= 0 ? "right center" : "left center";
-    card.style.transform = PERSPECTIVE + "rotateY(" + angle + "deg)";
-    card.style.setProperty("--shade", Math.min(1, Math.abs(angle) / 90).toFixed(3));
-    card.classList.toggle("turning-right", progress > 0);
-    card.classList.toggle("turning-left", progress < 0);
-  }
+  function threshold() { return card.offsetWidth / 3; }
 
   function paint(x) {
     var progress = Math.max(-1, Math.min(1, x / threshold()));
-    turn(progress, progress * LIFT);
+    card.style.transform = x ? "translateX(" + x + "px)" : "";
     stamps.Like.style.opacity = Math.max(0, progress);
     stamps.Pass.style.opacity = Math.max(0, -progress);
   }
@@ -59,21 +56,22 @@
     }
     card.classList.remove("is-dragging");
     if (!verdict) {
-      // Snap back; nothing is recorded.
+      // Slide back; nothing is recorded.
       card.classList.add("is-returning");
       paint(0);
       return;
     }
     if (reduceMotion.matches) { submit(verdict); return; }
-    // Turn the page all the way over; its back is hidden, so it is gone past 90 degrees.
+    // Slide all the way off; the next card will come in from the opposite side.
+    var side = dx > 0 ? 1 : -1;
+    try { sessionStorage.setItem(ENTER_KEY, side > 0 ? "left" : "right"); } catch (e) { /* fine */ }
     stamps[verdict].style.opacity = 1;
     card.classList.add("is-leaving");
-    var side = dx > 0 ? 1 : -1;
-    turn(side, side * 180);
+    card.style.transform = "translateX(" + side * (window.innerWidth + card.offsetWidth) / 1.5 + "px)";
     var sent = false;
     function go() { if (!sent) { sent = true; submit(verdict); } }
-    card.addEventListener("transitionend", go, { once: true });
-    setTimeout(go, 600);
+    card.addEventListener("transitionend", function (e) { if (e.target === card) go(); });
+    setTimeout(go, 400);
   }
 
   card.addEventListener("pointerdown", function (e) {
