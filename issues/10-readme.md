@@ -1,6 +1,6 @@
 # 10 - README for Hokie House Swiper
 
-Status: open
+Status: waiting on the student (video link and AI tool note)
 Type: HITL
 PRD stories: 47
 
@@ -10,8 +10,8 @@ Update the README for the housing app: what it is, setup from a fresh clone, the
 
 ## Acceptance criteria
 
-- [ ] Setup, run and test steps work from a fresh clone.
-- [ ] The README describes Hokie House Swiper and links the docs and issues.
+- [x] Setup, run and test steps work from a fresh clone.
+- [x] The README describes Hokie House Swiper and links the docs and issues.
 - [ ] The video link is filled in by the student.
 
 ## Blocked by
