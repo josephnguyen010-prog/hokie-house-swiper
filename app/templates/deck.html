@@ -77,7 +77,7 @@
     {% else %}
     <div class="empty-state">
         <h1>You've seen everything</h1>
-        <p>You've swiped every Floor plan. Your Likes are on your <a href="{{ url_for('shortlist') if 'shortlist' in nav_links|map('first')|list else '#' }}">Shortlist</a>.</p>
+        <p>You've swiped every Floor plan. Your Likes are on your <a href="{{ url_for('shortlist') }}">Shortlist</a>.</p>
         <form method="post" action="{{ url_for('reset_swipes') }}"
               onsubmit='return confirm({{ "Reset your Passes? Plans you passed on come back into your deck. Your Likes stay on your Shortlist."|tojson }});'>
             <button class="btn btn-quiet" type="submit">Reset my Passes</button>

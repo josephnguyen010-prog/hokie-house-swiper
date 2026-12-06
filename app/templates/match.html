@@ -1,0 +1,55 @@
+{% extends "layouts/base.html" %}
+{% block title %}Roommate match{% endblock title %}
+{% block content %}
+<div class="screen">
+    <header class="screen-head">
+        <h1>Roommate match</h1>
+        <p class="hint">Floor plans you and a roommate both Liked, cheapest first.</p>
+    </header>
+    {% if others %}
+    <form method="get" action="{{ url_for('match') }}" class="match-picker">
+        <label for="m-with">Match {{ current_student.display_name }} with</label>
+        <div class="inline-field">
+            <select class="form-select" name="with" id="m-with">
+                <option value="" {% if not other %}selected{% endif %} disabled>Choose a roommate</option>
+                {% for s in others %}
+                <option value="{{ s.student_id }}" {% if other and other.student_id == s.student_id %}selected{% endif %}>{{ s.display_name }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-primary" type="submit">Compare</button>
+        </div>
+    </form>
+    {% else %}
+    <div class="empty-state">
+        <p>You're the only Student so far. <a href="{{ url_for('student_new') }}">Add a roommate's profile</a> to compare.</p>
+    </div>
+    {% endif %}
+
+    {% if other %}
+        {% if plans %}
+        <p class="match-count">{{ plans|length }} in common with {{ other.display_name }}</p>
+        <ol class="rows">
+            {% for p in plans %}
+            <li class="row-item" data-plan-id="{{ p.floor_plan_id }}">
+                <div class="row-main">
+                    <span class="row-title">{{ p.complex_name }} · {{ p.name }}</span>
+                    <span class="row-sub">{{ p.address }}</span>
+                    <span class="row-sub">{{ p.beds }} bed · {{ p.baths|baths }} bath ·
+                        <span class="commute commute-{{ p.commute|lower|replace(' ', '-') }}">{{ p.commute }}</span></span>
+                </div>
+                <div class="row-meta">
+                    <span class="rent">{{ p.rent|money }}</span><span class="per"> / person</span>
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+        {% else %}
+        <div class="empty-state">
+            <h2>You and {{ other.display_name }} have no Floor plans in common yet</h2>
+            <p>Both of you keep swiping; plans you both Like show up here.</p>
+            <a class="btn btn-primary" href="{{ url_for('deck') }}">Go to the deck</a>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock content %}

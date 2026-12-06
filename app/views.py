@@ -559,6 +559,30 @@ def shortlist_undo(floor_plan_id):
     return redirect(url_for('shortlist'))
 
 
+# ---------------------------------------------------------------- Roommate match
+
+@app.route('/match')
+@requires_student
+def match():
+    me = current_student()
+    others = query("SELECT student_id, display_name FROM student WHERE student_id <> %s ORDER BY display_name",
+                   (me['student_id'],))
+    other, plans = None, []
+    other_id = request.args.get('with', type=int)
+    if other_id == me['student_id']:
+        flash("Choose another Student. A Roommate match compares two people.", 'error')
+        return redirect(url_for('match'))
+    if other_id is not None:
+        other = get_or_404("SELECT student_id, display_name FROM student WHERE student_id = %s", (other_id,))
+        plans = query(PLAN_COLUMNS +
+                      " JOIN swipe mine ON mine.floor_plan_id = f.floor_plan_id"
+                      " AND mine.student_id = %s AND mine.verdict = 'Like'"
+                      " JOIN swipe theirs ON theirs.floor_plan_id = f.floor_plan_id"
+                      " AND theirs.student_id = %s AND theirs.verdict = 'Like'"
+                      + PLAN_GROUP + CHEAPEST_FIRST, (me['student_id'], other_id))
+    return render_template('match.html', others=others, other=other, plans=plans)
+
+
 # ---------------------------------------------------------------- Shared
 
 @app.template_filter('money')
