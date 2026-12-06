@@ -8,14 +8,14 @@
         <div class="col-xl-9 mx-auto">
             <div class="cta-inner bg-faded text-center rounded p-5">
                 <h2 class="section-heading mb-4">
-                    <span class="section-heading-upper">Campus and downtown Blacksburg</span>
-                    <span class="section-heading-lower">What should I eat?</span>
+                    <span class="section-heading-upper">Student housing in Blacksburg</span>
+                    <span class="section-heading-lower">Where should I live?</span>
                 </h2>
-                <p>Swipe <strong>Like</strong> or <strong>Pass</strong> on Dishes one at a time. Your Likes become your
-                    Shortlist, grouped by Location, so you know where to go and what to order.</p>
+                <p>Swipe <strong>Like</strong> or <strong>Pass</strong> on floor plans one at a time. Your Likes become your
+                    Shortlist, cheapest first, and Roommate match shows the places you and a roommate both want.</p>
                 <div class="hero-stats mb-4">
-                    <div class="hero-stat">{{ counts.locations }} Locations</div>
-                    <div class="hero-stat">{{ counts.dishes }} Dishes</div>
+                    <div class="hero-stat">{{ counts.complexes }} Complexes</div>
+                    <div class="hero-stat">{{ counts.floor_plans }} Floor plans</div>
                     <div class="hero-stat">{{ counts.students }} Students</div>
                 </div>
                 {% if nav_links|selectattr(0, 'equalto', 'deck')|list %}

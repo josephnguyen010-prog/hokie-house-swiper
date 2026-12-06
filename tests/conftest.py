@@ -10,7 +10,7 @@ import pathlib
 import pymysql
 import pytest
 
-TEST_DB = "hokie_food_swiper_test"
+TEST_DB = "hokie_house_swiper_test"
 
 # Point the app at the test database before it is imported.
 os.environ["DB_NAME"] = TEST_DB

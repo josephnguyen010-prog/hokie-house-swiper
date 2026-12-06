@@ -1,126 +1,84 @@
--- Hokie Food Swiper demo data. Load after schema.sql.
--- Locations are real Virginia Tech dining venues and downtown Blacksburg restaurants.
--- Dishes are typical of each place (campus venue named where known); prices are
--- approximate and Tags are illustrative. Always confirm allergens with the restaurant.
+-- Hokie House Swiper demo data. Load after schema.sql.
+-- Complexes and addresses are real Blacksburg student housing (from Virginia Tech's
+-- off-campus housing listings). Floor plans, per-person rents, Commutes and Amenities
+-- are approximate demo data: always confirm current details with each Complex.
 
-USE hokie_food_swiper;
+USE hokie_house_swiper;
 
-INSERT INTO location (location_id, name, area) VALUES
-    (1, 'D2 at Dietrick',     'On campus'),
-    (2, 'Owens Food Court',   'On campus'),
-    (3, 'Turner Place',       'On campus'),
-    (4, 'Squires Food Court', 'On campus'),
-    (5, 'Cabo Fish Taco',     'Downtown'),
-    (6, 'Gillie''s',          'Downtown'),
-    (7, 'Mellow Mushroom',    'Downtown'),
-    (8, 'The Burg',           'Downtown');
+INSERT INTO complex (complex_id, name, address, commute) VALUES
+    (1, 'Turner NW',                         '208 Turner St NW, Blacksburg, VA 24060', 'Walk to campus'),
+    (2, 'Tech Terrace',                      '301-307 Webb St, Blacksburg, VA 24060',  'Walk to campus'),
+    (3, 'South Main 701',                    '701 S Main St, Blacksburg, VA 24060',    'Walk to campus'),
+    (4, 'Foxridge',                          '750 Hethwood Blvd, Blacksburg, VA 24060', 'Bus route'),
+    (5, 'The Edge',                          '321 Edge Way, Blacksburg, VA 24060',     'Bus route'),
+    (6, 'Terrace View',                      '413 Hunt Club Rd, Blacksburg, VA 24060', 'Bus route'),
+    (7, 'Collegiate Suites & Hunters Ridge', '1310 Henry Ln, Blacksburg, VA 24060',    'Bus route'),
+    (8, 'Pheasant Run',                      'Pheasant Run Dr, Blacksburg, VA 24060',  'Car needed');
 
-INSERT INTO tag (tag_id, name) VALUES
-    (1, 'Vegetarian'),
-    (2, 'Vegan'),
-    (3, 'Gluten-free'),
-    (4, 'Halal');
+INSERT INTO amenity (amenity_id, name) VALUES
+    (1, 'Pet-friendly'),
+    (2, 'Furnished'),
+    (3, 'Utilities included'),
+    (4, 'In-unit laundry'),
+    (5, 'Parking');
 
-INSERT INTO dish (dish_id, location_id, name, price, description) VALUES
-    -- D2: all-you-care-to-eat stations
-    (1,  1, 'Chicken Tikka Masala Bowl',  9.25, 'Spiced tomato-cream chicken over basmati rice. Contains dairy.'),
-    (2,  1, 'Margherita Flatbread',       7.50, 'Tomato, fresh mozzarella and basil. Contains wheat and dairy.'),
-    (3,  1, 'Build-Your-Own Stir Fry',    8.75, 'Choose your protein and vegetables, cooked to order. Sauces contain soy.'),
-    (4,  1, 'Black Bean Burger',          7.95, 'Plant-based black bean patty on a vegan bun.'),
-    (5,  1, 'Soft-Serve Sundae',          3.50, 'Vanilla soft-serve with your choice of toppings. Contains dairy.'),
-    -- Owens Food Court: Pops and Franks, Globowl Kitchen, Farms
-    (6,  2, 'Cheeseburger',               6.95, 'Pops and Franks grill: quarter-pound burger with American cheese.'),
-    (7,  2, 'Falafel Bowl',               7.25, 'Globowl Kitchen: falafel, hummus, rice and pickled vegetables. Contains sesame.'),
-    (8,  2, 'Turkey Club Sandwich',       7.95, 'Pops and Franks deli: turkey, bacon, lettuce and tomato on toast.'),
-    (9,  2, 'Farms Harvest Salad',        6.50, 'Greens, chickpeas, cucumber and lemon vinaigrette.'),
-    (10, 2, 'Beef Pho',                   9.50, 'Globowl Kitchen: rice noodles in slow-simmered beef broth.'),
-    -- Turner Place: Qdoba, Bruegger's, Origami, 1872 Fire Grill
-    (11, 3, 'Qdoba Chicken Burrito Bowl', 9.75, 'Rice, black beans, grilled chicken, salsa and corn.'),
-    (12, 3, 'Bruegger''s Everything Bagel', 3.25, 'Toasted everything bagel with cream cheese. Contains wheat, dairy and sesame.'),
-    (13, 3, 'Origami Hibachi Chicken',   11.95, 'Grilled chicken with fried rice and vegetables. Contains soy and egg.'),
-    (14, 3, 'Origami Avocado Roll',       7.50, 'Avocado and cucumber sushi roll.'),
-    (15, 3, '1872 Fire Grill Ribeye',    16.95, 'Grilled ribeye steak with roasted potatoes.'),
-    -- Squires Food Court: Burger 37
-    (16, 4, 'Burger 37 Classic',          8.50, 'Burger with lettuce, tomato and house sauce. Contains wheat and egg.'),
-    (17, 4, 'Burger 37 Veggie Burger',    8.25, 'Veggie patty with lettuce and tomato. Contains wheat and dairy.'),
-    (18, 4, 'Seasoned Fries',             3.25, 'Crispy seasoned fries.'),
-    (19, 4, 'Cheeseburger',               9.25, 'Burger 37 cheeseburger with cheddar on a brioche bun.'),
-    (20, 4, 'Chicken Shawarma Wrap',      8.95, 'Spiced chicken, garlic sauce and pickles in a wrap.'),
-    -- Cabo Fish Taco
-    (21, 5, 'Fish Tacos',                11.95, 'Two grilled fish tacos on corn tortillas with slaw.'),
-    (22, 5, 'Shrimp Tacos',              12.95, 'Two shrimp tacos with chipotle slaw. Contains shellfish.'),
-    (23, 5, 'Veggie Burrito',            10.50, 'Rice, beans, peppers and cheese. Contains wheat and dairy.'),
-    (24, 5, 'Chips and Queso',            6.95, 'Corn chips with warm queso. Contains dairy.'),
-    (25, 5, 'Chicken Quesadilla',        10.95, 'Grilled chicken and cheese in a flour tortilla.'),
-    -- Gillie's: vegetarian and vegan
-    (26, 6, 'Tofu Scramble',             10.95, 'Scrambled tofu with vegetables and potatoes. Contains soy.'),
-    (27, 6, 'Buckwheat Pancakes',         9.50, 'A short stack with maple syrup. Contains egg and dairy.'),
-    (28, 6, 'Lentil Curry',              12.50, 'Red lentils in coconut curry over rice.'),
-    (29, 6, 'Huevos Rancheros',          11.25, 'Eggs, black beans and salsa on corn tortillas.'),
-    (30, 6, 'Black Bean Chili',           8.95, 'A big bowl of three-bean chili.'),
-    -- Mellow Mushroom
-    (31, 7, 'Holy Shiitake Pizza',       15.49, 'Shiitake, button and portobello mushrooms with garlic aioli. Contains wheat, dairy and egg.'),
-    (32, 7, 'Pepperoni Pizza',           13.99, 'Classic pepperoni with mozzarella. Contains wheat and dairy.'),
-    (33, 7, 'Kosmic Karma Pizza',        14.99, 'Spinach, feta, sun-dried tomatoes and a pesto swirl. Contains wheat and dairy.'),
-    (34, 7, 'Pretzel Bites',              8.49, 'Soft pretzel bites with beer cheese. Contains wheat and dairy.'),
-    (35, 7, 'Vegan Veggie Pizza',        14.49, 'Dairy-free cheese with peppers, onions and mushrooms. Contains wheat.'),
-    -- The Burg: Latino kitchen
-    (36, 8, 'Chicken Tacos',             11.00, 'Three chicken tacos on corn tortillas with salsa verde.'),
-    (37, 8, 'Milanesa Napolitana',       16.00, 'Breaded cutlet topped with ham, tomato sauce and cheese. Contains wheat and dairy.'),
-    (38, 8, 'Chocoflan',                  7.00, 'Chocolate cake layered with flan. Contains egg, dairy and wheat.'),
-    (39, 8, 'Beef Empanadas',             9.00, 'Two baked beef empanadas. Contains wheat.'),
-    (40, 8, 'Elote',                      6.00, 'Grilled corn with cotija, lime and chili. Contains dairy.');
+INSERT INTO floor_plan (floor_plan_id, complex_id, name, beds, baths, rent, description) VALUES
+    (1,  1, 'Furnished Studio',  1, 1.0, 1150.00, 'Studio across from campus. Furniture and utilities included. 12-month lease.'),
+    (2,  1, 'Studio Plus',       1, 1.0, 1250.00, 'Larger studio with a full kitchen and in-unit laundry. 12-month lease.'),
+    (3,  2, '3x2',               3, 2.0,  725.00, 'Three bedrooms a few minutes from campus. Street parking only.'),
+    (4,  2, '4x2',               4, 2.0,  650.00, 'Four bedrooms, two shared baths, close to campus.'),
+    (5,  2, '4x2 Renovated',     4, 2.0,  695.00, 'Renovated four-bedroom with new kitchen and in-unit laundry.'),
+    (6,  3, 'Studio',            1, 1.0, 1095.00, 'Furnished studio near downtown and campus.'),
+    (7,  3, '2x2',               2, 2.0,  875.00, 'Two private bedrooms, each with its own bath. Furnished.'),
+    (8,  3, '3x3',               3, 3.0,  795.00, 'Three bedrooms, three baths, furnished, walk to class.'),
+    (9,  3, '4x4',               4, 4.0,  760.00, 'Four private bed-and-bath suites, furnished.'),
+    (10, 4, '1x1',               1, 1.0, 1050.00, 'One-bedroom apartment. Pets allowed with a fee.'),
+    (11, 4, '2x2',               2, 2.0,  640.00, 'Two-bedroom with a dishwasher and patio.'),
+    (12, 4, '3x2',               3, 2.0,  560.00, 'Three-bedroom on the Blacksburg Transit line.'),
+    (13, 4, '4x2',               4, 2.0,  480.00, 'Four-bedroom townhouse with a shared yard.'),
+    (14, 4, '5x3',               5, 3.0,  450.00, 'Five bedrooms for a big group. 12-month lease.'),
+    (15, 5, '2x2',               2, 2.0,  830.00, 'Two bed, two bath with in-unit washer and dryer.'),
+    (16, 5, '3x3',               3, 3.0,  760.00, 'Three private bed-and-bath suites, furnished.'),
+    (17, 5, '4x4',               4, 4.0,  725.00, 'Four private bed-and-bath suites, furnished.'),
+    (18, 5, '4x4 Townhome',      4, 4.5,  775.00, 'Townhome with four suites and a half bath downstairs.'),
+    (19, 6, '1x1',               1, 1.0,  895.00, 'One-bedroom with utilities included.'),
+    (20, 6, '2x2',               2, 2.0,  600.00, 'Two-bedroom with in-unit laundry.'),
+    (21, 6, '3x2',               3, 2.0,  545.00, 'Three-bedroom, pets welcome.'),
+    (22, 6, '4x2',               4, 2.0,  510.00, 'Four-bedroom with two shared baths.'),
+    (23, 7, '1x1',               1, 1.0, 1250.00, 'Furnished one-bedroom with utilities included. 11-month lease.'),
+    (24, 7, '2x2',               2, 2.0,  890.00, 'Furnished two-bedroom suite. 11-month lease.'),
+    (25, 7, '3x3',               3, 3.0,  820.00, 'Furnished three-bedroom suite. 11-month lease.'),
+    (26, 7, '4x4',               4, 4.0,  760.00, 'Furnished four-bedroom suite. 11-month lease.'),
+    (27, 8, '1x1',               1, 1.0,  700.00, 'Quiet one-bedroom. You will want a car.'),
+    (28, 8, '2x1',               2, 1.0,  520.00, 'Two bedrooms sharing one bath. Pets allowed.'),
+    (29, 8, '3x2',               3, 2.0,  480.00, 'Three-bedroom with a private parking spot each.'),
+    (30, 8, '4x2',               4, 2.0,  430.00, 'Four-bedroom, the cheapest per person in the Catalog.');
 
--- 1 Vegetarian, 2 Vegan, 3 Gluten-free, 4 Halal
-INSERT INTO dish_tag (dish_id, tag_id) VALUES
-    (1, 3), (1, 4),
-    (2, 1),
-    (4, 1), (4, 2),
-    (5, 1), (5, 3),
-    (7, 1), (7, 2), (7, 4),
-    (9, 1), (9, 2), (9, 3),
-    (10, 3),
-    (11, 3),
-    (12, 1),
-    (14, 1), (14, 2), (14, 3),
-    (15, 3),
-    (17, 1),
-    (18, 1), (18, 2), (18, 3),
-    (20, 4),
-    (21, 3),
-    (22, 3),
-    (23, 1),
-    (24, 1), (24, 3),
-    (26, 1), (26, 2), (26, 3),
-    (27, 1),
-    (28, 1), (28, 2), (28, 3),
-    (29, 1), (29, 3),
-    (30, 1), (30, 2), (30, 3),
-    (31, 1),
-    (33, 1),
-    (34, 1),
-    (35, 1), (35, 2),
-    (36, 3),
-    (38, 1),
-    (40, 1), (40, 3);
+-- 1 Pet-friendly, 2 Furnished, 3 Utilities included, 4 In-unit laundry, 5 Parking
+INSERT INTO floor_plan_amenity (floor_plan_id, amenity_id) VALUES
+    (1, 2), (1, 3),
+    (2, 2), (2, 3), (2, 4),
+    (5, 4),
+    (6, 2), (6, 3),
+    (7, 2), (7, 4), (8, 2), (8, 4), (9, 2), (9, 4),
+    (10, 1), (10, 5), (11, 1), (11, 5), (12, 1), (12, 5), (13, 1), (13, 5), (14, 1), (14, 5),
+    (15, 4), (15, 5), (16, 2), (16, 4), (16, 5), (17, 2), (17, 4), (17, 5), (18, 2), (18, 4), (18, 5),
+    (19, 3), (19, 5), (20, 4), (20, 5), (21, 1), (21, 5), (22, 5),
+    (23, 2), (23, 3), (23, 4), (23, 5), (24, 2), (24, 3), (24, 4), (24, 5),
+    (25, 2), (25, 3), (25, 4), (25, 5), (26, 2), (26, 3), (26, 4), (26, 5),
+    (27, 1), (27, 5), (28, 1), (28, 5), (29, 1), (29, 5), (30, 1), (30, 5);
 
 INSERT INTO student (student_id, display_name) VALUES
     (1, 'Alex'),
     (2, 'Jordan'),
     (3, 'Sam');
 
-INSERT INTO swipe (student_id, dish_id, verdict) VALUES
-    -- Alex: likes D2 most, then Cabo
-    (1, 1, 'Like'), (1, 4, 'Like'), (1, 5, 'Like'),
-    (1, 21, 'Like'), (1, 24, 'Like'),
-    (1, 7, 'Like'),
-    (1, 6, 'Pass'), (1, 16, 'Pass'), (1, 37, 'Pass'),
-    -- Jordan: likes The Burg and Mellow Mushroom
-    (2, 36, 'Like'), (2, 37, 'Like'), (2, 39, 'Like'),
-    (2, 32, 'Like'), (2, 34, 'Like'),
-    (2, 8, 'Like'),
-    (2, 26, 'Pass'), (2, 28, 'Pass'), (2, 14, 'Pass'),
-    -- Sam: plant-based, mostly Gillie's
-    (3, 26, 'Like'), (3, 28, 'Like'), (3, 30, 'Like'),
-    (3, 14, 'Like'), (3, 9, 'Like'), (3, 35, 'Like'),
-    (3, 21, 'Pass'), (3, 36, 'Pass'), (3, 6, 'Pass');
+-- Alex and Jordan both Like 4, 12 and 17 (a Roommate match of three plans).
+-- Jordan and Sam both Like 22. Alex and Sam have nothing in common.
+INSERT INTO swipe (student_id, floor_plan_id, verdict) VALUES
+    (1, 4, 'Like'), (1, 12, 'Like'), (1, 17, 'Like'), (1, 9, 'Like'), (1, 2, 'Like'),
+    (1, 30, 'Pass'), (1, 23, 'Pass'), (1, 22, 'Pass'),
+    (2, 4, 'Like'), (2, 12, 'Like'), (2, 17, 'Like'), (2, 22, 'Like'), (2, 14, 'Like'),
+    (2, 1, 'Pass'), (2, 9, 'Pass'),
+    (3, 22, 'Like'), (3, 30, 'Like'), (3, 28, 'Like'), (3, 13, 'Like'),
+    (3, 4, 'Pass'), (3, 17, 'Pass'), (3, 2, 'Pass');

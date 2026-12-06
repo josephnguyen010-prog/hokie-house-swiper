@@ -1,6 +1,6 @@
 # 01 - Housing foundation: schema, seed data and rename
 
-Status: open
+Status: done
 Type: AFK
 PRD stories: 1, 2, 3, 4, 5, 6, 7, 8, 9, 22, 46
 
@@ -10,11 +10,12 @@ Replace the food schema with the housing one (Complex, Floor plan, Amenity, Floo
 
 ## Acceptance criteria
 
-- [ ] The schema declares every key, range and cascade in the PRD, including a refusing foreign key from Floor plan to Complex.
-- [ ] The seed loads 8 Complexes (every Commute used), about 30 Floor plans each with a description, 5 Amenities, and 3 Students with overlapping Likes.
-- [ ] Rents and Amenities are labelled as demo data in the seed file and README.
-- [ ] The app's name is Hokie House Swiper everywhere.
-- [ ] Student, current-Student and reset tests pass against the new data.
+- [x] The schema declares every key, range and cascade in the PRD, including a refusing foreign key from Floor plan to Complex.
+- [x] The seed loads 8 Complexes (every Commute used), about 30 Floor plans each with a description, 5 Amenities, and 3 Students with overlapping Likes.
+- [x] Rents and Amenities are labelled as demo data in the seed file and README.
+- [x] The app's name is Hokie House Swiper everywhere.
+- [x] Student and current-Student tests pass against the new data.
+- [ ] Reset tests: moved to #04, since reset needs the deck.
 
 ## Blocked by
 

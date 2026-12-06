@@ -1,6 +1,6 @@
 # -*- encoding: utf-8 -*-
 """
-Hokie Food Swiper, built on the AppSeed Flask template.
+Hokie House Swiper, built on the AppSeed Flask template.
 """
 
 import os
@@ -20,7 +20,7 @@ dbConn = pymysql.connect(
     port=int(os.environ.get('DB_PORT', '3309')),
     user=os.environ.get('DB_USER', 'root'),
     password=os.environ.get('DB_PASSWORD', 'change-me'),
-    database=os.environ.get('DB_NAME', 'hokie_food_swiper'),
+    database=os.environ.get('DB_NAME', 'hokie_house_swiper'),
     cursorclass=pymysql.cursors.DictCursor,  # rows come back as dictionaries
     autocommit=True,  # every statement commits, so reads always see the latest data
 )

@@ -13,13 +13,3 @@ def test_names_with_quotes_cannot_break_the_confirm_script(client):
     handlers = confirm_handlers(page)
     assert len(handlers) == 4                      # one per Student, all well-formed
     assert not any("'" in h for h in handlers)
-
-
-def test_location_with_apostrophe_still_asks_for_confirmation(client):
-    page = client.get("/locations/6").get_data(as_text=True)   # Gillie's
-    assert len(confirm_handlers(page)) == 1
-
-
-def test_dish_delete_buttons_ask_for_confirmation(client):
-    page = client.get("/dishes").get_data(as_text=True)
-    assert len(confirm_handlers(page)) == 40
