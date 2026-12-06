@@ -1,6 +1,6 @@
 # 09 - Drag to swipe
 
-Status: open
+Status: done
 Type: AFK
 PRD stories: 13, 14, 15
 
@@ -10,11 +10,11 @@ The deck card can be dragged with touch or mouse. It follows the pointer, tilts,
 
 ## Acceptance criteria
 
-- [ ] Dragging right past the threshold records a Like; left records a Pass.
-- [ ] A short drag snaps back and records nothing.
-- [ ] The card tilts and shows the hint while dragging.
-- [ ] Buttons still work, and the deck works with scripts disabled.
-- [ ] Checked in a real browser at phone width.
+- [x] Dragging right past the threshold records a Like; left records a Pass.
+- [x] A short drag snaps back and records nothing.
+- [x] The card tilts and shows the hint while dragging.
+- [x] Buttons still work, and the deck works with scripts disabled.
+- [x] Checked in a real browser at phone width.
 
 ## Blocked by
 

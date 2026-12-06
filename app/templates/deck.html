@@ -48,6 +48,8 @@
 
     {% if plan %}
     <article class="plan-card" data-plan-id="{{ plan.floor_plan_id }}">
+        <span class="stamp stamp-like" aria-hidden="true">Like</span>
+        <span class="stamp stamp-pass" aria-hidden="true">Pass</span>
         <p class="plan-complex">{{ plan.complex_name }}</p>
         <h1 class="plan-name">{{ plan.name }}</h1>
         <p class="plan-rent"><span class="rent">{{ plan.rent|money }}</span> / person / month</p>
@@ -109,3 +111,4 @@
 </aside>
 </div>
 {% endblock content %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/swipe.js') }}" defer></script>{% endblock scripts %}

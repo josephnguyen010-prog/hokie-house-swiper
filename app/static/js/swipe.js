@@ -1,0 +1,128 @@
+// Drag the deck card right to Like, left to Pass.
+// Past about a third of the card's width (or a quick flick) the card flies off and
+// submits the same form as the buttons; otherwise it snaps back. Without this script
+// the buttons do the same job.
+(function () {
+  "use strict";
+
+  var card = document.querySelector(".plan-card");
+  if (!card) return;
+
+  var forms = {
+    Like: document.querySelector('.swipe-buttons form[data-verdict="Like"]'),
+    Pass: document.querySelector('.swipe-buttons form[data-verdict="Pass"]')
+  };
+  var stamps = { Like: card.querySelector(".stamp-like"), Pass: card.querySelector(".stamp-pass") };
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  var MAX_TILT = 12;          // degrees at the threshold
+  var FLICK_SPEED = 0.7;      // px per ms
+  var FLICK_MIN = 60;         // a flick still has to travel this far
+
+  var start = null;           // { x, y, t, id }
+  var dx = 0;
+  var lastX = 0, lastT = 0, speed = 0;
+  var dragging = false;
+  var done = false;
+
+  function threshold() { return card.offsetWidth / 3; }
+
+  function paint(x) {
+    var progress = Math.max(-1, Math.min(1, x / threshold()));
+    card.style.transform = "translateX(" + x + "px) rotate(" + (progress * MAX_TILT) + "deg)";
+    stamps.Like.style.opacity = Math.max(0, progress);
+    stamps.Pass.style.opacity = Math.max(0, -progress);
+  }
+
+  function submit(verdict) {
+    if (done) return;
+    done = true;
+    var form = forms[verdict];
+    if (form.requestSubmit) form.requestSubmit(); else form.submit();
+  }
+
+  function settle() {
+    var verdict = null;
+    if (Math.abs(dx) >= threshold() || (Math.abs(speed) >= FLICK_SPEED && Math.abs(dx) >= FLICK_MIN)) {
+      verdict = dx > 0 ? "Like" : "Pass";
+    }
+    card.classList.remove("is-dragging");
+    if (!verdict) {
+      // Snap back; nothing is recorded.
+      card.classList.add("is-returning");
+      paint(0);
+      return;
+    }
+    if (reduceMotion.matches) { submit(verdict); return; }
+    card.classList.add("is-leaving");
+    var off = (dx > 0 ? 1 : -1) * (window.innerWidth + card.offsetWidth);
+    card.style.transform = "translateX(" + off + "px) rotate(" + (dx > 0 ? 1 : -1) * MAX_TILT * 1.5 + "deg)";
+    var sent = false;
+    function go() { if (!sent) { sent = true; submit(verdict); } }
+    card.addEventListener("transitionend", go, { once: true });
+    setTimeout(go, 260);
+  }
+
+  card.addEventListener("pointerdown", function (e) {
+    if (done || e.button > 0 || e.target.closest("a, button, input, select, textarea")) return;
+    start = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    dx = 0; speed = 0; lastX = e.clientX; lastT = e.timeStamp;
+    dragging = false;
+    card.classList.remove("is-returning");
+  });
+
+  card.addEventListener("pointermove", function (e) {
+    if (!start || e.pointerId !== start.id) return;
+    var x = e.clientX - start.x, y = e.clientY - start.y;
+    if (!dragging) {
+      // Wait for a clear sideways move, so vertical scrolling still works on a phone.
+      if (Math.abs(x) < 8 || Math.abs(x) < Math.abs(y)) {
+        if (Math.abs(y) > 12) start = null;
+        return;
+      }
+      dragging = true;
+      card.setPointerCapture(e.pointerId);
+      card.classList.add("is-dragging");
+    }
+    var dt = e.timeStamp - lastT;
+    if (dt > 0) speed = (e.clientX - lastX) / dt;
+    lastX = e.clientX; lastT = e.timeStamp;
+    dx = x;
+    paint(dx);
+  });
+
+  function end(e) {
+    if (!start || e.pointerId !== start.id) return;
+    start = null;
+    if (!dragging) return;
+    dragging = false;
+    // A pause before letting go cancels the flick.
+    if (e.timeStamp - lastT > 100) speed = 0;
+    settle();
+  }
+
+  card.addEventListener("pointerup", end);
+  card.addEventListener("pointercancel", function (e) {
+    if (!start || e.pointerId !== start.id) return;
+    start = null; dragging = false; dx = 0;
+    card.classList.remove("is-dragging");
+    card.classList.add("is-returning");
+    paint(0);
+  });
+
+  // Arrow keys swipe too, unless the Student is typing in a filter.
+  document.addEventListener("keydown", function (e) {
+    if (done || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest && e.target.closest("input, select, textarea, summary")) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); dx = threshold(); settle(); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); dx = -threshold(); settle(); }
+  });
+
+  // Coming back to the deck with the browser's Back button shows the cached page: reset it.
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    done = false;
+    card.classList.remove("is-leaving", "is-dragging");
+    paint(0);
+  });
+})();
