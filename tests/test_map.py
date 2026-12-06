@@ -40,11 +40,14 @@ def test_the_map_can_focus_on_one_place(client):
     assert data["focus"] == 4
 
 
-def test_the_map_is_in_the_menu(client):
+def test_the_map_is_a_tab_after_match(client):
     choose_student(client, 1)
-    page = client.get("/").get_data(as_text=True)
+    page = client.get("/map").get_data(as_text=True)
+    bar = re.search(r'<nav class="tab-bar".*?</nav>', page, re.S).group(0)
+    assert re.findall(r'href="([^"]+)"', bar) == ["/likes", "/deck", "/match", "/map"]
+    assert re.search(r'href="/map"[^>]*aria-current="page"', bar)
     menu = page[page.index('class="menu-panel"'):]
-    assert '<a href="/map">Map</a>' in menu[:menu.index("</div>")]
+    assert 'href="/map"' not in menu[:menu.index("</div>")]
 
 
 def test_the_deck_card_shows_how_far_it_is_from_campus(client, db):

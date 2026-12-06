@@ -212,7 +212,7 @@ a { color: var(--accent-text); text-underline-offset: 3px; }
     bottom: 0;
     z-index: 20;
     display: grid;
-    grid-template-columns: 1fr 1.2fr 1fr;
+    grid-template-columns: 1fr 1.2fr 1fr 1fr;
     align-items: center;
     height: calc(var(--tab-h) + var(--safe-b));
     padding-bottom: var(--safe-b);

@@ -83,7 +83,7 @@ The gesture itself was checked in a real browser at phone size.
      most agreed first.
    - **One roommate:** your roommates as cards, each with how many places you both Liked. Pick one to see those
      places, cheapest first, with addresses for touring.
-5. **Map** (in the menu under your name): every place on a map of Blacksburg with campus marked, and a list
+5. **Map** (its own tab, after Match): every place on a map of Blacksburg with campus marked, and a list
    nearest first. Choose one to see a line to the Drillfield and its distance. Each deck card also shows how far
    it is from campus, and links here.
 6. **Menu under your name:** add, edit and delete Complexes (with an optional map location), Floor plans and Students, and open Settings.

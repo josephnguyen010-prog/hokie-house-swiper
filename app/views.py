@@ -16,9 +16,9 @@ from app.db import execute, query, query_one, transaction
 
 # The phone's bottom tab bar. More holds the Catalog and Students.
 # Deck sits in the middle of the tabs: it is the main screen.
-TABS = [('likes', 'Likes'), ('deck', 'Deck'), ('match', 'Match')]
+TABS = [('likes', 'Likes'), ('deck', 'Deck'), ('match', 'Match'), ('map_view', 'Map')]
 # Everything else lives in the menu under the current Student's name.
-MENU = [('map_view', 'Map'), ('complexes', 'Complexes'), ('floor_plans', 'Floor plans'), ('students', 'Students'), ('settings', 'Settings')]
+MENU = [('complexes', 'Complexes'), ('floor_plans', 'Floor plans'), ('students', 'Students'), ('settings', 'Settings')]
 # Which section each screen belongs to, by endpoint prefix. Checked in order.
 SECTION_OF = [('deck', 'deck'), ('swipe', 'deck'), ('reset', 'deck'), ('likes', 'likes'),
               ('match', 'match'), ('group', 'match'), ('complex', 'complexes'), ('floor_plan', 'floor_plans'),

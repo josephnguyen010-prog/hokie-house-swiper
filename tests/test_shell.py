@@ -11,21 +11,21 @@ def menu(page):
     return re.search(r'<details class="who-menu".*?</details>', page, re.S).group(0)
 
 
-def test_tab_bar_has_deck_in_the_middle(client):
+def test_tab_bar_order_is_likes_deck_match_map(client):
     bar = tab_bar(client.get("/").get_data(as_text=True))
-    assert re.findall(r'href="([^"]+)"', bar) == ["/likes", "/deck", "/match"]
+    assert re.findall(r'href="([^"]+)"', bar) == ["/likes", "/deck", "/match", "/map"]
     assert 'class="tab-deck"' in bar
 
 
-def test_top_bar_has_the_same_three(client):
+def test_top_bar_has_the_same_four(client):
     page = client.get("/").get_data(as_text=True)
     top = re.search(r'<nav class="top-nav".*?</nav>', page, re.S).group(0)
-    assert re.findall(r'href="([^"]+)"', top) == ["/likes", "/deck", "/match"]
+    assert re.findall(r'href="([^"]+)"', top) == ["/likes", "/deck", "/match", "/map"]
 
 
 def test_active_tab_is_marked(client):
     choose_student(client, 1)
-    for path, active in (("/deck", ["/deck"]), ("/likes", ["/likes"]), ("/match", ["/match"]),
+    for path, active in (("/deck", ["/deck"]), ("/likes", ["/likes"]), ("/match", ["/match"]), ("/map", ["/map"]),
                          ("/complexes", []), ("/settings", [])):
         bar = tab_bar(client.get(path).get_data(as_text=True))
         assert re.findall(r'href="([^"]+)"[^>]*aria-current="page"', bar) == active, path
