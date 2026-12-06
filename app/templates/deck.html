@@ -2,8 +2,9 @@
 {% block title %}Deck{% endblock title %}
 {% block content %}
 <div class="screen deck-screen">
-    <details class="filters"{% if filters.amenity or filters.commute %} open{% endif %}>
-        <summary>Filters{% set n = filters.amenity|length + (1 if filters.commute else 0) %}{% if n %} · {{ n }} on{% endif %}</summary>
+    {% set n = filters.amenity|length + (1 if filters.commute else 0) + (1 if filters.max_rent else 0) + (1 if filters.beds else 0) %}
+    <details class="filters"{% if n %} open{% endif %}>
+        <summary>Filters{% if n %} · {{ n }} on{% endif %}</summary>
         <form method="get" action="{{ url_for('deck') }}" class="filter-form">
             <fieldset>
                 <legend>Must have</legend>
@@ -18,9 +19,25 @@
                 <option value="{{ c }}" {% if filters.commute == c %}selected{% endif %}>{{ c }}</option>
                 {% endfor %}
             </select>
+            <div class="field-row">
+                <div>
+                    <label for="f-max-rent">Max rent / person</label>
+                    <input class="form-control" type="number" inputmode="numeric" name="max_rent" id="f-max-rent"
+                           min="1" step="1" placeholder="Any" value="{{ filters.max_rent or '' }}">
+                </div>
+                <div>
+                    <label for="f-beds">Bedrooms</label>
+                    <select class="form-select" name="beds" id="f-beds">
+                        <option value="" {% if not filters.beds %}selected{% endif %}>Any</option>
+                        {% for n in range(1, 7) %}
+                        <option value="{{ n }}" {% if filters.beds == n %}selected{% endif %}>{{ n }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
             <div class="form-actions">
                 <button class="btn btn-primary" type="submit">Apply</button>
-                {% if filters.amenity or filters.commute %}<a class="btn btn-quiet" href="{{ url_for('deck') }}">Clear</a>{% endif %}
+                {% if n %}<a class="btn btn-quiet" href="{{ url_for('deck') }}">Clear</a>{% endif %}
             </div>
         </form>
     </details>
@@ -46,6 +63,8 @@
             <input type="hidden" name="verdict" value="{{ verdict }}">
             {% for a in filters.amenity %}<input type="hidden" name="amenity" value="{{ a }}">{% endfor %}
             {% if filters.commute %}<input type="hidden" name="commute" value="{{ filters.commute }}">{% endif %}
+            {% if filters.max_rent %}<input type="hidden" name="max_rent" value="{{ filters.max_rent }}">{% endif %}
+            {% if filters.beds %}<input type="hidden" name="beds" value="{{ filters.beds }}">{% endif %}
             <button type="submit" class="btn btn-{{ verdict|lower }}">{{ verdict }}</button>
         </form>
         {% endfor %}

@@ -425,7 +425,15 @@ def read_deck_filters(source):
     valid = {a['amenity_id'] for a in all_amenities()}
     amenity = sorted({int(a) for a in source.getlist('amenity') if a.isdigit() and int(a) in valid})
     commute = source.get('commute', '')
-    return {'amenity': amenity, 'commute': commute if commute in COMMUTES else ''}
+    max_rent = source.get('max_rent', '').strip()
+    beds = source.get('beds', '').strip()
+    return {
+        'amenity': amenity,
+        'commute': commute if commute in COMMUTES else '',
+        # Whole dollars only; anything else is ignored rather than refused.
+        'max_rent': int(max_rent) if max_rent.isdigit() and int(max_rent) > 0 else None,
+        'beds': int(beds) if beds.isdigit() and 1 <= int(beds) <= 6 else None,
+    }
 
 
 def filters_active(filters):
@@ -449,6 +457,12 @@ def unswiped_plan_sql(student_id, filters):
     if filters.get('commute'):
         where.append(" c.commute = %s")
         args.append(filters['commute'])
+    if filters.get('max_rent'):
+        where.append(" f.rent <= %s")
+        args.append(filters['max_rent'])
+    if filters.get('beds'):
+        where.append(" f.beds = %s")
+        args.append(filters['beds'])
     return " WHERE" + " AND".join(where), args
 
 
