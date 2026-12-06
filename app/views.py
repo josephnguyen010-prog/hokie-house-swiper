@@ -14,11 +14,11 @@ from app.db import execute, query, query_one, transaction
 
 # The phone's bottom tab bar. More holds the Catalog and Students.
 # Deck sits in the middle of the tabs: it is the main screen.
-TABS = [('history', 'History'), ('deck', 'Deck'), ('match', 'Match')]
+TABS = [('likes', 'Likes'), ('deck', 'Deck'), ('match', 'Match')]
 # Everything else lives in the menu under the current Student's name.
 MENU = [('complexes', 'Complexes'), ('floor_plans', 'Floor plans'), ('students', 'Students'), ('settings', 'Settings')]
 # Which section each screen belongs to, by endpoint prefix. Checked in order.
-SECTION_OF = [('deck', 'deck'), ('swipe', 'deck'), ('reset', 'deck'), ('history', 'history'),
+SECTION_OF = [('deck', 'deck'), ('swipe', 'deck'), ('reset', 'deck'), ('likes', 'likes'),
               ('match', 'match'), ('complex', 'complexes'), ('floor_plan', 'floor_plans'),
               ('student', 'students'), ('settings', 'settings')]
 # Appearance choices, kept in a cookie for a year. System follows the device.
@@ -604,33 +604,33 @@ def reset_swipes():
     return redirect(url_for('deck'))
 
 
-# ---------------------------------------------------------------- History
+# ---------------------------------------------------------------- Likes
 
 CHEAPEST_FIRST = " ORDER BY f.rent, c.name, f.name"
-HISTORY_VIEWS = {'liked': 'Like', 'passed': 'Pass'}
+LIKES_VIEWS = {'liked': 'Like', 'passed': 'Pass'}
 
 
-@app.route('/history')
+@app.route('/likes')
 @requires_student
-def history():
-    """Everything the current Student has swiped: Liked (the Shortlist) or Passed, cheapest first."""
+def likes():
+    """The current Student's Likes, or on the Passed view their Passes, cheapest first."""
     show = request.args.get('show', 'liked')
-    if show not in HISTORY_VIEWS:
+    if show not in LIKES_VIEWS:
         show = 'liked'
     student_id = current_student()['student_id']
     plans = query(PLAN_COLUMNS + " JOIN swipe w ON w.floor_plan_id = f.floor_plan_id"
                   " WHERE w.student_id = %s AND w.verdict = %s" + PLAN_GROUP + CHEAPEST_FIRST,
-                  (student_id, HISTORY_VIEWS[show]))
+                  (student_id, LIKES_VIEWS[show]))
     counts = {r['verdict']: r['n'] for r in query(
         "SELECT verdict, COUNT(*) AS n FROM swipe WHERE student_id = %s GROUP BY verdict", (student_id,))}
-    return render_template('history.html', plans=plans, show=show,
+    return render_template('likes.html', plans=plans, show=show,
                            liked=counts.get('Like', 0), passed=counts.get('Pass', 0))
 
 
 @app.route('/shortlist')
 def shortlist():
-    """The Shortlist became the Liked half of History."""
-    return redirect(url_for('history'), 301)
+    """The Shortlist is now Likes."""
+    return redirect(url_for('likes'), 301)
 
 
 def my_swipe_or_404(floor_plan_id, verdict=None):
@@ -649,35 +649,35 @@ def my_swipe_or_404(floor_plan_id, verdict=None):
     return get_or_404(sql, args)
 
 
-def back_to_history(verdict):
-    return redirect(url_for('history', show='passed') if verdict == 'Pass' else url_for('history'))
+def back_to_likes(verdict):
+    return redirect(url_for('likes', show='passed') if verdict == 'Pass' else url_for('likes'))
 
 
-@app.route('/history/<int:floor_plan_id>/pass', methods=['POST'])
-def history_pass(floor_plan_id):
+@app.route('/likes/<int:floor_plan_id>/pass', methods=['POST'])
+def likes_pass(floor_plan_id):
     like = my_swipe_or_404(floor_plan_id, 'Like')
     execute("UPDATE swipe SET verdict = 'Pass' WHERE student_id = %s AND floor_plan_id = %s",
             (like['student_id'], floor_plan_id))
     flash(f"Moved {like['complex_name']} {like['name']} to Passed.", 'success')
-    return back_to_history('Like')
+    return back_to_likes('Like')
 
 
-@app.route('/history/<int:floor_plan_id>/like', methods=['POST'])
-def history_like(floor_plan_id):
+@app.route('/likes/<int:floor_plan_id>/like', methods=['POST'])
+def likes_like(floor_plan_id):
     passed = my_swipe_or_404(floor_plan_id, 'Pass')
     execute("UPDATE swipe SET verdict = 'Like' WHERE student_id = %s AND floor_plan_id = %s",
             (passed['student_id'], floor_plan_id))
     flash(f"Moved {passed['complex_name']} {passed['name']} to Liked.", 'success')
-    return back_to_history('Pass')
+    return back_to_likes('Pass')
 
 
-@app.route('/history/<int:floor_plan_id>/undo', methods=['POST'])
-def history_undo(floor_plan_id):
+@app.route('/likes/<int:floor_plan_id>/undo', methods=['POST'])
+def likes_undo(floor_plan_id):
     swipe = my_swipe_or_404(floor_plan_id)
     execute("DELETE FROM swipe WHERE student_id = %s AND floor_plan_id = %s",
             (swipe['student_id'], floor_plan_id))
     flash(f"{swipe['complex_name']} {swipe['name']} is back in your deck.", 'success')
-    return back_to_history(swipe['verdict'])
+    return back_to_likes(swipe['verdict'])
 
 
 # ---------------------------------------------------------------- Roommate match

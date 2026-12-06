@@ -13,19 +13,19 @@ def menu(page):
 
 def test_tab_bar_has_deck_in_the_middle(client):
     bar = tab_bar(client.get("/").get_data(as_text=True))
-    assert re.findall(r'href="([^"]+)"', bar) == ["/history", "/deck", "/match"]
+    assert re.findall(r'href="([^"]+)"', bar) == ["/likes", "/deck", "/match"]
     assert 'class="tab-deck"' in bar
 
 
 def test_top_bar_has_the_same_three(client):
     page = client.get("/").get_data(as_text=True)
     top = re.search(r'<nav class="top-nav".*?</nav>', page, re.S).group(0)
-    assert re.findall(r'href="([^"]+)"', top) == ["/history", "/deck", "/match"]
+    assert re.findall(r'href="([^"]+)"', top) == ["/likes", "/deck", "/match"]
 
 
 def test_active_tab_is_marked(client):
     choose_student(client, 1)
-    for path, active in (("/deck", ["/deck"]), ("/history", ["/history"]), ("/match", ["/match"]),
+    for path, active in (("/deck", ["/deck"]), ("/likes", ["/likes"]), ("/match", ["/match"]),
                          ("/complexes", []), ("/settings", [])):
         bar = tab_bar(client.get(path).get_data(as_text=True))
         assert re.findall(r'href="([^"]+)"[^>]*aria-current="page"', bar) == active, path
@@ -39,7 +39,7 @@ def test_the_menu_under_my_name_holds_the_rest(client):
 
 
 def test_the_menu_is_on_every_screen(client):
-    for path in ("/", "/history", "/complexes", "/students", "/settings"):
+    for path in ("/", "/likes", "/complexes", "/students", "/settings"):
         assert '<details class="who-menu"' in client.get(path).get_data(as_text=True)
 
 

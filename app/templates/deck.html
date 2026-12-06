@@ -113,9 +113,9 @@
     {% else %}
     <div class="empty-state">
         <h1>You've seen everything</h1>
-        <p>You've swiped every Floor plan. Your Likes are in your <a href="{{ url_for('history') }}">History</a>.</p>
+        <p>You've swiped every Floor plan. Your Likes are on your <a href="{{ url_for('likes') }}">Likes</a> page.</p>
         <form method="post" action="{{ url_for('reset_swipes') }}"
-              onsubmit='return confirm({{ "Reset your Passes? Plans you passed on come back into your deck. Your Likes stay in your History."|tojson }});'>
+              onsubmit='return confirm({{ "Reset your Passes? Plans you passed on come back into your deck. Your Likes stay."|tojson }});'>
             <button class="btn btn-quiet" type="submit">Reset my Passes</button>
         </form>
     </div>
@@ -123,7 +123,7 @@
 </div>
 <aside class="deck-rail deck-rail-right" aria-label="Your Likes">
     <section class="card">
-        <div class="card-head"><h2 class="card-title">Cheapest Likes</h2><a href="{{ url_for('history') }}">History</a></div>
+        <div class="card-head"><h2 class="card-title">Cheapest Likes</h2><a href="{{ url_for('likes') }}">All Likes</a></div>
         {% if top_likes %}
         <ol class="mini-list">
             {% for p in top_likes %}

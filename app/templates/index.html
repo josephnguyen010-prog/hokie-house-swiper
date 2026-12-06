@@ -28,7 +28,7 @@
                         <h2 class="card-title">Your Likes</h2>
                         <p class="figure">{{ mine.likes }} <span class="of">Liked{% if likes %} · from {{ likes[0].rent|money }}{% endif %}</span></p>
                     </div>
-                    <a href="{{ url_for('history') }}">View all</a>
+                    <a href="{{ url_for('likes') }}">View all</a>
                 </div>
                 {% if likes %}
                 <ul class="tile-grid four">

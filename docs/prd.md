@@ -6,7 +6,7 @@ Virginia Tech students looking for off-campus housing face dozens of Blacksburg 
 
 ## Solution
 
-Hokie House Swiper is a phone-first browser app. A Student swipes through a deck of Floor plans, one at a time: drag the card right to Like, left to Pass, or tap the buttons. Every Swipe is kept in the Student's History: Liked and Passed, each sorted cheapest first. A Student can filter the deck by Amenity (Pet-friendly, Furnished, Utilities included, In-unit laundry, Parking) and by Commute (Walk to campus, Bus route, Car needed). Roommate match shows the Floor plans two Students have both Liked, cheapest first: the plans worth touring together. Anyone using the app can maintain the Catalog of Complexes and Floor plans and manage Student profiles.
+Hokie House Swiper is a phone-first browser app. A Student swipes through a deck of Floor plans, one at a time: drag the card right to Like, left to Pass, or tap the buttons. Every Like goes onto the Student's Likes page, sorted cheapest first; Passes are kept there too, in their own view. A Student can filter the deck by Amenity (Pet-friendly, Furnished, Utilities included, In-unit laundry, Parking) and by Commute (Walk to campus, Bus route, Car needed). Roommate match shows the Floor plans two Students have both Liked, cheapest first: the plans worth touring together. Anyone using the app can maintain the Catalog of Complexes and Floor plans and manage Student profiles.
 
 ## User Stories
 
@@ -15,7 +15,7 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 1. As a Student, I want the app to open straight onto the deck with a profile picked for me the first time, so that I don't have to choose a profile before I can swipe.
 2. As a Student, I want the app to remember my profile for the rest of my browser session, so that I don't pick it on every screen.
 3. As a Student, I want to switch profiles in Settings, in the menu under my name, so that roommates sharing one phone or laptop can each swipe.
-4. As a Student, I want the deck, History and Roommate match screens to ask me to add a profile only when none exist, so that I never swipe anonymously.
+4. As a Student, I want the deck, Likes and Roommate match screens to ask me to add a profile only when none exist, so that I never swipe anonymously.
 
 ### Managing Student profiles
 
@@ -46,14 +46,14 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 19c. As a Student, I want to filter the deck by type of place (Apartment, Townhouse, House or Duplex), so that I can look only at, say, houses for my group.
 20. As a Student, I want the Amenity, Commute, maximum rent and bedroom filters to combine and to stay in place after each Swipe, so that I set them once.
 21. As a Student who has swiped every Floor plan, I want a "you've seen everything" message, so that I know the deck is finished.
-22. As a Student who has seen everything, I want to reset my Passes after confirming, so that the plans I passed on come back while my Likes stay in my History.
+22. As a Student who has seen everything, I want to reset my Passes after confirming, so that the plans I passed on come back while my Likes stay.
 23. As a Student whose filters match nothing left, I want a message saying so rather than "you've seen everything", so that I know to loosen the filters.
 
-### Using History
+### Using Likes
 
 24. As a Student, I want to see every Floor plan I've Liked in one list, cheapest first, so that I compare on price.
 24a. As a Student, I want to see the Floor plans I've Passed on too, and move one to my Likes, so that a Pass isn't lost for good.
-25. As a Student, I want each History entry to show its Complex, Commute, beds, baths and rent, so that I can compare without opening each one.
+25. As a Student, I want each entry on my Likes to show its Complex, Commute, beds, baths and rent, so that I can compare without opening each one.
 26. As a Student, I want to flip a Like to a Pass, or undo a Swipe to send the plan back to my deck, so that I can change my mind.
 27. As a Student with no Likes, I want an empty-Likes message that points me to the deck, so that I know what to do next.
 
@@ -82,7 +82,7 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 42. As anyone using the app, I want a clear error when the name already exists at the same Complex, while the same name at a different Complex is allowed, so that plans aren't duplicated.
 43. As anyone using the app, I want every typed value kept when a plan is rejected, so that I only fix what was wrong.
 44. As anyone using the app, I want to edit any field of a Floor plan with the same validation, including moving it to another Complex, so that the Catalog stays accurate.
-45. As anyone using the app, I want to delete a Floor plan after confirming, removing every Swipe on it, so that deleted plans vanish from every History and match.
+45. As anyone using the app, I want to delete a Floor plan after confirming, removing every Swipe on it, so that deleted plans vanish from everyone's Likes and matches.
 
 ### First run and demo
 
@@ -95,13 +95,13 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 
 - **Database configuration.** Unchanged from the existing app: settings from environment variables with defaults for the course's Docker setup. The database is renamed to the Hokie House Swiper database.
 - **Current Student.** Session-backed. When none is chosen, the first Student by name is picked automatically. The shell shows who is swiping; switching is in Settings (in the menu under the Student's name) and on the Students screen. Screens that need a Student ask for one only when no Students exist.
-- **App shell.** Phone-first. Three main screens, History, Deck and Match, with Deck in the middle and emphasised as the main feature: a raised button in the phone's bottom tab bar, a filled pill in the laptop's top bar. The Catalog, Students and Settings are in a menu under the current Student's name, top right. On a laptop the deck card sits in the middle with progress on the left and the cheapest Likes on the right.
+- **App shell.** Phone-first. Three main screens, Likes, Deck and Match, with Deck in the middle and emphasised as the main feature: a raised button in the phone's bottom tab bar, a filled pill in the laptop's top bar. The Catalog, Students and Settings are in a menu under the current Student's name, top right. On a laptop the deck card sits in the middle with progress on the left and the cheapest Likes on the right.
 - **Settings.** In the menu under the Student's name. Two controls only: who is swiping, and appearance (Light, Dark or System, default System, which follows the device). The appearance is kept in a cookie for a year; an unknown value is refused with a message.
 - **Students.** Unchanged screens and validation.
 - **Complexes.** Replaces Locations: list, detail with its Floor plans, add, edit, refused delete while plans exist. Fields: name, address, Commute, type (Apartment, Townhouse, House or Duplex). Houses and duplexes are listed by street only, standing for the many single rentals there.
 - **Floor plans.** Replaces Dishes: list, add, edit, delete, Amenities as checkboxes, the validation above.
 - **Deck.** One random unswiped Floor plan for the current Student, honoring Amenity, Commute, maximum rent and bedroom filters carried in the URL. The maximum rent is a whole-dollar amount (a plan at exactly that rent is shown); the bedroom filter is an exact number from 1 to 6. Invalid filter values are ignored. Like and Pass are forms; a drag gesture script submits the same form when the card is released past a threshold, and snaps back otherwise.
-- **History.** The current Student's Swipes in two views, Liked (default) and Passed, each cheapest first with its count. Liked plans can move to Passed, Passed plans to Liked, and either can be undone back into the deck. The old Shortlist address redirects here.
+- **Likes.** The current Student's Swipes in two views, Likes (default) and Passed, each cheapest first with its count. Liked plans can move to Passed, Passed plans to Liked, and either can be undone back into the deck. The old Shortlist address redirects here.
 - **Roommate match.** Roommates are shown as cards with how many plans each has in common with the current Student and the cheapest of them. Choosing one shows "You & them" with the count and the shared plans, cheapest first, with addresses. With none chosen, it opens on the roommate with the most in common.
 - **Reset.** From the finished deck, deletes the current Student's Passes only.
 - **Roommate match.** A Student picker (excluding the current Student) and the list of Floor plans both have Liked, cheapest first.
@@ -154,9 +154,9 @@ Relationships: Complex → Floor plan is one-to-many. Floor plan ↔ Amenity and
 ## Further Notes
 
 - **Decisions made while writing this PRD, not settled in the grill.** Review these first:
-  - The tab bar holds History, Deck and Match, with Deck in the middle; everything else is in the menu under the Student's name.
+  - The tab bar holds Likes, Deck and Match, with Deck in the middle; everything else is in the menu under the Student's name.
   - A Complex's name is not required to be unique.
   - The drag threshold: the card must travel about a third of its width to count as a Swipe.
-  - Roommate match is a separate screen rather than part of History.
+  - Roommate match is a separate screen rather than part of Likes.
 - The pivot from food to housing is recorded in part 2 of `docs/grill-transcript.md`; the food-version PRD and issues are archived in `docs/archive/` and `issues/archive-food/`.
 - Domain vocabulary: `CONTEXT.md`.
