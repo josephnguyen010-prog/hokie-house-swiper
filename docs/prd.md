@@ -40,7 +40,9 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 17. As a Student, I want the deck to show only Floor plans I haven't swiped yet, in random order, so that I never decide twice and see a mix of Complexes.
 18. As a Student, I want to filter the deck by one or more Amenities, showing only Floor plans that have every one selected, so that a pet owner who needs parking sees only plans with both.
 19. As a Student, I want to filter the deck by Commute, so that I only see places I can actually get to campus from.
-20. As a Student, I want Amenity and Commute filters to combine and to stay in place after each Swipe, so that I set them once.
+19a. As a Student on a budget, I want to set a maximum rent per person, so that the deck only shows Floor plans I can afford.
+19b. As a Student searching with a group, I want to filter the deck by number of bedrooms, so that I only see plans that fit my group.
+20. As a Student, I want the Amenity, Commute, maximum rent and bedroom filters to combine and to stay in place after each Swipe, so that I set them once.
 21. As a Student who has swiped every Floor plan, I want a "you've seen everything" message, so that I know the deck is finished.
 22. As a Student who has seen everything, I want to reset my Passes after confirming, so that the plans I passed on come back while my Likes stay on my Shortlist.
 23. As a Student whose filters match nothing left, I want a message saying so rather than "you've seen everything", so that I know to loosen the filters.
@@ -94,7 +96,7 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 - **Students.** Unchanged screens and validation.
 - **Complexes.** Replaces Locations: list, detail with its Floor plans, add, edit, refused delete while plans exist. Fields: name, address, Commute.
 - **Floor plans.** Replaces Dishes: list, add, edit, delete, Amenities as checkboxes, the validation above.
-- **Deck.** One random unswiped Floor plan for the current Student, honoring Amenity and Commute filters carried in the URL. Like and Pass are forms; a drag gesture script submits the same form when the card is released past a threshold, and snaps back otherwise.
+- **Deck.** One random unswiped Floor plan for the current Student, honoring Amenity, Commute, maximum rent and bedroom filters carried in the URL. The maximum rent is a whole-dollar amount (a plan at exactly that rent is shown); the bedroom filter is an exact number from 1 to 6. Invalid filter values are ignored. Like and Pass are forms; a drag gesture script submits the same form when the card is released past a threshold, and snaps back otherwise.
 - **Shortlist.** The current Student's Likes, cheapest first, with flip-to-Pass and undo.
 - **Reset.** From the finished deck, deletes the current Student's Passes only.
 - **Roommate match.** A Student picker (excluding the current Student) and the list of Floor plans both have Liked, cheapest first.
@@ -129,7 +131,7 @@ Relationships: Complex → Floor plan is one-to-many. Floor plan ↔ Amenity and
 - **What makes a good test:** each test drives the app through an HTTP request with Flask's test client and checks the response and the database, never internal helpers or SQL text.
 - **The seam:** the test client against a real MySQL test database, rebuilt from the schema and seed files before each test. No mocks.
 - **The drag gesture:** it submits the same form as the buttons, so HTTP tests cover the outcome of a swipe. The gesture itself is checked in a real browser (headless and on a phone), not with a JavaScript test framework.
-- **What's tested:** Student validation; Complex validation and refused delete; Floor plan validation (each beds, baths, rent and text rule, duplicate names); deck filters (every selected Amenity, Commute, combined, kept across Swipes, the two empty messages); Swipe updates; reset of Passes only; Shortlist order and actions; Roommate match (common Likes only, cheapest first, none in common, not with yourself, no Student chosen); cascades; the current-Student guard.
+- **What's tested:** Student validation; Complex validation and refused delete; Floor plan validation (each beds, baths, rent and text rule, duplicate names); deck filters (every selected Amenity, Commute, maximum rent including a plan at exactly the maximum, bedrooms, all combined, kept across Swipes, invalid values ignored, the two empty messages); Swipe updates; reset of Passes only; Shortlist order and actions; Roommate match (common Likes only, cheapest first, none in common, not with yourself, no Student chosen); cascades; the current-Student guard.
 - **Prior art:** the existing pytest suite and its fixtures, adapted to the new schema.
 
 ## Out of Scope
