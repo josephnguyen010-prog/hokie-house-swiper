@@ -18,9 +18,16 @@ My edits to the AI-generated PRDs. Each entry links the commit that made the cha
 - **Why:** Gives them the joy of choice
 - **Commit:** `e53e2a5`
 
+### 3. Replaced "you've seen everything" with an endless deck
+
+- **Before:** the deck showed how many Floor plans were left, and when you ran out it said "you've seen everything" (story 21).
+- **After:** the deck never shows a count. When you run out, a "More places on the way" card says to check back as new places are listed (stories 21 to 23 and the app shell).
+- **Why:** Because it keeps it simple and less overwhelming
+- **Commit:** `ac643e6`
+
 ## Food PRD, before the pivot (`docs/archive/prd-food.md`)
 
-### 3. Made the Dish description required
+### 4. Made the Dish description required
 
 - **Before:** a Dish's description was optional.
 - **After:** every Dish needs a description, and the form asks for allergens (stories 42a and 43).
