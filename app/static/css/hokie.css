@@ -1,0 +1,12 @@
+/* Hokie Food Swiper additions to the Business Casual theme. */
+.flash { font-weight: 600; }
+.flash-error { background: #f8d7da; color: #842029; }
+.flash-success { background: #d1e7dd; color: #0f5132; }
+.flash-info { background: #fff3cd; color: #664d03; }
+.tag-badge { display: inline-block; background: #861f41; color: #fff; border-radius: 1rem;
+             padding: 0.15rem 0.6rem; font-size: 0.8rem; margin: 0 0.25rem 0.25rem 0; }
+.area-badge { display: inline-block; background: #e5751f; color: #fff; border-radius: 0.25rem;
+              padding: 0.1rem 0.5rem; font-size: 0.8rem; }
+.dish-card .price { font-size: 1.5rem; font-weight: 700; }
+.swipe-buttons .btn { min-width: 9rem; }
+.inline-form { display: inline; }

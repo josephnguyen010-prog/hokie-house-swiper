@@ -1,6 +1,6 @@
 # 01 - Foundation: schema, seed data, app shell and test harness
 
-Status: open
+Status: done
 Type: AFK
 PRD stories: 50, 51
 
@@ -10,13 +10,13 @@ Replace the template's Northwind demo with the Hokie Food Swiper skeleton. The d
 
 ## Acceptance criteria
 
-- [ ] Loading the schema file and then the seed file into an empty MySQL server succeeds.
-- [ ] The schema declares primary keys, foreign keys, unique constraints, a refusing foreign key from Dish to Location, and cascades from Student and Dish to Swipe and from Dish to Dish–Tag.
-- [ ] The seed data has Locations in both Areas, about 40 Dishes, 4 Tags, and 3 Students with a mix of Like and Pass Swipes.
-- [ ] Database host, port, user, password and name come from environment variables, with defaults.
-- [ ] The home page shows the app name and the counts from the database.
-- [ ] The Northwind demo pages and routes are gone.
-- [ ] A test loads the home page against the test database and checks the counts.
+- [x] Loading the schema file and then the seed file into an empty MySQL server succeeds.
+- [x] The schema declares primary keys, foreign keys, unique constraints, a refusing foreign key from Dish to Location, and cascades from Student and Dish to Swipe and from Dish to Dish–Tag.
+- [x] The seed data has Locations in both Areas, about 40 Dishes, 4 Tags, and 3 Students with a mix of Like and Pass Swipes.
+- [x] Database host, port, user, password and name come from environment variables, with defaults.
+- [x] The home page shows the app name and the counts from the database.
+- [x] The Northwind demo pages and routes are gone.
+- [x] A test loads the home page against the test database and checks the counts.
 
 ## Blocked by
 
