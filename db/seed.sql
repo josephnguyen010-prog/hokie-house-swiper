@@ -142,3 +142,9 @@ INSERT INTO swipe (student_id, floor_plan_id, verdict) VALUES
     (2, 1, 'Pass'), (2, 9, 'Pass'),
     (3, 22, 'Like'), (3, 30, 'Like'), (3, 28, 'Like'), (3, 13, 'Like'),
     (3, 4, 'Pass'), (3, 17, 'Pass'), (3, 2, 'Pass');
+
+-- One House hunt with all three. Alex and Jordan have set budgets; Sam has not.
+-- Sam passed on 4 and 17, which Alex and Jordan both Liked.
+INSERT INTO house_hunt (hunt_id, name) VALUES (1, 'The Hokie house');
+INSERT INTO hunt_member (student_id, hunt_id, max_rent) VALUES
+    (1, 1, 700), (2, 1, 650), (3, 1, NULL);

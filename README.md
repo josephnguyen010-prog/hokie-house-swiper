@@ -31,12 +31,13 @@ You need Docker and the course's MySQL container, listening on port **3309** (ro
    ```
    (`mysql` is the name of the MySQL container; use yours if it differs.) This creates the `hokie_house_swiper`
    database with 19 places (apartments, townhouses, houses and duplexes), 54 Floor plans, 5 Amenities and 3
-   Students whose Likes overlap. Running both files again resets it to the demo data.
+   Students whose Likes overlap, in one House hunt. Running both files again resets it to the demo data.
 
-   **Already set up from an earlier version?** Instead of resetting, run `db/upgrade-home-types.sql` once. It adds
-   the types and the new places and keeps your Students and Swipes:
+   **Already set up from an earlier version?** Instead of resetting, run the upgrade scripts once each. They add
+   the home types, the new places and House hunts, and keep your Students and Swipes:
    ```bash
    docker exec -i mysql mysql -uroot -pchange-me hokie_house_swiper < db/upgrade-home-types.sql
+   docker exec -i mysql mysql -uroot -pchange-me hokie_house_swiper < db/upgrade-house-hunts.sql
    ```
 
 2. **Run the app (one command):**
@@ -74,8 +75,13 @@ The gesture itself was checked in a real browser at phone size.
    Passes; your Likes stay.
 3. **Likes:** your Likes, cheapest first, and a Passed view. Move a plan between them, or undo it to send it back
    to the deck.
-4. **Match:** your roommates as cards, each with how many places you both Liked. Pick one to see those places,
-   cheapest first, with addresses for touring.
+4. **Match:** two views.
+   - **House hunt:** look as a group. Start one, name it and choose who's in. Each member sets a budget only they
+     can see. **Swipe for the group** shows only places with a bedroom for everyone, within the lowest budget. The
+     group list shows every place anyone Liked, labelled Everyone Liked, Waiting on…, …passed or Split, with the
+     most agreed first.
+   - **One roommate:** your roommates as cards, each with how many places you both Liked. Pick one to see those
+     places, cheapest first, with addresses for touring.
 5. **Menu under your name:** add, edit and delete Complexes, Floor plans and Students, and open Settings.
 
 ## Repository layout

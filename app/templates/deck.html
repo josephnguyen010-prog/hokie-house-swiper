@@ -4,12 +4,17 @@
 {% block content %}
 <div class="screen deck-screen">
 <div class="deck-main">
-    {% set n = filters.amenity|length + (1 if filters.commute else 0) + (1 if filters.home_type else 0) + (1 if filters.max_rent else 0) + (1 if filters.beds else 0) %}
+    {% set n = filters.amenity|length + (1 if filters.commute else 0) + (1 if filters.home_type else 0) + (1 if filters.max_rent else 0) + (1 if filters.beds else 0) + (1 if filters.group else 0) %}
     <div class="deck-bar">
     <details class="filters">
-        {% set others = n - (1 if filters.max_rent else 0) %}
-        <summary>Filters{% if filters.max_rent %} · under {{ filters.max_rent|money }}{% endif %}{% if others %} · {{ others }}{{ ' more' if filters.max_rent else ' on' }}{% endif %}</summary>
+        {% set lead = 'fits ' ~ hunt.name if filters.group else ('under ' ~ filters.max_rent|money if filters.max_rent else '') %}
+        {% set others = n - (1 if lead else 0) %}
+        <summary>Filters{% if lead %} · {{ lead }}{% endif %}{% if others %} · {{ others }}{{ ' more' if lead else ' on' }}{% endif %}</summary>
         <form method="get" action="{{ url_for('deck') }}" class="filter-form">
+            {% if hunt %}
+            <label class="check fit-group"><input type="checkbox" name="group" value="1" id="f-group" {% if filters.group %}checked{% endif %}>
+                <span>Fits {{ hunt.name }}<small>A bedroom for each of the {{ hunt.members|length }} of you, within everyone's budget</small></span></label>
+            {% endif %}
             <fieldset>
                 <legend>Must have</legend>
                 {% for a in amenities %}
@@ -86,6 +91,7 @@
             {% if filters.home_type %}<input type="hidden" name="home_type" value="{{ filters.home_type }}">{% endif %}
             {% if filters.max_rent %}<input type="hidden" name="max_rent" value="{{ filters.max_rent }}">{% endif %}
             {% if filters.beds %}<input type="hidden" name="beds" value="{{ filters.beds }}">{% endif %}
+            {% if filters.group %}<input type="hidden" name="group" value="1">{% endif %}
             <button type="submit" class="btn btn-{{ verdict|lower }}">{{ verdict }}</button>
         </form>
         {% endfor %}

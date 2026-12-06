@@ -64,6 +64,15 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 30. As a Student, I want a message when we have no plans in common, pointing us both to the deck, so that we know to keep swiping.
 31. As a Student, I want to be stopped from matching with myself, so that the screen always compares two people.
 
+### House hunt
+
+31a. As a Student looking with friends, I want to start a House hunt, name it and choose who's in, so that we can look for one place together. A Student is in at most one House hunt.
+31b. As a member, I want to set my own maximum rent that only I can see, so that the group respects my budget without my having to say the number.
+31c. As a member, I want to swipe the deck for the group, so that I only see places with a bedroom for each of us and rent within the lowest budget, exact fits first.
+31d. As a member, I want to see every place anyone in the group Liked, each labelled "Everyone Liked", "Waiting on …", "… passed" or "Split", ranked by how many of us Liked it, so that we can see what we agree on.
+31e. As a member, I want a gentle note when one of us has passed on two or more places everyone else Liked, so that we talk it through instead of stalling.
+31f. As a member, I want to add a roommate later or leave the group, so that the group can change; when the last member leaves, the House hunt ends.
+
 ### Maintaining the Catalog: Complexes
 
 32. As anyone using the app, I want to list every Complex with its Commute, address and number of Floor plans, so that I can see what the Catalog covers.
@@ -103,6 +112,7 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 - **Deck.** One random unswiped Floor plan for the current Student, honoring Amenity, Commute, maximum rent and bedroom filters carried in the URL. The maximum rent is a whole-dollar amount (a plan at exactly that rent is shown); the bedroom filter is an exact number from 1 to 6. Invalid filter values are ignored. Like and Pass are forms; a drag gesture script submits the same form when the card is released past a threshold, and snaps back otherwise.
 - **Likes.** The current Student's Swipes in two views, Likes (default) and Passed, each cheapest first with its count. Liked plans can move to Passed, Passed plans to Liked, and either can be undone back into the deck. The old Shortlist address redirects here.
 - **Roommate match.** Roommates are shown as cards with how many plans each has in common with the current Student and the cheapest of them. Choosing one shows "You & them" with the count and the shared plans, cheapest first, with addresses. With none chosen, it opens on the roommate with the most in common.
+- **House hunt.** A second view under Match, beside One roommate. It shows the group, a "Swipe for the group" button, private budget, members (each shown as "Budget set" or "No budget yet", never the amount), and the ranked group list. The deck's "Fits [group]" filter requires beds of at least the group's size and rent at or under the lowest budget set.
 - **Reset.** From the finished deck, deletes the current Student's Passes only.
 - **Roommate match.** A Student picker (excluding the current Student) and the list of Floor plans both have Liked, cheapest first.
 
@@ -116,6 +126,8 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 | Floor plan–Amenity | floor plan id, amenity id | Composite primary key; deleting a Floor plan removes its links |
 | Student | id, display name | Unique, required, at most 50 characters |
 | Swipe | student id, floor plan id, verdict, swiped at | Composite primary key; verdict Like or Pass; deleting a Student or Floor plan removes its Swipes |
+| House hunt | id, name | Name required, at most 50 characters |
+| House hunt member | student id, house hunt id, max rent | Student id is the primary key (one House hunt each); max rent optional and private; deleting a Student or House hunt removes the membership |
 
 Relationships: Complex → Floor plan is one-to-many. Floor plan ↔ Amenity and Student ↔ Floor plan (through Swipe) are many-to-many. Roommate match is a query joining two Students' Likes.
 

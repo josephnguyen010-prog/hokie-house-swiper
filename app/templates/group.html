@@ -1,0 +1,107 @@
+{% extends "layouts/base.html" %}
+{% from "macros.html" import plan_tile, avatar %}
+{% block title %}House hunt{% endblock title %}
+{% block content %}
+<div class="screen">
+    <header class="screen-head stacked">
+        <h1>House hunt</h1>
+        <p class="lede">Your group's places, ranked by how much you all agree.</p>
+    </header>
+    {% include "_match_tabs.html" %}
+
+    {% if hunt %}
+    <section class="pair hunt-banner">
+        <span class="pair-faces" aria-hidden="true">{% for m in hunt.members %}{{ avatar(m, 'large') }}{% endfor %}</span>
+        <div class="pair-text">
+            <h2>{{ hunt.name }}</h2>
+            <p>{{ hunt.members|length }} {{ 'person' if hunt.members|length == 1 else 'people' }} · looking for {{ fit.size }}+ bedroom{{ 's' if fit.size != 1 }}{% if fit.budget is not none %} · within everyone's budget{% endif %}</p>
+        </div>
+        <a class="btn btn-primary hunt-cta" href="{{ url_for('deck', group=1) }}">Swipe for the group</a>
+    </section>
+
+    {% for name, n in holdouts %}
+    <p class="hunt-nudge" role="note"><strong>Worth a chat:</strong> {{ name }} passed on {{ n }} places everyone else Liked.</p>
+    {% endfor %}
+
+    <div class="hunt-grid">
+        <div class="hunt-main">
+            {% if shortlist %}
+            <ol class="tile-grid">
+                {% for p in shortlist %}
+                <li class="tile" data-plan-id="{{ p.floor_plan_id }}">
+                    {{ plan_tile(p, show_address=true) }}
+                    <p class="hunt-verdict tone-{{ p.tone }}">{{ p.verdict }}</p>
+                    <p class="hunt-votes">{{ p.liked|length }} of {{ hunt.members|length }} Liked{% if p.too_small %} · only {{ p.beds }} bedroom{{ 's' if p.beds != 1 }}{% endif %}</p>
+                </li>
+                {% endfor %}
+            </ol>
+            {% else %}
+            <div class="empty-state">
+                <h2>Nothing Liked yet</h2>
+                <p>Places anyone in the group Likes show up here, with where everyone stands.</p>
+                <a class="btn btn-primary" href="{{ url_for('deck', group=1) }}">Swipe for the group</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <aside class="hunt-side">
+            <section class="card">
+                <h2 class="card-title">My budget</h2>
+                <p class="card-note">Only you see this. The deck uses the lowest budget in the group without showing anyone's number.</p>
+                <form method="post" action="{{ url_for('group_budget') }}" class="hunt-budget">
+                    <label class="visually-hidden" for="h-budget">My max price per month</label>
+                    <div class="price-field">
+                        <span class="price-prefix" aria-hidden="true">$</span>
+                        <input class="form-control" type="number" inputmode="numeric" min="1" step="1" name="max_rent" id="h-budget"
+                               placeholder="No limit" value="{{ mine.max_rent|int if mine.max_rent is not none else '' }}">
+                    </div>
+                    <button class="btn btn-quiet" type="submit">Save</button>
+                </form>
+            </section>
+
+            <section class="card members">
+                <h2 class="card-title">Members</h2>
+                <ul class="member-list">
+                    {% for m in hunt.members %}
+                    <li>{{ avatar(m) }}<span class="member-name">{{ m.display_name }}{% if m.student_id == current_student.student_id %} (you){% endif %}</span>
+                        <span class="member-meta">{{ 'Budget set' if m.max_rent is not none else 'No budget yet' }}</span></li>
+                    {% endfor %}
+                </ul>
+                {% if free %}
+                <form method="post" action="{{ url_for('group_add') }}" class="hunt-add">
+                    <label class="visually-hidden" for="h-add">Add a roommate</label>
+                    <select class="form-select" name="student_id" id="h-add">
+                        {% for s in free %}<option value="{{ s.student_id }}">{{ s.display_name }}</option>{% endfor %}
+                    </select>
+                    <button class="btn btn-quiet" type="submit">Add</button>
+                </form>
+                {% endif %}
+                <form method="post" action="{{ url_for('group_leave') }}"
+                      onsubmit='return confirm({{ ("Leave " ~ hunt.name ~ "? Your Likes stay yours.")|tojson }});'>
+                    <button class="btn btn-text" type="submit">Leave {{ hunt.name }}</button>
+                </form>
+            </section>
+        </aside>
+    </div>
+
+    {% else %}
+    <form method="post" action="{{ url_for('group_create') }}" class="form-stack hunt-start">
+        <h2 class="card-title">Start a House hunt</h2>
+        <p class="card-note">Swipe as a group: the deck shows places with a bedroom for everyone, within everyone's budget, and you see where the whole group stands on each one.</p>
+        <label for="h-name">Group name</label>
+        <input class="form-control" type="text" name="name" id="h-name" maxlength="50" placeholder="The Hokie house" required>
+        {% if free %}
+        <fieldset>
+            <legend>Who's in?</legend>
+            {% for s in free %}
+            <label class="check"><input type="checkbox" name="member" value="{{ s.student_id }}" id="h-member{{ s.student_id }}"> {{ s.display_name }}</label>
+            {% endfor %}
+        </fieldset>
+        {% else %}
+        <p class="card-note">Everyone else is already in a group. You can start one and add people later.</p>
+        {% endif %}
+        <div class="form-actions"><button class="btn btn-primary" type="submit">Start the House hunt</button></div>
+    </form>
+    {% endif %}
+</div>
+{% endblock content %}

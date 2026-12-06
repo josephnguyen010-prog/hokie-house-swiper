@@ -4,6 +4,8 @@
 CREATE DATABASE IF NOT EXISTS hokie_house_swiper;
 USE hokie_house_swiper;
 
+DROP TABLE IF EXISTS hunt_member;
+DROP TABLE IF EXISTS house_hunt;
 DROP TABLE IF EXISTS swipe;
 DROP TABLE IF EXISTS floor_plan_amenity;
 DROP TABLE IF EXISTS floor_plan;
@@ -72,4 +74,22 @@ CREATE TABLE swipe (
         REFERENCES student (student_id) ON DELETE CASCADE,
     CONSTRAINT fk_swipe_floor_plan FOREIGN KEY (floor_plan_id)
         REFERENCES floor_plan (floor_plan_id) ON DELETE CASCADE
+);
+
+-- A House hunt: a group of Students looking for one place together.
+CREATE TABLE house_hunt (
+    hunt_id INT AUTO_INCREMENT PRIMARY KEY,
+    name    VARCHAR(50) NOT NULL
+);
+
+-- Who is in each House hunt. A Student is in at most one. Each member's maximum rent
+-- is private to them: the group only ever sees the lowest, as a filter.
+CREATE TABLE hunt_member (
+    student_id INT PRIMARY KEY,
+    hunt_id    INT NOT NULL,
+    max_rent   DECIMAL(7, 2) NULL,
+    CONSTRAINT fk_member_student FOREIGN KEY (student_id)
+        REFERENCES student (student_id) ON DELETE CASCADE,
+    CONSTRAINT fk_member_hunt FOREIGN KEY (hunt_id)
+        REFERENCES house_hunt (hunt_id) ON DELETE CASCADE
 );

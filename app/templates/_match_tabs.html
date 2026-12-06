@@ -1,0 +1,4 @@
+<nav class="view-tabs" aria-label="Group or one roommate">
+    <a href="{{ url_for('group') }}"{% if request.endpoint == 'group' %} aria-current="page"{% endif %}>House hunt</a>
+    <a href="{{ url_for('match') }}"{% if request.endpoint == 'match' %} aria-current="page"{% endif %}>One roommate</a>
+</nav>

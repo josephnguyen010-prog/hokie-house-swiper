@@ -20,7 +20,7 @@ TABS = [('likes', 'Likes'), ('deck', 'Deck'), ('match', 'Match')]
 MENU = [('complexes', 'Complexes'), ('floor_plans', 'Floor plans'), ('students', 'Students'), ('settings', 'Settings')]
 # Which section each screen belongs to, by endpoint prefix. Checked in order.
 SECTION_OF = [('deck', 'deck'), ('swipe', 'deck'), ('reset', 'deck'), ('likes', 'likes'),
-              ('match', 'match'), ('complex', 'complexes'), ('floor_plan', 'floor_plans'),
+              ('match', 'match'), ('group', 'match'), ('complex', 'complexes'), ('floor_plan', 'floor_plans'),
               ('student', 'students'), ('settings', 'settings')]
 # Appearance choices, kept in a cookie for a year. System follows the device.
 THEMES = [('light', 'Light'), ('dark', 'Dark'), ('system', 'System')]
@@ -520,6 +520,8 @@ def read_deck_filters(source):
         # Whole dollars only; anything else is ignored rather than refused.
         'max_rent': int(max_rent) if max_rent.isdigit() and int(max_rent) > 0 else None,
         'beds': int(beds) if beds.isdigit() and 1 <= int(beds) <= 6 else None,
+        # Fit my House hunt: enough bedrooms for everyone, within the lowest budget.
+        'group': 1 if source.get('group') == '1' else 0,
     }
 
 
@@ -532,7 +534,8 @@ def filter_args(filters):
     return {k: v for k, v in filters.items() if v}
 
 
-def unswiped_plan_sql(student_id, filters):
+def unswiped_plan_sql(student_id, filters, fit=None):
+    """WHERE clause for the Student's unswiped plans; fit is a House hunt's {'size', 'budget'}."""
     where = [" NOT EXISTS (SELECT 1 FROM swipe w WHERE w.floor_plan_id = f.floor_plan_id AND w.student_id = %s)"]
     args = [student_id]
     if filters.get('amenity'):
@@ -553,6 +556,12 @@ def unswiped_plan_sql(student_id, filters):
     if filters.get('beds'):
         where.append(" f.beds = %s")
         args.append(filters['beds'])
+    if fit:
+        where.append(" f.beds >= %s")
+        args.append(fit['size'])
+        if fit['budget'] is not None:
+            where.append(" f.rent <= %s")
+            args.append(fit['budget'])
     return " WHERE" + " AND".join(where), args
 
 
@@ -561,15 +570,21 @@ def unswiped_plan_sql(student_id, filters):
 def deck():
     student_id = current_student()['student_id']
     filters = read_deck_filters(request.args)
-    where, args = unswiped_plan_sql(student_id, filters)
-    plan = query_one(PLAN_COLUMNS + where + PLAN_GROUP + " ORDER BY RAND() LIMIT 1", args)
+    hunt = my_hunt(student_id)
+    fit = hunt_fit(hunt) if hunt and filters['group'] else None
+    if not fit:
+        filters['group'] = 0
+    where, args = unswiped_plan_sql(student_id, filters, fit)
+    # For a group, places with exactly one bedroom each come first.
+    order = " ORDER BY f.beds = %s DESC, RAND() LIMIT 1" if fit else " ORDER BY RAND() LIMIT 1"
+    plan = query_one(PLAN_COLUMNS + where + PLAN_GROUP + order, args + ([fit['size']] if fit else []))
     filtered_out = False
     if plan is None and filters_active(filters):
         where, args = unswiped_plan_sql(student_id, {})
         filtered_out = query_one("SELECT COUNT(*) AS n FROM floor_plan f JOIN complex c"
                                  " ON c.complex_id = f.complex_id" + where, args)['n'] > 0
     return render_template('deck.html', plan=plan, filters=filters, filtered_out=filtered_out,
-                           amenities=all_amenities(), commutes=COMMUTES, home_types=HOME_TYPES)
+                           amenities=all_amenities(), commutes=COMMUTES, home_types=HOME_TYPES, hunt=hunt)
 
 
 def flash_match(student, plan):
@@ -735,6 +750,184 @@ def match():
                       " AND theirs.student_id = %s AND theirs.verdict = 'Like'"
                       + PLAN_GROUP + CHEAPEST_FIRST, (me['student_id'], other_id))
     return render_template('match.html', others=others, other=other, plans=plans)
+
+
+# ---------------------------------------------------------------- House hunt
+
+def my_hunt(student_id):
+    """The House hunt this Student is in, with its members, or None."""
+    hunt = query_one("SELECT h.hunt_id, h.name FROM house_hunt h JOIN hunt_member m ON m.hunt_id = h.hunt_id"
+                     " WHERE m.student_id = %s", (student_id,))
+    if hunt:
+        hunt['members'] = query("SELECT s.student_id, s.display_name, m.max_rent FROM hunt_member m"
+                                " JOIN student s ON s.student_id = m.student_id WHERE m.hunt_id = %s"
+                                " ORDER BY s.display_name", (hunt['hunt_id'],))
+    return hunt
+
+
+def hunt_fit(hunt):
+    """What a place needs to fit the group: a bedroom each, and rent within everyone's budget."""
+    budgets = [m['max_rent'] for m in hunt['members'] if m['max_rent'] is not None]
+    return {'size': len(hunt['members']), 'budget': min(budgets) if budgets else None}
+
+
+def hunt_verdict(liked, passed, waiting, size):
+    """A short label for where the group stands on one place, and its tone."""
+    if len(liked) == size:
+        return "Everyone Liked", 'yes'
+    if not passed:
+        return "Waiting on " + join_names(waiting), 'wait'
+    if len(passed) == 1:
+        return join_names(passed) + " passed", 'one'
+    return "Split", 'split'
+
+
+def join_names(names):
+    return names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]
+
+
+def hunt_shortlist(hunt):
+    """Every place anyone in the group Liked, with each member's verdict, best agreed first."""
+    members = {m['student_id']: m['display_name'] for m in hunt['members']}
+    votes = query("SELECT w.floor_plan_id, w.student_id, w.verdict FROM swipe w"
+                  " JOIN hunt_member m ON m.student_id = w.student_id AND m.hunt_id = %s",
+                  (hunt['hunt_id'],))
+    by_plan = {}
+    for v in votes:
+        by_plan.setdefault(v['floor_plan_id'], {})[v['student_id']] = v['verdict']
+    liked_ids = [pid for pid, vs in by_plan.items() if 'Like' in vs.values()]
+    if not liked_ids:
+        return []
+    marks = ', '.join(['%s'] * len(liked_ids))
+    plans = query(PLAN_COLUMNS + f" WHERE f.floor_plan_id IN ({marks})" + PLAN_GROUP, liked_ids)
+    size = len(members)
+    for p in plans:
+        vs = by_plan[p['floor_plan_id']]
+        p['liked'] = [members[i] for i in members if vs.get(i) == 'Like']
+        p['passed'] = [members[i] for i in members if vs.get(i) == 'Pass']
+        p['waiting'] = [members[i] for i in members if i not in vs]
+        p['verdict'], p['tone'] = hunt_verdict(p['liked'], p['passed'], p['waiting'], size)
+        p['too_small'] = p['beds'] < size
+    # Most Likes first; among those, fewest Passes; then cheapest.
+    plans.sort(key=lambda p: (-len(p['liked']), len(p['passed']), p['rent'], p['complex_name'], p['name']))
+    return plans
+
+
+def hunt_holdouts(hunt, shortlist):
+    """Members who passed on two or more places everyone else Liked: worth a chat, not a block."""
+    if len(hunt['members']) < 3:
+        return []
+    counts = {}
+    for p in shortlist:
+        if len(p['passed']) == 1 and len(p['liked']) == len(hunt['members']) - 1:
+            counts[p['passed'][0]] = counts.get(p['passed'][0], 0) + 1
+    return sorted((name, n) for name, n in counts.items() if n >= 2)
+
+
+def validate_hunt_name(name):
+    if not name:
+        return "Please give your House hunt a name."
+    if len(name) > 50:
+        return "House hunt names must be 50 characters or fewer."
+    return None
+
+
+@app.route('/group')
+@requires_student
+def group():
+    me = current_student()
+    hunt = my_hunt(me['student_id'])
+    if hunt is None:
+        free = query("SELECT s.student_id, s.display_name FROM student s"
+                     " WHERE s.student_id <> %s AND NOT EXISTS (SELECT 1 FROM hunt_member m WHERE m.student_id = s.student_id)"
+                     " ORDER BY s.display_name", (me['student_id'],))
+        return render_template('group.html', hunt=None, free=free)
+    shortlist = hunt_shortlist(hunt)
+    mine = next(m for m in hunt['members'] if m['student_id'] == me['student_id'])
+    free = query("SELECT s.student_id, s.display_name FROM student s"
+                 " WHERE NOT EXISTS (SELECT 1 FROM hunt_member m WHERE m.student_id = s.student_id)"
+                 " ORDER BY s.display_name")
+    return render_template('group.html', hunt=hunt, fit=hunt_fit(hunt), shortlist=shortlist, mine=mine,
+                           holdouts=hunt_holdouts(hunt, shortlist), free=free)
+
+
+@app.route('/group', methods=['POST'])
+@requires_student
+def group_create():
+    me = current_student()
+    if my_hunt(me['student_id']):
+        flash("You're already in a House hunt. Leave it to start another.", 'error')
+        return redirect(url_for('group'))
+    name = request.form.get('name', '').strip()
+    error = validate_hunt_name(name)
+    ids = {int(i) for i in request.form.getlist('member') if i.isdigit()} - {me['student_id']}
+    if not error and ids:
+        marks = ', '.join(['%s'] * len(ids))
+        taken = query(f"SELECT s.display_name FROM student s JOIN hunt_member m ON m.student_id = s.student_id"
+                      f" WHERE s.student_id IN ({marks})", list(ids))
+        found = query_one(f"SELECT COUNT(*) AS n FROM student WHERE student_id IN ({marks})", list(ids))['n']
+        if taken:
+            error = join_names([t['display_name'] for t in taken]) + " is already in another House hunt."
+        elif found != len(ids):
+            error = "Please choose roommates from the list."
+    if error:
+        flash(error, 'error')
+        return redirect(url_for('group'))
+    with transaction():
+        hunt_id = execute("INSERT INTO house_hunt (name) VALUES (%s)", (name,))
+        for sid in [me['student_id'], *sorted(ids)]:
+            execute("INSERT INTO hunt_member (student_id, hunt_id) VALUES (%s, %s)", (sid, hunt_id))
+    flash(f"Started {name}.", 'success')
+    return redirect(url_for('group'))
+
+
+@app.route('/group/add', methods=['POST'])
+@requires_student
+def group_add():
+    hunt = my_hunt(current_student()['student_id'])
+    if hunt is None:
+        abort(404)
+    sid = request.form.get('student_id', type=int)
+    student = query_one("SELECT s.student_id, s.display_name, m.hunt_id FROM student s"
+                        " LEFT JOIN hunt_member m ON m.student_id = s.student_id WHERE s.student_id = %s", (sid,))
+    if student is None:
+        flash("Please choose a roommate from the list.", 'error')
+    elif student['hunt_id']:
+        flash(f"{student['display_name']} is already in a House hunt.", 'error')
+    else:
+        execute("INSERT INTO hunt_member (student_id, hunt_id) VALUES (%s, %s)", (sid, hunt['hunt_id']))
+        flash(f"Added {student['display_name']}.", 'success')
+    return redirect(url_for('group'))
+
+
+@app.route('/group/budget', methods=['POST'])
+@requires_student
+def group_budget():
+    me = current_student()
+    if my_hunt(me['student_id']) is None:
+        abort(404)
+    raw = request.form.get('max_rent', '').strip()
+    if raw and not (raw.isdigit() and 0 < int(raw) <= 10000):
+        flash("Enter your budget in whole dollars, or leave it blank.", 'error')
+        return redirect(url_for('group'))
+    execute("UPDATE hunt_member SET max_rent = %s WHERE student_id = %s", (int(raw) if raw else None, me['student_id']))
+    flash("Saved your budget. Only you can see it." if raw else "Cleared your budget.", 'success')
+    return redirect(url_for('group'))
+
+
+@app.route('/group/leave', methods=['POST'])
+@requires_student
+def group_leave():
+    me = current_student()
+    hunt = my_hunt(me['student_id'])
+    if hunt is None:
+        abort(404)
+    with transaction():
+        execute("DELETE FROM hunt_member WHERE student_id = %s", (me['student_id'],))
+        execute("DELETE FROM house_hunt WHERE hunt_id = %s AND NOT EXISTS"
+                " (SELECT 1 FROM hunt_member WHERE hunt_id = %s)", (hunt['hunt_id'], hunt['hunt_id']))
+    flash(f"You left {hunt['name']}.", 'success')
+    return redirect(url_for('group'))
 
 
 # ---------------------------------------------------------------- Floor plan drawings

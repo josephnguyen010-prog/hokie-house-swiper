@@ -831,7 +831,10 @@ legend { float: none; width: auto; padding: 0; }
 
 /* ---------------------------------------------------------------- Price filter */
 
-.filter-form { max-height: calc(100dvh - 150px); overflow-y: auto; }
+.filter-form { max-height: calc(100dvh - 160px - var(--tab-h) - var(--safe-b)); overflow-y: auto; }
+@media (min-width: 768px) { .filter-form { max-height: calc(100dvh - 150px); } }
+/* In a height-limited panel, rows scroll rather than squash. */
+.filter-form > * { flex-shrink: 0; }
 .price-field { position: relative; }
 .price-prefix { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--muted); font-weight: 600; pointer-events: none; }
 .price-field .form-control { padding-left: 30px; }
@@ -841,3 +844,40 @@ legend { float: none; width: auto; padding: 0; }
 .price-pick:hover { border-color: var(--accent-text); }
 .price-pick[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .price-pick:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- House hunt */
+
+.hunt-banner { flex-wrap: wrap; }
+.hunt-banner .pair-text { flex: 1; min-width: 200px; }
+.hunt-cta { flex: none; border-radius: 999px; padding: 10px 20px; }
+.hunt-nudge { margin: 0 0 var(--gap); padding: 14px 18px; border-radius: var(--radius-inner); background: var(--car-bg); color: var(--car-ink); font-size: 15px; }
+.hunt-grid { display: grid; gap: var(--gap); }
+.hunt-side .card + .card { margin-top: var(--gap); }
+.hunt-verdict { display: inline-block; margin: 10px 0 0; padding: 4px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+.hunt-verdict.tone-yes   { background: var(--accent); color: var(--on-accent); }
+.hunt-verdict.tone-wait  { background: var(--pill-neutral-bg); color: var(--pill-neutral-ink); }
+.hunt-verdict.tone-one   { background: var(--car-bg); color: var(--car-ink); }
+.hunt-verdict.tone-split { background: var(--danger-bg); color: var(--danger-ink); }
+.hunt-votes { margin: 6px 0 0; color: var(--muted); font-size: var(--fs-small); }
+.hunt-budget, .hunt-add { display: flex; gap: 8px; margin-top: 12px; }
+.hunt-budget .price-field, .hunt-add .form-select { flex: 1; }
+.hunt-budget .btn, .hunt-add .btn { flex: none; }
+.member-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.member-list li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.member-list li:first-child { border-top: 0; }
+.member-name { font-weight: 600; }
+.member-meta { color: var(--muted); font-size: 13px; }
+.members > form:last-child { margin-top: 10px; }
+.hunt-start { max-width: 560px; }
+.hunt-start .card-note { margin-top: 6px; }
+.fit-group { display: flex; align-items: flex-start; gap: 10px; margin: 12px 0 4px; padding: 12px; border-radius: var(--radius-inner); background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.fit-group input { margin-top: 3px; }
+.fit-group small { display: block; margin-top: 2px; font-weight: 500; font-size: 13px; opacity: 0.85; }
+
+@media (min-width: 1024px) {
+    .hunt-grid { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+    .hunt-main .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Apply stays in view at the bottom of the Filters panel, however long it gets. */
+.filter-form .form-actions { position: sticky; bottom: -20px; z-index: 1; margin: 22px -20px -20px; padding: 12px 20px 20px; background: var(--surface); border-top: 1px solid var(--rule); }

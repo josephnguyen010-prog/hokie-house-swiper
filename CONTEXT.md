@@ -40,6 +40,10 @@ _Avoid_: Shortlist (its old name), History, favorites, saved, picks
 The Floor plans that two Students have both Liked.
 _Avoid_: Mutual likes, overlap, pairing
 
+**House hunt**:
+A group of Students looking for one place together. Each member's budget is private; the group's deck uses the lowest one.
+_Avoid_: Team, party, household
+
 **Catalog**:
 The fixed set of Complexes and Floor plans, entered by hand.
 _Avoid_: Listings, inventory
