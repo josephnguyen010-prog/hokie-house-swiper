@@ -1,19 +1,11 @@
 {% extends "layouts/base.html" %}
-{% block title %}Choose a Student{% endblock title %}
+{% block title %}Add a Student{% endblock title %}
 {% block content %}
 <div class="screen narrow">
     <div class="empty-state">
         <h1>Who's swiping?</h1>
-        <p>Your Swipes, Shortlist and matches belong to your profile. Pick yours.</p>
-        {% if all_students %}
-        <form method="post" action="{{ url_for('choose_current_student') }}" class="choose-list">
-            <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
-            {% for s in all_students %}
-            <button class="btn btn-quiet btn-lg" type="submit" name="student_id" value="{{ s.student_id }}">{{ s.display_name }}</button>
-            {% endfor %}
-        </form>
-        {% endif %}
-        <p class="hint">New here? <a href="{{ url_for('student_new') }}">Add a Student</a>.</p>
+        <p>There are no Student profiles yet. Add yours and the deck opens straight away.</p>
+        <a class="btn btn-like btn-lg" href="{{ url_for('student_new') }}">Add a Student</a>
     </div>
 </div>
 {% endblock content %}

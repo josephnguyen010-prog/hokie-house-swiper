@@ -6,6 +6,7 @@
         <h1>Students</h1>
         <a class="btn btn-primary" href="{{ url_for('student_new') }}">Add a Student</a>
     </header>
+    {% include "_student_switcher.html" %}
     <ul class="rows">
     {% for s in students %}
         <li class="row-item">

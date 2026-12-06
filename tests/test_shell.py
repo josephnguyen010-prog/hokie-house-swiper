@@ -28,6 +28,6 @@ def test_more_lists_the_catalog_and_students(client):
         assert href in page
 
 
-def test_student_picker_is_in_the_shell_on_every_screen(client):
+def test_current_student_is_shown_in_the_shell_on_every_screen(client):
     for path in ("/", "/more", "/complexes", "/students"):
-        assert 'name="student_id"' in client.get(path).get_data(as_text=True)
+        assert 'class="who"' in client.get(path).get_data(as_text=True)

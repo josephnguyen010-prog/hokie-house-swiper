@@ -1,11 +1,39 @@
+import re
+
 from conftest import choose_student
 
 
-def test_every_page_shows_the_student_dropdown(client):
-    for url in ("/", "/students"):
-        page = client.get(url).get_data(as_text=True)
-        assert 'name="student_id"' in page
-        assert "Choose a Student" in page
+def test_first_visit_picks_a_student_automatically(client):
+    page = client.get("/deck").get_data(as_text=True)
+    assert "data-plan-id" in page and "Who's swiping?" not in page
+    with client.session_transaction() as sess:
+        assert sess["student_id"] == 1          # Alex, first by name
+
+
+def test_top_bar_names_the_current_student_and_links_to_switching(client):
+    page = client.get("/").get_data(as_text=True)
+    bar = re.search(r'<header class="top-bar">.*?</header>', page, re.S).group(0)
+    assert 'href="/students"' in bar and "Alex" in bar
+    assert 'name="student_id"' not in bar
+
+
+def test_switching_lives_under_more_and_students(client):
+    for url in ("/more", "/students"):
+        assert 'name="student_id"' in client.get(url).get_data(as_text=True)
+
+
+def test_with_no_students_the_app_asks_for_one(client, db):
+    db("DELETE FROM student")
+    page = client.get("/deck").get_data(as_text=True)
+    assert "Who's swiping?" in page and 'href="/students/new"' in page
+
+
+def test_deleting_the_current_student_picks_another(client):
+    choose_student(client, 1)
+    client.post("/students/1/delete")
+    client.get("/")
+    with client.session_transaction() as sess:
+        assert sess["student_id"] == 2          # Jordan is next by name
 
 
 def test_choosing_a_student_remembers_them_and_returns_to_the_page(client):
@@ -14,7 +42,7 @@ def test_choosing_a_student_remembers_them_and_returns_to_the_page(client):
     assert resp.headers["Location"].endswith("/students")
     with client.session_transaction() as sess:
         assert sess["student_id"] == 2
-    page = client.get("/").get_data(as_text=True)
+    page = client.get("/students").get_data(as_text=True)
     assert '<option value="2" selected>Jordan</option>' in page
 
 

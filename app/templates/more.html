@@ -3,6 +3,7 @@
 {% block content %}
 <div class="screen">
     <header class="screen-head"><h1>More</h1></header>
+    {% include "_student_switcher.html" %}
     <ul class="rows link-rows">
         <li class="row-item"><a class="row-main" href="{{ url_for('complexes') }}"><span class="row-title">Complexes</span>
             <span class="row-sub">Apartment communities, their address and Commute</span></a><span class="chev" aria-hidden="true">›</span></li>

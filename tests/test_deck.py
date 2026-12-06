@@ -26,7 +26,8 @@ def swipe_all_remaining(client, db, verdict="Pass"):
         client.post("/deck/swipe", data={"floor_plan_id": str(pid), "verdict": verdict})
 
 
-def test_deck_asks_for_a_student_when_none_is_chosen(client):
+def test_deck_asks_for_a_student_when_there_are_none(client, db):
+    db("DELETE FROM student")
     page = client.get("/deck").get_data(as_text=True)
     assert "Who's swiping?" in page and "data-plan-id" not in page
 
@@ -61,8 +62,14 @@ def test_invalid_swipes_are_refused(client, db):
     before = len(db("SELECT * FROM swipe"))
     assert client.post("/deck/swipe", data={"floor_plan_id": "10", "verdict": "Love"}).status_code == 400
     assert client.post("/deck/swipe", data={"floor_plan_id": "999", "verdict": "Like"}).status_code == 404
-    client.application.test_client().post("/deck/swipe", data={"floor_plan_id": "10", "verdict": "Like"})
     assert len(db("SELECT * FROM swipe")) == before
+
+
+def test_swiping_with_no_students_is_refused(client, db):
+    db("DELETE FROM student")
+    resp = client.post("/deck/swipe", data={"floor_plan_id": "10", "verdict": "Like"}, follow_redirects=True)
+    assert "Add a Student before swiping." in resp.get_data(as_text=True)
+    assert db("SELECT COUNT(*) AS n FROM swipe")[0]["n"] == 0
 
 
 def test_amenity_filters_require_every_selected_amenity(client, db):

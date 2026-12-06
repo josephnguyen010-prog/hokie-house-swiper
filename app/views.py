@@ -44,18 +44,24 @@ def more():
 # ---------------------------------------------------------------- Current Student
 
 def current_student():
-    """The Student chosen in this browser session, or None.
+    """The Student swiping in this browser session.
 
-    If the chosen Student has since been deleted, the session forgets them."""
+    With none chosen (a first visit, or the chosen Student was deleted), the first
+    Student by name is picked automatically, so the app opens straight onto the deck.
+    None only when there are no Students at all."""
     student_id = session.get('student_id')
     cached = g.get('current_student')
     if cached is None or cached[0] != student_id:
         student = None
         if student_id is not None:
             student = query_one("SELECT * FROM student WHERE student_id = %s", (student_id,))
-            if student is None:
+        if student is None:
+            student = query_one("SELECT * FROM student ORDER BY display_name, student_id LIMIT 1")
+            if student:
+                session['student_id'] = student['student_id']
+            else:
                 session.pop('student_id', None)
-        cached = g.current_student = (student_id, student)
+        cached = g.current_student = (session.get('student_id'), student)
     return cached[1]
 
 
@@ -531,7 +537,7 @@ def deck():
 def swipe():
     student = current_student()
     if student is None:
-        flash("Choose a Student before swiping.", 'error')
+        flash("Add a Student before swiping.", 'error')
         return redirect(url_for('deck'))
     verdict = request.form.get('verdict')
     if verdict not in VERDICTS:

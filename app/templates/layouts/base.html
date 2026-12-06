@@ -32,17 +32,14 @@
                     <a href="{{ url_for(endpoint) }}"{% if active_section == endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
                     {% endfor %}
                 </nav>
-                <form class="student-picker" method="post" action="{{ url_for('choose_current_student') }}">
-                    <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
-                    <label class="visually-hidden" for="student_picker">Current Student</label>
-                    <select class="form-select" id="student_picker" name="student_id" onchange="this.form.submit()">
-                        <option value="" {% if not current_student %}selected{% endif %} disabled>Choose a Student</option>
-                        {% for s in all_students %}
-                        <option value="{{ s.student_id }}"{% if current_student and current_student.student_id == s.student_id %} selected{% endif %}>{{ s.display_name }}</option>
-                        {% endfor %}
-                    </select>
-                    <noscript><button class="btn btn-quiet btn-sm" type="submit">Go</button></noscript>
-                </form>
+                {% if current_student %}
+                <a class="who" href="{{ url_for('students') }}" title="Switch Student">
+                    <span class="who-initials" aria-hidden="true">{{ current_student.display_name[:2] }}</span>
+                    <span class="who-name">{{ current_student.display_name }}</span>
+                </a>
+                {% else %}
+                <a class="who" href="{{ url_for('student_new') }}">Add a Student</a>
+                {% endif %}
                 <a class="btn btn-like top-cta" href="{{ url_for('deck') }}">Start swiping</a>
             </div>
         </header>

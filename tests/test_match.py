@@ -8,7 +8,8 @@ def listed_ids(page):
     return [int(i) for i in re.findall(r'data-plan-id="(\d+)"', page)]
 
 
-def test_match_asks_for_a_student_when_none_is_chosen(client):
+def test_match_asks_for_a_student_when_there_are_none(client, db):
+    db("DELETE FROM student")
     page = client.get("/match").get_data(as_text=True)
     assert "Who's swiping?" in html.unescape(page)
 

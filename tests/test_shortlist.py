@@ -12,9 +12,10 @@ def verdicts(db, student_id):
             db("SELECT floor_plan_id, verdict FROM swipe WHERE student_id = %s", (student_id,))}
 
 
-def test_shortlist_asks_for_a_student_when_none_is_chosen(client):
+def test_shortlist_asks_for_a_student_when_there_are_none(client, db):
+    db("DELETE FROM student")
     page = client.get("/shortlist").get_data(as_text=True)
-    assert "Who's swiping?" in page or "Choose a Student" in page
+    assert "Who's swiping?" in page
 
 
 def test_only_my_likes_cheapest_first(client, db):
@@ -61,11 +62,10 @@ def test_actions_on_plans_i_have_not_liked_change_nothing(client, db):
     assert verdicts(db, 1) == before
 
 
-def test_actions_need_a_student(client, db):
-    before = db("SELECT COUNT(*) AS n FROM swipe")[0]["n"]
-    client.post("/shortlist/4/pass")
-    client.post("/shortlist/4/undo")
-    assert db("SELECT COUNT(*) AS n FROM swipe")[0]["n"] == before
+def test_actions_without_a_chosen_student_act_for_the_automatic_one(client, db):
+    client.post("/shortlist/4/pass")             # no Student chosen: Alex is picked
+    assert verdicts(db, 1)[4] == "Pass"
+    assert verdicts(db, 2)[4] == "Like"          # Jordan's Like is untouched
 
 
 def test_undo_asks_for_confirmation_and_buttons_are_labelled(client):
