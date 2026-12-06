@@ -14,7 +14,7 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 
 1. As a Student, I want the app to open straight onto the deck with a profile picked for me the first time, so that I don't have to choose a profile before I can swipe.
 2. As a Student, I want the app to remember my profile for the rest of my browser session, so that I don't pick it on every screen.
-3. As a Student, I want to switch profiles under More, so that roommates sharing one phone or laptop can each swipe.
+3. As a Student, I want to switch profiles in Settings, under More, so that roommates sharing one phone or laptop can each swipe.
 4. As a Student, I want the deck, Shortlist and Roommate match screens to ask me to add a profile only when none exist, so that I never swipe anonymously.
 
 ### Managing Student profiles
@@ -29,6 +29,7 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 
 10. As a Student on my phone, I want the app laid out for a phone screen, with the main screens in a tab bar at the bottom within reach of my thumb, so that it feels like an app rather than a website.
 11. As a Student on a laptop, I want the same screens to stay usable on a wide screen, so that I can also browse at a desk.
+11a. As a Student, I want to choose a Light, Dark or System appearance in Settings, remembered on this device, so that the app is comfortable to use at night.
 
 ### Swiping the deck
 
@@ -91,8 +92,9 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 ### Modules
 
 - **Database configuration.** Unchanged from the existing app: settings from environment variables with defaults for the course's Docker setup. The database is renamed to the Hokie House Swiper database.
-- **Current Student.** Session-backed. When none is chosen, the first Student by name is picked automatically. The shell shows who is swiping; switching is under More and on the Students screen. Screens that need a Student ask for one only when no Students exist.
-- **App shell.** Phone-first. On narrow screens the main screens (Deck, Shortlist, Match, More) sit in a bottom tab bar, with the Catalog and Student screens under More. On wide screens the same destinations appear in a top bar and content stays in a centred column. The current Student is shown in the shell and switched under More.
+- **Current Student.** Session-backed. When none is chosen, the first Student by name is picked automatically. The shell shows who is swiping; switching is in Settings (under More) and on the Students screen. Screens that need a Student ask for one only when no Students exist.
+- **App shell.** Phone-first. On narrow screens the main screens (Deck, Shortlist, Match, More) sit in a bottom tab bar, with the Catalog and Student screens under More. On wide screens the same destinations appear in a top bar and content stays in a centred column. The current Student is shown in the shell and switched in Settings.
+- **Settings.** Under More. Two controls only: who is swiping, and appearance (Light, Dark or System, default System, which follows the device). The appearance is kept in a cookie for a year; an unknown value is refused with a message.
 - **Students.** Unchanged screens and validation.
 - **Complexes.** Replaces Locations: list, detail with its Floor plans, add, edit, refused delete while plans exist. Fields: name, address, Commute.
 - **Floor plans.** Replaces Dishes: list, add, edit, delete, Amenities as checkboxes, the validation above.
@@ -131,7 +133,7 @@ Relationships: Complex → Floor plan is one-to-many. Floor plan ↔ Amenity and
 - **What makes a good test:** each test drives the app through an HTTP request with Flask's test client and checks the response and the database, never internal helpers or SQL text.
 - **The seam:** the test client against a real MySQL test database, rebuilt from the schema and seed files before each test. No mocks.
 - **The drag gesture:** it submits the same form as the buttons, so HTTP tests cover the outcome of a swipe. The gesture itself is checked in a real browser (headless and on a phone), not with a JavaScript test framework.
-- **What's tested:** Student validation; Complex validation and refused delete; Floor plan validation (each beds, baths, rent and text rule, duplicate names); deck filters (every selected Amenity, Commute, maximum rent including a plan at exactly the maximum, bedrooms, all combined, kept across Swipes, invalid values ignored, the two empty messages); Swipe updates; reset of Passes only; Shortlist order and actions; Roommate match (common Likes only, cheapest first, none in common, not with yourself, no Student chosen); cascades; the automatic choice of Student and the prompt when no Students exist.
+- **What's tested:** Student validation; Complex validation and refused delete; Floor plan validation (each beds, baths, rent and text rule, duplicate names); deck filters (every selected Amenity, Commute, maximum rent including a plan at exactly the maximum, bedrooms, all combined, kept across Swipes, invalid values ignored, the two empty messages); Swipe updates; reset of Passes only; Shortlist order and actions; Roommate match (common Likes only, cheapest first, none in common, not with yourself, no Student chosen); cascades; the automatic choice of Student and the prompt when no Students exist; the appearance choice (default System, remembered on every screen, unknown values refused).
 - **Prior art:** the existing pytest suite and its fixtures, adapted to the new schema.
 
 ## Out of Scope
