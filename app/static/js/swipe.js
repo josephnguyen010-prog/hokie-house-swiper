@@ -25,7 +25,8 @@
   var dragging = false;
   var done = false;
 
-  function threshold() { return card.offsetWidth / 3; }
+  // A third of the card, but never more than 160px, so the wide laptop card is as easy to swipe.
+  function threshold() { return Math.min(card.offsetWidth / 3, 160); }
 
   function paint(x) {
     var progress = Math.max(-1, Math.min(1, x / threshold()));
