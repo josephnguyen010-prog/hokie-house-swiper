@@ -819,14 +819,24 @@ legend { float: none; width: auto; padding: 0; }
 .plan-card .amenities { margin: 10px 0 0; }
 .plan-card .plan-address { margin-top: 10px; padding-top: 10px; }
 
-/* And the buttons stay in reach on short screens, above the tab bar. */
-.swipe-buttons { position: sticky; bottom: calc(var(--tab-h) + var(--safe-b) + 12px); z-index: 4; }
+/* The buttons sit below the stack, with room to breathe; they never float over the card. */
+.card-stack + .swipe-buttons { margin-top: 24px; }
 @media (min-width: 768px) {
-    .swipe-buttons { bottom: 16px; }
     .plan-card .plan-drawing { max-height: clamp(170px, 32vh, 320px); }
 }
 @media (max-width: 767px) {
     /* On a phone the address is on the plan's own page; the deck keeps to what decides a swipe. */
     .plan-card .plan-address { display: none; }
     .plan-card .plan-name { font-size: 24px; }
+}
+
+/* Short screens (small phones, 720p and 800p laptops): a smaller drawing and a one-line description,
+   so the buttons still sit on the first screen. */
+@media (max-height: 820px) {
+    .wrap { padding-top: 12px; }
+    .deck-bar { margin-bottom: 10px; }
+    .plan-card > .plan-art { padding: 10px; }
+    .plan-card .plan-drawing { max-height: max(120px, 20vh); }
+    .plan-card .plan-desc { -webkit-line-clamp: 1; }
+    .card-stack + .swipe-buttons { margin-top: 20px; }
 }
