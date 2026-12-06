@@ -10,7 +10,7 @@ I mean honestly I think it was a waste of time I think the main thing you are do
 
 ## Where the AI got things wrong or needed me to step in
 
-Not anywhere I really saw.
+The floor plans, filters and buttons needed fixing
 
 ## What I would do differently
 
