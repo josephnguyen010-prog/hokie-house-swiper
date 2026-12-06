@@ -496,8 +496,16 @@ def shortlist_remove(dish_id):
 @app.route('/deck/reset', methods=['POST'])
 @requires_student
 def reset_swipes():
-    execute("DELETE FROM swipe WHERE student_id = %s", (current_student()['student_id'],))
-    flash("Your Swipes are reset. The whole deck is back.", 'success')
+    """Delete the current Student's Passes only; their Likes stay on the Shortlist."""
+    student_id = current_student()['student_id']
+    passes = query_one("SELECT COUNT(*) AS n FROM swipe WHERE student_id = %s AND verdict = 'Pass'",
+                       (student_id,))['n']
+    if not passes:
+        flash("You have no Passes to reset.", 'info')
+        return redirect(url_for('deck'))
+    execute("DELETE FROM swipe WHERE student_id = %s AND verdict = 'Pass'", (student_id,))
+    flash(f"Reset {passes} Passes. Those Dishes are back in your deck, and your Likes are still on your Shortlist.",
+          'success')
     return redirect(url_for('deck'))
 
 
