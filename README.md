@@ -34,10 +34,11 @@ You need Docker and the course's MySQL container, listening on port **3309** (ro
    Students whose Likes overlap, in one House hunt. Running both files again resets it to the demo data.
 
    **Already set up from an earlier version?** Instead of resetting, run the upgrade scripts once each. They add
-   the home types, the new places and House hunts, and keep your Students and Swipes:
+   the home types, the new places, House hunts and map locations, and keep your Students and Swipes:
    ```bash
    docker exec -i mysql mysql -uroot -pchange-me hokie_house_swiper < db/upgrade-home-types.sql
    docker exec -i mysql mysql -uroot -pchange-me hokie_house_swiper < db/upgrade-house-hunts.sql
+   docker exec -i mysql mysql -uroot -pchange-me hokie_house_swiper < db/upgrade-map.sql
    ```
 
 2. **Run the app (one command):**
@@ -82,7 +83,10 @@ The gesture itself was checked in a real browser at phone size.
      most agreed first.
    - **One roommate:** your roommates as cards, each with how many places you both Liked. Pick one to see those
      places, cheapest first, with addresses for touring.
-5. **Menu under your name:** add, edit and delete Complexes, Floor plans and Students, and open Settings.
+5. **Map** (in the menu under your name): every place on a map of Blacksburg with campus marked, and a list
+   nearest first. Choose one to see a line to the Drillfield and its distance. Each deck card also shows how far
+   it is from campus, and links here.
+6. **Menu under your name:** add, edit and delete Complexes (with an optional map location), Floor plans and Students, and open Settings.
 
 ## Repository layout
 
@@ -103,6 +107,6 @@ The gesture itself was checked in a real browser at phone size.
 
 ## Credits
 
-Based on the AppSeed Flask template used in class. The Complexes and their addresses are real Blacksburg student
+Based on the AppSeed Flask template used in class. Map data © OpenStreetMap contributors, shown with Leaflet; complex locations were looked up on OpenStreetMap. The Complexes and their addresses are real Blacksburg student
 housing, but the Floor plans, rents and Amenities are **demo data**: rents are approximate per-person figures and
 Amenities are illustrative. Confirm everything with each Complex before signing a lease.

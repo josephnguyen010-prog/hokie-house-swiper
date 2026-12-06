@@ -881,3 +881,53 @@ legend { float: none; width: auto; padding: 0; }
 
 /* Apply stays in view at the bottom of the Filters panel, however long it gets. */
 .filter-form .form-actions { position: sticky; bottom: -20px; z-index: 1; margin: 22px -20px -20px; padding: 12px 20px 20px; background: var(--surface); border-top: 1px solid var(--rule); }
+
+/* ---------------------------------------------------------------- Map */
+
+.map-layout { display: grid; gap: var(--gap); }
+.map-frame { position: relative; }
+.map { height: 56vh; min-height: 320px; border-radius: var(--radius-card); overflow: hidden; background: var(--raised); z-index: 0; }
+.map-key { position: absolute; left: 12px; bottom: 12px; z-index: 1; display: flex; gap: 12px; margin: 0; padding: 8px 12px; list-style: none; border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 600; }
+.map-key li { display: flex; align-items: center; gap: 6px; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); } /* taste-skill-ignore: a hairline keeps a white-ringed dot visible */
+.dot-campus { background: #861f41; }
+.dot-walk-to-campus { background: #2f7a45; }
+.dot-bus-route { background: #1f5fae; }
+.dot-car-needed { background: #b26a12; }
+
+.near-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.near-list a { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 8px; border-radius: var(--radius-inner); color: var(--text); text-decoration: none; }
+.near-list li + li a { border-top: 1px solid var(--rule); }
+.near-list a:hover { background: var(--raised); }
+.near-list a[aria-current="true"] { background: var(--accent-soft); color: var(--accent-ink); }
+.near-miles { font-size: 22px; font-weight: 700; line-height: 1; }
+.near-miles small { margin-left: 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.near-text { display: flex; flex-direction: column; min-width: 0; }
+.not-mapped { margin-top: 12px; }
+.to-campus { color: var(--accent-text); font-weight: 600; text-decoration: none; }
+.to-campus:hover { text-decoration: underline; }
+
+/* Leaflet popups and the campus label, in the app's type. */
+.leaflet-container { font: inherit; }
+.leaflet-popup-content { display: flex; flex-direction: column; gap: 2px; margin: 12px 14px; font-size: 14px; }
+.pop-name { font-size: 15px; }
+.pop-miles { color: #861f41; font-weight: 700; }
+.pop-meta { color: #5c6064; }
+.pop-link { margin-top: 6px; font-weight: 700; color: #861f41; }
+.campus-label { font-weight: 700; color: #861f41; }
+
+/* Dark mode: dim and invert the light map tiles so the map doesn't glare. */
+:root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="system"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
+}
+
+.coords { margin-top: 18px; }
+.coords .optional { color: var(--muted); font-weight: 500; }
+.coords .field-note { margin: 2px 0 4px; }
+
+@media (min-width: 1024px) {
+    .map-layout { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; }
+    .map { height: calc(100vh - 220px); min-height: 480px; }
+    .map-list { max-height: calc(100vh - 220px); min-height: 480px; overflow-y: auto; }
+}

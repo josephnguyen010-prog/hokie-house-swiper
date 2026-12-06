@@ -1,0 +1,48 @@
+{% extends "layouts/base.html" %}
+{% from "macros.html" import commute_pill %}
+{% block title %}Map{% endblock title %}
+{% block javascripts %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+{% endblock javascripts %}
+{% block content %}
+<div class="screen">
+    <header class="screen-head stacked">
+        <h1>Map</h1>
+        <p class="lede">How far each place is from {{ campus.name }}, as the crow flies.</p>
+    </header>
+    <div class="map-layout">
+        <div class="map-frame">
+            <div id="map" class="map" role="region" aria-label="Map of places around campus"></div>
+            <ul class="map-key" aria-label="Map key">
+                <li><span class="dot dot-campus"></span>Campus</li>
+                <li><span class="dot dot-walk-to-campus"></span>Walk</li>
+                <li><span class="dot dot-bus-route"></span>Bus</li>
+                <li><span class="dot dot-car-needed"></span>Car</li>
+            </ul>
+        </div>
+        <section class="card map-list" aria-label="Places, nearest first">
+            <h2 class="card-title">Nearest first</h2>
+            <ol class="near-list">
+                {% for c in mapped %}
+                <li><a href="{{ url_for('complex_detail', complex_id=c.complex_id) }}" data-id="{{ c.complex_id }}"{% if focus == c.complex_id %} aria-current="true"{% endif %}>
+                    <span class="near-miles">{{ '%.1f'|format(c.miles) }}<small>mi</small></span>
+                    <span class="near-text">
+                        <span class="tile-name">{{ c.name }}</span>
+                        <span class="tile-meta">{{ c.home_type }} · {{ c.plan_count }} plan{{ 's' if c.plan_count != 1 }}{% if c.from_rent is not none %} from {{ c.from_rent|money }}{% endif %}</span>
+                    </span>
+                    {{ commute_pill(c.commute) }}
+                </a></li>
+                {% endfor %}
+            </ol>
+            {% if unmapped %}
+            <p class="card-note not-mapped">Not on the map yet: {% for c in unmapped %}<a href="{{ url_for('complex_edit', complex_id=c.complex_id) }}">{{ c.name }}</a>{{ ', ' if not loop.last }}{% endfor %}. Add a location to place {{ 'it' if unmapped|length == 1 else 'them' }}.</p>
+            {% endif %}
+        </section>
+    </div>
+</div>
+<script type="application/json" id="map-data">{{ {'campus': campus, 'points': points, 'focus': focus}|tojson }}</script>
+{% endblock content %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ asset('js/map.js') }}"></script>
+{% endblock scripts %}

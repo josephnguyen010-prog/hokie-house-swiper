@@ -1,6 +1,7 @@
 # -*- encoding: utf-8 -*-
 """Hokie House Swiper routes."""
 
+import math
 import os
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache, wraps
@@ -17,11 +18,11 @@ from app.db import execute, query, query_one, transaction
 # Deck sits in the middle of the tabs: it is the main screen.
 TABS = [('likes', 'Likes'), ('deck', 'Deck'), ('match', 'Match')]
 # Everything else lives in the menu under the current Student's name.
-MENU = [('complexes', 'Complexes'), ('floor_plans', 'Floor plans'), ('students', 'Students'), ('settings', 'Settings')]
+MENU = [('map_view', 'Map'), ('complexes', 'Complexes'), ('floor_plans', 'Floor plans'), ('students', 'Students'), ('settings', 'Settings')]
 # Which section each screen belongs to, by endpoint prefix. Checked in order.
 SECTION_OF = [('deck', 'deck'), ('swipe', 'deck'), ('reset', 'deck'), ('likes', 'likes'),
               ('match', 'match'), ('group', 'match'), ('complex', 'complexes'), ('floor_plan', 'floor_plans'),
-              ('student', 'students'), ('settings', 'settings')]
+              ('student', 'students'), ('settings', 'settings'), ('map', 'map_view')]
 # Appearance choices, kept in a cookie for a year. System follows the device.
 THEMES = [('light', 'Light'), ('dark', 'Dark'), ('system', 'System')]
 THEME_COOKIE = 'theme'
@@ -259,6 +260,38 @@ COMMUTES = ('Walk to campus', 'Bus route', 'Car needed')
 HOME_TYPES = ('Apartment', 'Townhouse', 'House', 'Duplex')
 
 
+# The middle of campus: distances are measured from the Drillfield, as the crow flies.
+CAMPUS = {'name': 'the Drillfield', 'lat': 37.2273, 'lng': -80.4224}
+
+
+def miles_to_campus(lat, lng):
+    """Straight-line miles from the Drillfield, or None for a place with no coordinates."""
+    if lat is None or lng is None:
+        return None
+    p1, p2 = math.radians(CAMPUS['lat']), math.radians(float(lat))
+    dp, dl = p2 - p1, math.radians(float(lng) - CAMPUS['lng'])
+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * 3958.8 * math.asin(math.sqrt(h))
+
+
+@app.template_filter('distance')
+def distance(place):
+    """'0.4 mi' for anything with lat and lng, else ''."""
+    d = miles_to_campus(place.get('lat'), place.get('lng'))
+    return '' if d is None else f"{d:.1f} mi"
+
+
+def read_coordinate(raw, low, high):
+    """A latitude or longitude from the form: a number in range, None when blank, False when invalid."""
+    if raw == '':
+        return None
+    try:
+        value = float(raw)
+    except ValueError:
+        return False
+    return round(value, 6) if low <= value <= high else False
+
+
 def validate_complex(form):
     errors = []
     if not form['name']:
@@ -273,16 +306,21 @@ def validate_complex(form):
         errors.append("Please choose a Commute: Walk to campus, Bus route or Car needed.")
     if form['home_type'] not in HOME_TYPES:
         errors.append("Please choose a type: Apartment, Townhouse, House or Duplex.")
+    lat, lng = read_coordinate(form['lat'], -90, 90), read_coordinate(form['lng'], -180, 180)
+    if lat is False or lng is False:
+        errors.append("Latitude must be between -90 and 90 and longitude between -180 and 180, or leave both blank.")
+    elif (lat is None) != (lng is None):
+        errors.append("Enter both latitude and longitude, or leave both blank.")
     return errors
 
 
 @app.route('/complexes')
 def complexes():
     rows = query(
-        "SELECT c.complex_id, c.name, c.address, c.commute, c.home_type, COUNT(f.floor_plan_id) AS plan_count,"
+        "SELECT c.complex_id, c.name, c.address, c.commute, c.home_type, c.lat, c.lng, COUNT(f.floor_plan_id) AS plan_count,"
         "       MIN(f.rent) AS from_rent"
         " FROM complex c LEFT JOIN floor_plan f ON f.complex_id = c.complex_id"
-        " GROUP BY c.complex_id, c.name, c.address, c.commute, c.home_type"
+        " GROUP BY c.complex_id, c.name, c.address, c.commute, c.home_type, c.lat, c.lng"
         " ORDER BY FIELD(c.commute, 'Walk to campus', 'Bus route', 'Car needed'), c.name"
     )
     plans = {}
@@ -299,25 +337,46 @@ def complex_detail(complex_id):
 
 
 def complex_form(cx=None):
-    fields = ('name', 'address', 'commute', 'home_type')
-    form = {k: cx[k] if cx else '' for k in fields}
+    fields = ('name', 'address', 'commute', 'home_type', 'lat', 'lng')
+    form = {k: ('' if cx[k] is None else cx[k]) if cx else '' for k in fields}
     if request.method == 'POST':
         form = {k: request.form.get(k, '').strip() for k in fields}
         errors = validate_complex(form)
         if not errors:
-            values = tuple(form[k] for k in fields)
+            values = tuple(form[k] for k in fields[:4]) + (read_coordinate(form['lat'], -90, 90),
+                                                           read_coordinate(form['lng'], -180, 180))
             if cx:
-                execute("UPDATE complex SET name = %s, address = %s, commute = %s, home_type = %s"
+                execute("UPDATE complex SET name = %s, address = %s, commute = %s, home_type = %s, lat = %s, lng = %s"
                         " WHERE complex_id = %s", values + (cx['complex_id'],))
                 complex_id = cx['complex_id']
             else:
-                complex_id = execute("INSERT INTO complex (name, address, commute, home_type)"
-                                     " VALUES (%s, %s, %s, %s)", values)
+                complex_id = execute("INSERT INTO complex (name, address, commute, home_type, lat, lng)"
+                                     " VALUES (%s, %s, %s, %s, %s, %s)", values)
             flash(f"Saved {form['name']}.", 'success')
             return redirect(url_for('complex_detail', complex_id=complex_id))
         for e in errors:
             flash(e, 'error')
     return render_template('complex_form.html', form=form, complex=cx, commutes=COMMUTES, home_types=HOME_TYPES)
+
+
+@app.route('/map')
+def map_view():
+    """Every Complex on a map around campus, and as a list nearest first."""
+    rows = query(
+        "SELECT c.complex_id, c.name, c.address, c.commute, c.home_type, c.lat, c.lng,"
+        "       COUNT(f.floor_plan_id) AS plan_count, MIN(f.rent) AS from_rent"
+        " FROM complex c LEFT JOIN floor_plan f ON f.complex_id = c.complex_id"
+        " GROUP BY c.complex_id, c.name, c.address, c.commute, c.home_type, c.lat, c.lng")
+    for r in rows:
+        r['miles'] = miles_to_campus(r['lat'], r['lng'])
+    mapped = sorted((r for r in rows if r['miles'] is not None), key=lambda r: (r['miles'], r['name']))
+    unmapped = sorted((r for r in rows if r['miles'] is None), key=lambda r: r['name'])
+    points = [{'id': r['complex_id'], 'name': r['name'], 'lat': float(r['lat']), 'lng': float(r['lng']),
+               'commute': r['commute'], 'type': r['home_type'], 'miles': round(r['miles'], 1),
+               'plans': r['plan_count'], 'from': money(r['from_rent']) if r['from_rent'] is not None else None,
+               'url': url_for('complex_detail', complex_id=r['complex_id'])} for r in mapped]
+    return render_template('map.html', mapped=mapped, unmapped=unmapped, points=points, campus=CAMPUS,
+                           focus=request.args.get('focus', type=int))
 
 
 @app.route('/complexes/new', methods=['GET', 'POST'])
@@ -352,7 +411,7 @@ def complex_delete(complex_id):
 
 PLAN_COLUMNS = (
     "SELECT f.floor_plan_id, f.name, f.beds, f.baths, f.rent, f.description, f.complex_id,"
-    "       c.name AS complex_name, c.address, c.commute, c.home_type,"
+    "       c.name AS complex_name, c.address, c.commute, c.home_type, c.lat, c.lng,"
     "       GROUP_CONCAT(a.name ORDER BY a.amenity_id SEPARATOR ', ') AS amenities"
     " FROM floor_plan f"
     " JOIN complex c ON c.complex_id = f.complex_id"
@@ -360,7 +419,7 @@ PLAN_COLUMNS = (
     " LEFT JOIN amenity a ON a.amenity_id = fa.amenity_id"
 )
 PLAN_GROUP = (" GROUP BY f.floor_plan_id, f.name, f.beds, f.baths, f.rent, f.description, f.complex_id,"
-              " c.name, c.address, c.commute, c.home_type")
+              " c.name, c.address, c.commute, c.home_type, c.lat, c.lng")
 
 
 def all_amenities():

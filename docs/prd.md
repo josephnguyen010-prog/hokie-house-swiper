@@ -73,6 +73,12 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 31e. As a member, I want a gentle note when one of us has passed on two or more places everyone else Liked, so that we talk it through instead of stalling.
 31f. As a member, I want to add a roommate later or leave the group, so that the group can change; when the last member leaves, the House hunt ends.
 
+### Map
+
+31g. As a Student, I want to see how far each place is from campus on its deck card, so that I can weigh the walk before I swipe.
+31h. As a Student, I want a map of every place with campus marked, and a list nearest first, so that I can see where places are and how far they are from the Drillfield.
+31i. As anyone using the app, I want to give a Complex an optional location, so that it appears on the map; a Complex without one is listed as not on the map yet.
+
 ### Maintaining the Catalog: Complexes
 
 32. As anyone using the app, I want to list every Complex with its Commute, address and number of Floor plans, so that I can see what the Catalog covers.
@@ -120,7 +126,7 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 
 | Table | Columns | Keys and rules |
 |---|---|---|
-| Complex | id, name, address, commute | Commute is Walk to campus, Bus route or Car needed; all required |
+| Complex | id, name, address, commute, home type, lat, lng | Commute is Walk to campus, Bus route or Car needed; all required except lat and lng, which are optional but go together |
 | Floor plan | id, complex id, name, beds, baths, rent, description | Foreign key to Complex, **refusing delete**; name unique per Complex; beds 1–6; baths 1.0–6.0 in steps of 0.5; rent decimal 200.00–2500.00; description required |
 | Amenity | id, name | Name unique; seeded only |
 | Floor plan–Amenity | floor plan id, amenity id | Composite primary key; deleting a Floor plan removes its links |

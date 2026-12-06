@@ -19,7 +19,10 @@ CREATE TABLE complex (
     name       VARCHAR(100) NOT NULL,
     address    VARCHAR(200) NOT NULL,
     commute    ENUM('Walk to campus', 'Bus route', 'Car needed') NOT NULL,
-    home_type  ENUM('Apartment', 'Townhouse', 'House', 'Duplex') NOT NULL DEFAULT 'Apartment'
+    home_type  ENUM('Apartment', 'Townhouse', 'House', 'Duplex') NOT NULL DEFAULT 'Apartment',
+    -- Where it is, for the map and the distance to campus. Optional: a Complex without them isn't mapped.
+    lat        DECIMAL(9, 6) NULL,
+    lng        DECIMAL(9, 6) NULL
 );
 
 -- One leasable layout at exactly one Complex. Rent is per person per month.
