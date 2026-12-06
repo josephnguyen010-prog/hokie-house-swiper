@@ -1,6 +1,7 @@
 # -*- encoding: utf-8 -*-
 """Hokie House Swiper routes."""
 
+import os
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache, wraps
 
@@ -28,6 +29,16 @@ THEME_COOKIE = 'theme'
 
 def active_section(endpoint):
     return next((section for prefix, section in SECTION_OF if (endpoint or '').startswith(prefix)), None)
+
+
+@app.template_global()
+def asset(path):
+    """A static file's URL stamped with when it last changed, so browsers fetch a new copy after an edit."""
+    try:
+        stamp = int(os.path.getmtime(os.path.join(app.static_folder, path)))
+    except OSError:
+        stamp = 0
+    return url_for('static', filename=path, v=stamp)
 
 
 @app.context_processor
@@ -552,11 +563,6 @@ def deck():
     filters = read_deck_filters(request.args)
     where, args = unswiped_plan_sql(student_id, filters)
     plan = query_one(PLAN_COLUMNS + where + PLAN_GROUP + " ORDER BY RAND() LIMIT 1", args)
-    # How many cards sit under this one, for the stack drawn behind it (at most two show).
-    behind = 0
-    if plan:
-        behind = query_one("SELECT COUNT(*) AS n FROM floor_plan f JOIN complex c ON c.complex_id = f.complex_id"
-                           + where, args)['n'] - 1
     filtered_out = False
     if plan is None and filters_active(filters):
         where, args = unswiped_plan_sql(student_id, {})
@@ -573,7 +579,7 @@ def deck():
                       " LIMIT 3", (student_id,))
     return render_template('deck.html', plan=plan, filters=filters, filtered_out=filtered_out,
                            amenities=all_amenities(), commutes=COMMUTES, home_types=HOME_TYPES, progress=progress, top_likes=top_likes,
-                           liked_by_commute=liked_by_commute, behind=min(behind, 2))
+                           liked_by_commute=liked_by_commute)
 
 
 def flash_match(student, plan):

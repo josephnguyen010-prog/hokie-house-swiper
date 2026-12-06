@@ -51,19 +51,16 @@ def test_messages_are_toasts(client):
     assert "Now swiping as" in page
 
 
-def test_the_next_cards_peek_out_under_the_top_one(client, db):
+def test_styles_and_scripts_are_stamped_so_browsers_load_new_copies(client):
     choose_student(client, 1)
     page = client.get("/deck").get_data(as_text=True)
-    assert "card-stack behind-2" in page
-    assert len(re.findall(r'class="stack-card', page)) == 2
+    assert re.search(r'/static/css/hokie\.css\?v=\d+', page)
+    assert re.search(r'/static/js/swipe\.js\?v=\d+', page)
+    assert re.search(r'/static/js/nav\.js\?v=\d+', page)
 
 
-def test_the_last_card_has_nothing_under_it(client, db):
+def test_the_deck_shows_one_card(client):
     choose_student(client, 1)
-    left = db("SELECT f.floor_plan_id FROM floor_plan f WHERE NOT EXISTS"
-              " (SELECT 1 FROM swipe w WHERE w.floor_plan_id = f.floor_plan_id AND w.student_id = 1)")
-    for row in left[1:]:
-        client.post("/deck/swipe", data={"floor_plan_id": str(row["floor_plan_id"]), "verdict": "Pass"})
     page = client.get("/deck").get_data(as_text=True)
-    assert "card-stack behind-0" in page
-    assert 'class="stack-card' not in page
+    assert page.count('class="plan-card"') == 1
+    assert "stack-card" not in page

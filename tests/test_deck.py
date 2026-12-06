@@ -144,7 +144,7 @@ def test_reset_with_no_passes_says_so(client, db):
 def test_deck_loads_the_drag_script_and_hints_but_keeps_its_buttons(client):
     choose_student(client, 1)
     page = client.get("/deck").get_data(as_text=True)
-    assert '<script src="/static/js/swipe.js" defer></script>' in page
+    assert re.search(r'<script src="/static/js/swipe\.js\?v=\d+" defer></script>', page)
     assert 'class="stamp stamp-like"' in page and 'class="stamp stamp-pass"' in page
     assert ">Like<" in page and ">Pass<" in page
     assert client.get("/static/js/swipe.js").status_code == 200

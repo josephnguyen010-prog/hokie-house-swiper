@@ -1,7 +1,7 @@
 // Drag the deck card right to Like, left to Pass.
-// The deck moves like a carousel: the card follows the pointer sideways and, past about a
-// third of its width (or a quick flick), slides off and submits the same form as the
-// buttons; the next card then slides in from the other side. A shorter drag slides back.
+// The card follows the pointer sideways and, past about a third of its width (or a quick
+// flick), slides off and submits the same form as the buttons; the next card fades in.
+// A shorter drag slides back.
 // Without this script the buttons do the same job.
 (function () {
   "use strict";
@@ -13,10 +13,8 @@
     Like: document.querySelector('.swipe-buttons form[data-verdict="Like"]'),
     Pass: document.querySelector('.swipe-buttons form[data-verdict="Pass"]')
   };
-  var stack = card.closest(".card-stack");
   var stamps = { Like: card.querySelector(".stamp-like"), Pass: card.querySelector(".stamp-pass") };
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var ENTER_KEY = "deck-enter";   // which side the next card comes in from, across the page load
 
   var FLICK_SPEED = 0.7;      // px per ms
   var FLICK_MIN = 60;         // a flick still has to travel this far
@@ -26,13 +24,6 @@
   var lastX = 0, lastT = 0, speed = 0;
   var dragging = false;
   var done = false;
-
-  // The card that just loaded slides in from the side the last one left towards.
-  try {
-    var from = sessionStorage.getItem(ENTER_KEY);
-    sessionStorage.removeItem(ENTER_KEY);
-    if (from && !reduceMotion.matches) card.classList.add("enter-from-" + from);
-  } catch (e) { /* storage blocked: the card simply appears */ }
 
   function threshold() { return card.offsetWidth / 3; }
 
@@ -63,12 +54,10 @@
       return;
     }
     if (reduceMotion.matches) { submit(verdict); return; }
-    // Slide all the way off; the next card will come in from the opposite side.
+    // Slide all the way off.
     var side = dx > 0 ? 1 : -1;
-    try { sessionStorage.setItem(ENTER_KEY, side > 0 ? "left" : "right"); } catch (e) { /* fine */ }
     stamps[verdict].style.opacity = 1;
     if (verdict === "Like" && navigator.vibrate) { try { navigator.vibrate(12); } catch (e) { /* fine */ } }
-    if (stack) stack.classList.add("is-advancing");
     card.classList.add("is-leaving");
     card.style.transform = "translateX(" + side * (window.innerWidth + card.offsetWidth) / 1.5 + "px)";
     var sent = false;
@@ -124,7 +113,7 @@
     paint(0);
   });
 
-  // The Like and Pass buttons turn the page too, then submit. Our own requestSubmit
+  // The Like and Pass buttons slide the card off too, then submit. Our own requestSubmit
   // comes back through here with done set, and goes straight through.
   Object.keys(forms).forEach(function (verdict) {
     if (!forms[verdict]) return;
@@ -160,7 +149,6 @@
     if (!e.persisted) return;
     done = false;
     card.classList.remove("is-leaving", "is-dragging");
-    if (stack) stack.classList.remove("is-advancing");
     paint(0);
   });
 })();
