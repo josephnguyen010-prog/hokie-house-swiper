@@ -44,7 +44,7 @@ Students can filter the deck by dietary Tag (Vegetarian, Vegan, Gluten-free, Hal
 22. As a Student, I want to combine Tag and Area filters, so that I can ask for "vegan and on campus."
 23. As a Student, I want my filters to stay in place after each Like or Pass, so that I don't have to set them again for every Dish.
 24. As a Student who has swiped every Dish, I want a "you've seen everything" message, so that I know the deck is finished and not broken.
-25. As a Student who has seen everything, I want a button to reset my Swipes, after confirming, so that I can start the deck over.
+25. As a Student who has seen everything, I want a button to reset my Passes, after confirming, so that the Dishes I passed on come back into my deck while my Likes stay on my Shortlist.
 26. As a Student whose filters match no unswiped Dishes, I want a message saying so, rather than "you've seen everything," so that I know to loosen my filters.
 
 ### Using the Shortlist
@@ -56,6 +56,8 @@ Students can filter the deck by dietary Tag (Vegetarian, Vegan, Gluten-free, Hal
 31. As a Student, I want to flip a Like to a Pass from my Shortlist, so that I can drop a Dish I've gone off.
 32. As a Student, I want to remove a Swipe entirely from my Shortlist, so that the Dish goes back into my deck to decide on again.
 33. As a Student with no Likes yet, I want an empty-Shortlist message that points me to the deck, so that I know what to do next.
+33a. As a Student who still can't choose, I want a "Decide for me" button that picks one Dish at random from my Shortlist and tells me where to get it, so that I don't have to make the final call.
+33b. As a Student who doesn't like the pick, I want to ask for another pick, so that I'm not stuck with the first one.
 
 ### Maintaining the Catalog: Locations
 
@@ -71,7 +73,8 @@ Students can filter the deck by dietary Tag (Vegetarian, Vegan, Gluten-free, Hal
 
 41. As anyone using the app, I want to list all Dishes with their Location, Area, price and Tags, so that I can browse the Catalog without swiping.
 42. As anyone using the app, I want to add a Dish with a name, Location, price, description and Tags, so that new menu items can be swiped on.
-43. As anyone using the app, I want a clear error when a Dish name is empty, so that every Dish is identifiable.
+42a. As a Student with food allergies, I want every Dish to have a description, so that I can check what's in it before I Like it.
+43. As anyone using the app, I want a clear error when a Dish name or description is empty, so that every Dish is identifiable and describes what's in it.
 44. As anyone using the app, I want a clear error when a price is missing, not a number, negative, over $100.00 or given to more than two decimal places, so that prices are believable.
 45. As anyone using the app, I want a clear error when a Dish name already exists at the same Location, so that a Location's Dishes aren't duplicated.
 46. As anyone using the app, I want to be allowed to add a Dish with the same name as one at a different Location, so that the cheeseburger at two places can be two Dishes.
@@ -92,9 +95,10 @@ Students can filter the deck by dietary Tag (Vegetarian, Vegan, Gluten-free, Hal
 - **Current Student.** A small piece of shared logic that reads the current Student from the session, supplies the list of Students to the navigation-bar dropdown on every page, and handles switching. If the Student in the session no longer exists (for example, the profile was deleted), the session is cleared and the Student is asked to choose again.
 - **Students.** Pages and routes for list, create, edit and delete, with validation of the display name.
 - **Locations.** Pages and routes for list, detail (with its Dishes), create, edit and delete. Deleting is refused while the Location has Dishes.
-- **Dishes.** Pages and routes for list, create, edit and delete. The create and edit form sets the Dish's Tags with a group of checkboxes.
+- **Dishes.** Pages and routes for list, create, edit and delete. The create and edit form sets the Dish's Tags with a group of checkboxes. A description is required.
 - **Deck.** One page that shows a single random unswiped Dish for the current Student, honoring the Tag and Area filters, with Like and Pass buttons. A Swipe is a form submission followed by a redirect back to the deck with the same filters.
-- **Shortlist.** One page with the current Student's Likes, grouped and ordered by Location, plus actions to flip a Swipe to Pass or remove it, and a reset action that deletes all of the current Student's Swipes.
+- **Shortlist.** One page with the current Student's Likes, grouped and ordered by Location, plus actions to flip a Swipe to Pass or remove it, and a "Decide for me" action that picks one liked Dish at random.
+- **Reset.** From the finished deck, a reset action deletes the current Student's Passes only. Their Likes, and so their Shortlist, are kept.
 - **Template clean-up.** The template's Northwind demo pages (suppliers, products, search, charts) are removed, and the navigation bar is replaced with Hokie Food Swiper's pages.
 
 ### Schema
@@ -102,7 +106,7 @@ Students can filter the deck by dietary Tag (Vegetarian, Vegan, Gluten-free, Hal
 | Table | Columns | Keys and rules |
 |---|---|---|
 | Location | id, name, area | `area` is either On campus or Downtown; name required |
-| Dish | id, location id, name, price, description | Foreign key to Location, **refusing delete** while Dishes exist; name unique per Location; price is a decimal with two places, 0.00–100.00 |
+| Dish | id, location id, name, price, description (required) | Foreign key to Location, **refusing delete** while Dishes exist; name unique per Location; price is a decimal with two places, 0.00–100.00 |
 | Tag | id, name | Name unique; seeded only, no screens to edit |
 | Dish–Tag | dish id, tag id | Composite primary key; foreign keys to Dish and Tag; deleting a Dish removes its Tag links |
 | Student | id, display name | Display name unique, required, at most 50 characters |
@@ -123,7 +127,7 @@ Relationships: Location → Dish is one-to-many. Dish ↔ Tag and Student ↔ Di
 ### Data
 
 - The schema file creates the database tables with all primary keys, foreign keys and constraints above.
-- The seed file loads about 8 Locations split across both Areas, about 40 Dishes with realistic names and prices, the 4 Tags with plausible assignments, and 3 Students with a mix of Like and Pass Swipes.
+- The seed file loads about 8 real Locations split across both Areas (campus dining venues and downtown Blacksburg restaurants), about 40 Dishes typical of each place with approximate prices, the 4 Tags with plausible assignments, and 3 Students with a mix of Like and Pass Swipes.
 
 ## Testing Decisions
 
@@ -132,10 +136,10 @@ Relationships: Location → Dish is one-to-many. Dish ↔ Tag and Student ↔ Di
 - **What's tested:**
   - Student validation: empty, too long and duplicate names are each rejected with a message and nothing saved; a valid name is saved.
   - Location validation, and the refusal to delete a Location that has Dishes.
-  - Dish validation: each price rule, the empty name, duplicate names at the same Location, and the same name allowed at a different Location.
+  - Dish validation: each price rule, the empty name, the empty description, duplicate names at the same Location, and the same name allowed at a different Location.
   - Deck: only unswiped Dishes appear; Tag filters require every selected Tag; the Area filter works; combined filters work; the "seen everything" and "no matches" messages appear in the right cases.
-  - Swipes: a second Swipe on the same Dish updates the first; reset clears only the current Student's Swipes.
-  - Shortlist: only Likes appear, grouped and ordered as specified; flipping and removing a Swipe work.
+  - Swipes: a second Swipe on the same Dish updates the first; reset clears only the current Student's Passes and keeps their Likes and other Students' Swipes.
+  - Shortlist: only Likes appear, grouped and ordered as specified; flipping and removing a Swipe work; "Decide for me" picks only from the current Student's Likes and handles an empty Shortlist.
   - Cascades: deleting a Student or a Dish removes the related Swipes.
   - Current Student: the deck and Shortlist pages ask for a profile when none is chosen.
 - **Prior art:** the template has no tests, so these are the first. They use pytest and Flask's standard test client.
@@ -145,7 +149,7 @@ Relationships: Location → Dish is one-to-many. Dish ↔ Tag and Student ↔ Di
 - Passwords, login and any admin role. Anyone using the app can edit anything.
 - Dated menus, meal periods (breakfast, lunch, dinner) and opening hours.
 - Fetching or scraping menus from VT Dining Services or restaurant websites. The Catalog is entered by hand.
-- Any recommendation algorithm or machine learning beyond the Shortlist's ordering.
+- Any recommendation algorithm or machine learning beyond the Shortlist's ordering and the random "Decide for me" pick.
 - Photos of Dishes, or any file uploads.
 - Drag-to-swipe gestures or animations. Swiping is two buttons.
 - Screens for creating, editing or deleting Tags.
@@ -157,7 +161,6 @@ Relationships: Location → Dish is one-to-many. Dish ↔ Tag and Student ↔ Di
 
 - **Decisions made while writing this PRD, not settled in the grill.** Review these first:
   - A Location's name is required, but not required to be unique.
-  - A Dish's description is optional.
   - Tags are assigned to a Dish with checkboxes on the Dish form.
   - The deck says "no Dishes match these filters" when filters, not a finished deck, cause the empty page.
   - A deleted Student who is still selected in the session is cleared from it.
