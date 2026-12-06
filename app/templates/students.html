@@ -1,40 +1,29 @@
 {% extends "layouts/base.html" %}
-
 {% block title %}Students{% endblock title %}
-
 {% block content %}
-<div class="container">
-    <div class="row">
-        <div class="col-xl-9 col-lg-10 mx-auto">
-            <div class="bg-faded rounded p-5">
-                <h2 class="section-heading mb-4">
-                    <span class="section-heading-upper">Who's swiping</span>
-                    <span class="section-heading-lower">Students</span>
-                </h2>
-                <p><a class="btn btn-primary" href="{{ url_for('student_new') }}">Add a Student</a></p>
-                <table class="table">
-                    <thead><tr><th>Display name</th><th>Likes</th><th>Swipes</th><th></th></tr></thead>
-                    <tbody>
-                    {% for s in students %}
-                        <tr>
-                            <td>{{ s.display_name }}</td>
-                            <td>{{ s.likes or 0 }}</td>
-                            <td>{{ s.swipes }}</td>
-                            <td class="text-end">
-                                <a class="btn btn-sm btn-outline-light" href="{{ url_for('student_edit', student_id=s.student_id) }}">Rename</a>
-                                <form class="inline-form" method="post" action="{{ url_for('student_delete', student_id=s.student_id) }}"
-                                      onsubmit='return confirm({{ ("Delete " ~ s.display_name ~ " and all of their Swipes?")|tojson }});'>
-                                    <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
-                                </form>
-                            </td>
-                        </tr>
-                    {% else %}
-                        <tr><td colspan="4">No Students yet.</td></tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+<div class="screen">
+    <header class="screen-head">
+        <h1>Students</h1>
+        <a class="btn btn-primary" href="{{ url_for('student_new') }}">Add a Student</a>
+    </header>
+    <ul class="rows">
+    {% for s in students %}
+        <li class="row-item">
+            <span class="row-main">
+                <span class="row-title">{{ s.display_name }}</span>
+                <span class="row-sub">{{ s.likes or 0 }} Likes · {{ s.swipes }} Swipes</span>
+            </span>
+            <span class="row-meta">
+                <a class="btn btn-quiet btn-sm" href="{{ url_for('student_edit', student_id=s.student_id) }}">Rename</a>
+                <form class="inline-form" method="post" action="{{ url_for('student_delete', student_id=s.student_id) }}"
+                      onsubmit='return confirm({{ ("Delete " ~ s.display_name ~ " and all of their Swipes?")|tojson }});'>
+                    <button class="btn btn-danger-quiet btn-sm" type="submit">Delete</button>
+                </form>
+            </span>
+        </li>
+    {% else %}
+        <li class="empty">No Students yet. Add one to start swiping.</li>
+    {% endfor %}
+    </ul>
 </div>
 {% endblock content %}

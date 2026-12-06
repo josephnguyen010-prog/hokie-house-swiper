@@ -1,27 +1,16 @@
 {% extends "layouts/base.html" %}
-
 {% block title %}{{ 'Rename Student' if student else 'Add a Student' }}{% endblock title %}
-
 {% block content %}
-<div class="container">
-    <div class="row">
-        <div class="col-xl-9 col-lg-10 mx-auto">
-            <div class="bg-faded rounded p-5">
-                <h2 class="section-heading mb-4">
-                    <span class="section-heading-upper">Students</span>
-                    <span class="section-heading-lower">{{ 'Rename ' ~ student.display_name if student else 'Add a Student' }}</span>
-                </h2>
-                <form method="post">
-                    <div class="mb-3">
-                        <label for="display_name" class="form-label">Display name</label>
-                        <input type="text" name="display_name" id="display_name" class="form-control" value="{{ name }}">
-                        <div class="form-text">Required, up to 50 characters, and not already taken.</div>
-                    </div>
-                    <button type="submit" class="btn btn-primary">Save</button>
-                    <a class="btn btn-link" href="{{ url_for('students') }}">Cancel</a>
-                </form>
-            </div>
+<div class="screen narrow">
+    <header class="screen-head"><h1>{{ 'Rename ' ~ student.display_name if student else 'Add a Student' }}</h1></header>
+    <form method="post" class="form-stack">
+        <label for="display_name">Display name</label>
+        <input type="text" name="display_name" id="display_name" class="form-control" value="{{ name }}" autocomplete="nickname">
+        <p class="hint">Required, up to 50 characters, and not already taken.</p>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a class="btn btn-quiet" href="{{ url_for('students') }}">Cancel</a>
         </div>
-    </div>
+    </form>
 </div>
 {% endblock content %}

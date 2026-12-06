@@ -20,10 +20,10 @@
             </div>
             <div class="row-actions">
                 <form method="post" action="{{ url_for('shortlist_pass', floor_plan_id=p.floor_plan_id) }}">
-                    <button class="btn btn-quiet btn-sm" type="submit">Move to Passes</button>
+                    <button class="btn btn-text" type="submit">Move to Passes</button>
                 </form>
                 <form method="post" action="{{ url_for('shortlist_undo', floor_plan_id=p.floor_plan_id) }}">
-                    <button class="btn btn-quiet btn-sm" type="submit">Back to deck</button>
+                    <button class="btn btn-text" type="submit">Undo, back to deck</button>
                 </form>
             </div>
         </li>

@@ -12,25 +12,33 @@ from app import app
 from app.db import execute, query, query_one, transaction
 
 
-NAV = [
-    ('index', 'Home'),
-    ('deck', 'Deck'),
-    ('shortlist', 'Shortlist'),
-    ('match', 'Match'),
-    ('complexes', 'Complexes'),
-    ('floor_plans', 'Floor plans'),
-    ('students', 'Students'),
-]
+# The phone's bottom tab bar. More holds the Catalog and Students.
+TABS = [('deck', 'Deck'), ('shortlist', 'Shortlist'), ('match', 'Match'), ('more', 'More')]
+MORE = [('complexes', 'Complexes'), ('floor_plans', 'Floor plans'), ('students', 'Students')]
+# Which section each screen belongs to, by endpoint prefix. Checked in order.
+SECTION_OF = [('deck', 'deck'), ('swipe', 'deck'), ('reset', 'deck'), ('shortlist', 'shortlist'),
+              ('match', 'match'), ('complex', 'complexes'), ('floor_plan', 'floor_plans'),
+              ('student', 'students'), ('more', 'more')]
+
+
+def active_section(endpoint):
+    return next((section for prefix, section in SECTION_OF if (endpoint or '').startswith(prefix)), None)
 
 
 @app.context_processor
 def inject_navigation():
-    # Only link pages that exist, so the nav grows as features are added.
     return {
-        'nav_links': [(e, label) for e, label in NAV if e in app.view_functions],
+        'tabs': TABS,
+        'more_links': MORE,
+        'active_section': active_section(request.endpoint),
         'all_students': query("SELECT student_id, display_name FROM student ORDER BY display_name"),
         'current_student': current_student(),
     }
+
+
+@app.route('/more')
+def more():
+    return render_template('more.html')
 
 
 # ---------------------------------------------------------------- Current Student
@@ -478,8 +486,14 @@ def deck():
         where, args = unswiped_plan_sql(student_id, {})
         filtered_out = query_one("SELECT COUNT(*) AS n FROM floor_plan f JOIN complex c"
                                  " ON c.complex_id = f.complex_id" + where, args)['n'] > 0
+    progress = query_one("SELECT (SELECT COUNT(*) FROM floor_plan) AS total,"
+                         " COUNT(w.floor_plan_id) AS swiped, COALESCE(SUM(w.verdict = 'Like'), 0) AS likes"
+                         " FROM swipe w WHERE w.student_id = %s", (student_id,))
+    top_likes = query(PLAN_COLUMNS + " JOIN swipe w ON w.floor_plan_id = f.floor_plan_id"
+                      " WHERE w.student_id = %s AND w.verdict = 'Like'" + PLAN_GROUP + " ORDER BY f.rent, c.name, f.name"
+                      " LIMIT 3", (student_id,))
     return render_template('deck.html', plan=plan, filters=filters, filtered_out=filtered_out,
-                           amenities=all_amenities(), commutes=COMMUTES)
+                           amenities=all_amenities(), commutes=COMMUTES, progress=progress, top_likes=top_likes)
 
 
 @app.route('/deck/swipe', methods=['POST'])

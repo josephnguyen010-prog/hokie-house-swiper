@@ -1,6 +1,6 @@
 # 08 - Phone-first shell and design pass
 
-Status: open
+Status: done
 Type: AFK
 PRD stories: 10, 11
 
@@ -10,10 +10,10 @@ Rebuild the shell phone-first: on narrow screens a bottom tab bar holds Deck, Sh
 
 ## Acceptance criteria
 
-- [ ] At 390px wide the tab bar sits at the bottom with four destinations and the active one marked.
-- [ ] At 1440px the destinations are in a top bar and content stays in a centred column.
-- [ ] The current Student can be chosen from the shell on both sizes.
-- [ ] Text meets AA contrast; no gradients, glows or blur.
+- [x] At 390px wide the tab bar sits at the bottom with four destinations and the active one marked.
+- [x] At 1440px the destinations are in a top bar and content stays in a centred column.
+- [x] The current Student can be chosen from the shell on both sizes.
+- [x] Text meets AA contrast; no gradients, glows or blur.
 
 ## Blocked by
 

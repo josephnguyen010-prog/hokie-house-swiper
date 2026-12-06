@@ -1,20 +1,19 @@
 {% extends "layouts/base.html" %}
-
 {% block title %}Choose a Student{% endblock title %}
-
 {% block content %}
-<div class="container">
-    <div class="row">
-        <div class="col-xl-9 col-lg-10 mx-auto">
-            <div class="bg-faded rounded p-5 text-center">
-                <h2 class="section-heading mb-4">
-                    <span class="section-heading-upper">One more thing</span>
-                    <span class="section-heading-lower">Who's swiping?</span>
-                </h2>
-                <p>Choose a Student from the dropdown in the navigation bar to see this page.</p>
-                <p class="mb-0">New here? <a href="{{ url_for('student_new') }}">Add a Student</a>.</p>
-            </div>
-        </div>
+<div class="screen narrow">
+    <div class="empty-state">
+        <h1>Who's swiping?</h1>
+        <p>Your Swipes, Shortlist and matches belong to your profile. Pick yours.</p>
+        {% if all_students %}
+        <form method="post" action="{{ url_for('choose_current_student') }}" class="choose-list">
+            <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
+            {% for s in all_students %}
+            <button class="btn btn-quiet btn-lg" type="submit" name="student_id" value="{{ s.student_id }}">{{ s.display_name }}</button>
+            {% endfor %}
+        </form>
+        {% endif %}
+        <p class="hint">New here? <a href="{{ url_for('student_new') }}">Add a Student</a>.</p>
     </div>
 </div>
 {% endblock content %}

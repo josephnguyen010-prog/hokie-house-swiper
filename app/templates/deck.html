@@ -2,7 +2,9 @@
 {% block title %}Deck{% endblock title %}
 {% block content %}
 <div class="screen deck-screen">
+<div class="deck-main">
     {% set n = filters.amenity|length + (1 if filters.commute else 0) + (1 if filters.max_rent else 0) + (1 if filters.beds else 0) %}
+    <div class="deck-bar">
     <details class="filters"{% if n %} open{% endif %}>
         <summary>Filters{% if n %} · {{ n }} on{% endif %}</summary>
         <form method="get" action="{{ url_for('deck') }}" class="filter-form">
@@ -41,12 +43,15 @@
             </div>
         </form>
     </details>
+    <p class="deck-progress">{{ progress.swiped }} of {{ progress.total }} swiped · {{ progress.likes|int }} Liked</p>
+    </div>
 
     {% if plan %}
     <article class="plan-card" data-plan-id="{{ plan.floor_plan_id }}">
         <p class="plan-complex">{{ plan.complex_name }}</p>
         <h1 class="plan-name">{{ plan.name }}</h1>
         <p class="plan-rent"><span class="rent">{{ plan.rent|money }}</span> / person / month</p>
+        <div class="rooms" aria-hidden="true">{% for _ in range(plan.beds) %}<i class="room"></i>{% endfor %}</div>
         <ul class="plan-facts">
             <li>{{ plan.beds }} bed</li>
             <li>{{ plan.baths|baths }} bath</li>
@@ -84,5 +89,23 @@
         </form>
     </div>
     {% endif %}
+</div>
+<aside class="deck-rail" aria-label="Your Shortlist so far">
+    <h2 class="section-title">Cheapest Likes so far</h2>
+    {% if top_likes %}
+    <ol class="rows">
+        {% for p in top_likes %}
+        <li class="row-item">
+            <span class="row-main"><span class="row-title">{{ p.complex_name }} · {{ p.name }}</span>
+                <span class="row-sub">{{ p.beds }} bed · {{ p.commute }}</span></span>
+            <span class="row-meta"><span class="rent">{{ p.rent|money }}</span></span>
+        </li>
+        {% endfor %}
+    </ol>
+    <p class="hint"><a href="{{ url_for('shortlist') }}">See all {{ progress.likes|int }} on your Shortlist</a></p>
+    {% else %}
+    <p class="hint">Nothing Liked yet. Floor plans you Like show up here, cheapest first.</p>
+    {% endif %}
+</aside>
 </div>
 {% endblock content %}
