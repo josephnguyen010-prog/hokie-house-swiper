@@ -3,22 +3,6 @@
 {% block title %}Deck{% endblock title %}
 {% block content %}
 <div class="screen deck-screen">
-<aside class="deck-rail deck-rail-left" aria-label="Your progress">
-    <section class="card">
-        <h2 class="card-title">Left to swipe</h2>
-        <p class="figure">{{ progress.total - progress.swiped }} <span class="of">of {{ progress.total }}</span></p>
-        <span class="meter" aria-hidden="true"><i style="width: {{ (progress.swiped / progress.total * 100)|round(0) if progress.total else 0 }}%"></i></span>
-        <p class="card-note">{{ progress.likes }} Liked so far{% if progress.roommates %} · {{ progress.roommates }} roommate match{{ 'es' if progress.roommates != 1 }}{% endif %}</p>
-    </section>
-    <section class="card">
-        <h2 class="card-title">Your Likes by commute</h2>
-        <div class="tint-tiles stacked">
-            {% for c in commutes %}
-            <div class="tint-tile {{ tint(c) }}"><span class="tt-label">{{ c }}</span><span class="tt-figure">{{ liked_by_commute.get(c, 0) }}</span></div>
-            {% endfor %}
-        </div>
-    </section>
-</aside>
 <div class="deck-main">
     {% set n = filters.amenity|length + (1 if filters.commute else 0) + (1 if filters.home_type else 0) + (1 if filters.max_rent else 0) + (1 if filters.beds else 0) %}
     <div class="deck-bar">
@@ -67,7 +51,6 @@
             </div>
         </form>
     </details>
-    <p class="deck-progress">{{ progress.swiped }} of {{ progress.total }} swiped · {{ progress.likes }} Liked</p>
     </div>
 
     {% if plan %}
@@ -109,33 +92,19 @@
         <p>You still have plans to swipe. <a href="{{ url_for('deck') }}">Clear the filters</a> or loosen them.</p>
     </div>
     {% else %}
-    <div class="empty-state">
-        <h1>You've seen everything</h1>
-        <p>You've swiped every Floor plan. Your Likes are on your <a href="{{ url_for('likes') }}">Likes</a> page.</p>
-        <form method="post" action="{{ url_for('reset_swipes') }}"
-              onsubmit='return confirm({{ "Reset your Passes? Plans you passed on come back into your deck. Your Likes stay."|tojson }});'>
-            <button class="btn btn-quiet" type="submit">Reset my Passes</button>
-        </form>
+    <div class="empty-state more-coming">
+        <h1>More places on the way</h1>
+        <p>You're all caught up. New places are added as they're listed, so check back soon.</p>
+        <div class="form-actions">
+            <a class="btn btn-primary" href="{{ url_for('likes') }}">See your Likes</a>
+            <form method="post" action="{{ url_for('reset_swipes') }}"
+                  onsubmit='return confirm({{ "See the places you passed on again? Your Likes stay."|tojson }});'>
+                <button class="btn btn-quiet" type="submit">Reset my Passes</button>
+            </form>
+        </div>
     </div>
     {% endif %}
 </div>
-<aside class="deck-rail deck-rail-right" aria-label="Your Likes">
-    <section class="card">
-        <div class="card-head"><h2 class="card-title">Cheapest Likes</h2><a href="{{ url_for('likes') }}">All Likes</a></div>
-        {% if top_likes %}
-        <ol class="mini-list">
-            {% for p in top_likes %}
-            <li><span class="mini plan-art {{ tint(p.commute) }}">{{ drawing(p) }}</span>
-                <span class="mini-text"><span class="tile-name">{{ p.complex_name }} · {{ p.name }}</span>
-                <span class="tile-meta">{{ p.beds }} bed · {{ p.commute }}</span></span>
-                <span class="money small">{{ p.rent|money }}</span></li>
-            {% endfor %}
-        </ol>
-        {% else %}
-        <p class="card-note">Nothing Liked yet. Floor plans you Like show up here, cheapest first.</p>
-        {% endif %}
-    </section>
-</aside>
 </div>
 {% endblock content %}
 {% block scripts %}<script src="{{ asset('js/swipe.js') }}" defer></script>{% endblock scripts %}

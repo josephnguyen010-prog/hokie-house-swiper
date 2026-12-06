@@ -112,14 +112,14 @@ def test_filters_matching_nothing_left_say_so(client, db):
     for pid in ids(db, "SELECT floor_plan_id FROM floor_plan JOIN complex USING (complex_id) WHERE commute = 'Car needed'"):
         client.post("/deck/swipe", data={"floor_plan_id": str(pid), "verdict": "Pass"})
     page = client.get("/deck?commute=Car+needed").get_data(as_text=True)
-    assert "No Floor plans match these filters" in page and "seen everything" not in page
+    assert "No Floor plans match these filters" in page and "More places on the way" not in page
 
 
-def test_seen_everything_offers_a_confirmed_reset_of_passes(client, db):
+def test_running_out_says_more_are_coming_and_offers_a_confirmed_reset_of_passes(client, db):
     choose_student(client, 1)
     swipe_all_remaining(client, db)
     page = client.get("/deck").get_data(as_text=True)
-    assert "seen everything" in page
+    assert "More places on the way" in page
     assert 'action="/deck/reset"' in page and "confirm(" in page and "Reset my Passes" in page
 
 
@@ -160,3 +160,11 @@ def test_card_draws_the_floor_plan_from_its_beds_and_baths(client, db):
         drawing = re.search(r'<svg class="plan-drawing".*?</svg>', card, re.S).group(0)
         assert drawing.count('class="room bed"') == plan["beds"]
         assert drawing.count('class="room bath') == math.ceil(plan["baths"])
+
+
+def test_the_deck_never_says_how_many_are_left(client):
+    choose_student(client, 1)
+    page = client.get("/deck").get_data(as_text=True)
+    assert "Left to swipe" not in page and " swiped" not in page and "of 54" not in page
+    home = client.get("/").get_data(as_text=True)
+    assert "left to swipe" not in home and "Swipe the next" not in home and "Start swiping" in home

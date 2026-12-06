@@ -70,7 +70,7 @@ The gesture itself was checked in a real browser at phone size.
    Complexes, Floor plans and Students. Settings also has Light, Dark or System appearance.
 2. **Deck:** drag the card right to Like or left to Pass, or use the buttons (the arrow keys work too). A short drag
    snaps back. Filters: Amenities (a plan must have every one you tick), Commute, type (Apartment, Townhouse,
-   House or Duplex), maximum rent per person, and number of bedrooms. They combine and stay set while you swipe. When you have seen everything, you can reset your
+   House or Duplex), maximum rent per person, and number of bedrooms. They combine and stay set while you swipe. When you are caught up, a "More places on the way" card offers to reset your
    Passes; your Likes stay.
 3. **Likes:** your Likes, cheapest first, and a Passed view. Move a plan between them, or undo it to send it back
    to the deck.

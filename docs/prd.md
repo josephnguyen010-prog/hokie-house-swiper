@@ -45,9 +45,9 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 19b. As a Student searching with a group, I want to filter the deck by number of bedrooms, so that I only see plans that fit my group.
 19c. As a Student, I want to filter the deck by type of place (Apartment, Townhouse, House or Duplex), so that I can look only at, say, houses for my group.
 20. As a Student, I want the Amenity, Commute, maximum rent and bedroom filters to combine and to stay in place after each Swipe, so that I set them once.
-21. As a Student who has swiped every Floor plan, I want a "you've seen everything" message, so that I know the deck is finished.
-22. As a Student who has seen everything, I want to reset my Passes after confirming, so that the plans I passed on come back while my Likes stay.
-23. As a Student whose filters match nothing left, I want a message saying so rather than "you've seen everything", so that I know to loosen the filters.
+21. As a Student who has swiped every Floor plan, I want a "More places on the way" card, so that I know I am caught up and to check back as new places are listed. The deck never shows how many plans are left.
+22. As a Student who is caught up, I want to reset my Passes after confirming, so that the plans I passed on come back while my Likes stay.
+23. As a Student whose filters match nothing left, I want a message saying so rather than "More places on the way", so that I know to loosen the filters.
 
 ### Using Likes
 
@@ -95,7 +95,7 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 
 - **Database configuration.** Unchanged from the existing app: settings from environment variables with defaults for the course's Docker setup. The database is renamed to the Hokie House Swiper database.
 - **Current Student.** Session-backed. When none is chosen, the first Student by name is picked automatically. The shell shows who is swiping; switching is in Settings (in the menu under the Student's name) and on the Students screen. Screens that need a Student ask for one only when no Students exist.
-- **App shell.** Phone-first. Three main screens, Likes, Deck and Match, with Deck in the middle and emphasised as the main feature: a raised button in the phone's bottom tab bar, a filled pill in the laptop's top bar. The Catalog, Students and Settings are in a menu under the current Student's name, top right. On a laptop the deck card sits in the middle with progress on the left and the cheapest Likes on the right.
+- **App shell.** Phone-first. Three main screens, Likes, Deck and Match, with Deck in the middle and emphasised as the main feature: a raised button in the phone's bottom tab bar, a filled pill in the laptop's top bar. The Catalog, Students and Settings are in a menu under the current Student's name, top right. The deck is one card in the middle of the screen, with no counts or side panels.
 - **Settings.** In the menu under the Student's name. Two controls only: who is swiping, and appearance (Light, Dark or System, default System, which follows the device). The appearance is kept in a cookie for a year; an unknown value is refused with a message.
 - **Students.** Unchanged screens and validation.
 - **Complexes.** Replaces Locations: list, detail with its Floor plans, add, edit, refused delete while plans exist. Fields: name, address, Commute, type (Apartment, Townhouse, House or Duplex). Houses and duplexes are listed by street only, standing for the many single rentals there.

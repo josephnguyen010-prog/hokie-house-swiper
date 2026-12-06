@@ -568,18 +568,8 @@ def deck():
         where, args = unswiped_plan_sql(student_id, {})
         filtered_out = query_one("SELECT COUNT(*) AS n FROM floor_plan f JOIN complex c"
                                  " ON c.complex_id = f.complex_id" + where, args)['n'] > 0
-    progress = student_stats(student_id)
-    liked_by_commute = query("SELECT c.commute, COUNT(*) AS n FROM swipe w"
-                             " JOIN floor_plan f ON f.floor_plan_id = w.floor_plan_id"
-                             " JOIN complex c ON c.complex_id = f.complex_id"
-                             " WHERE w.student_id = %s AND w.verdict = 'Like' GROUP BY c.commute", (student_id,))
-    liked_by_commute = {r['commute']: r['n'] for r in liked_by_commute}
-    top_likes = query(PLAN_COLUMNS + " JOIN swipe w ON w.floor_plan_id = f.floor_plan_id"
-                      " WHERE w.student_id = %s AND w.verdict = 'Like'" + PLAN_GROUP + " ORDER BY f.rent, c.name, f.name"
-                      " LIMIT 3", (student_id,))
     return render_template('deck.html', plan=plan, filters=filters, filtered_out=filtered_out,
-                           amenities=all_amenities(), commutes=COMMUTES, home_types=HOME_TYPES, progress=progress, top_likes=top_likes,
-                           liked_by_commute=liked_by_commute)
+                           amenities=all_amenities(), commutes=COMMUTES, home_types=HOME_TYPES)
 
 
 def flash_match(student, plan):

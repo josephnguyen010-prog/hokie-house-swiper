@@ -8,15 +8,14 @@
             {% if current_student %}
             <h1>Hi, {{ current_student.display_name }}</h1>
             <p class="finding">
-                {% if mine.total - mine.swiped %}{{ mine.total - mine.swiped }} Floor plans left to swipe{% else %}You've swiped every Floor plan{% endif %}
-                {%- if mine.roommates %}, and {{ mine.roommates }} roommate{{ 's' if mine.roommates != 1 }} Liked the same places as you{% endif %}.
+                {% if mine.roommates %}{{ mine.roommates }} roommate{{ 's' if mine.roommates != 1 }} Liked the same places as you.{% else %}Ready to find your next place?{% endif %}
             </p>
             {% else %}
             <h1>Where should you live next year?</h1>
             <p class="finding">Swipe Blacksburg floor plans, keep your Likes cheapest first, and match with a roommate.</p>
             {% endif %}
         </div>
-        <a class="btn btn-primary" href="{{ url_for('deck') }}">{% if mine and mine.total - mine.swiped %}Swipe the next {{ mine.total - mine.swiped }}{% else %}Open the deck{% endif %}</a>
+        <a class="btn btn-primary" href="{{ url_for('deck') }}">Start swiping</a>
     </header>
 
     <div class="home-grid">
