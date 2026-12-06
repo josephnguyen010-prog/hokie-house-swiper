@@ -1,0 +1,155 @@
+# PRD: Hokie House Swiper
+
+## Problem Statement
+
+Virginia Tech students looking for off-campus housing face dozens of Blacksburg complexes, each with several floor plans at different rents, commutes and amenities. Comparing them means juggling listing sites that quote rent differently, and choosing with roommates means endless group chats about who liked what. No single place lets a student narrow the field down to the handful of floor plans they would actually sign for, or shows which ones they and a roommate both want.
+
+## Solution
+
+Hokie House Swiper is a phone-first browser app. A Student swipes through a deck of Floor plans, one at a time: drag the card right to Like, left to Pass, or tap the buttons. Every Like goes onto the Student's Shortlist, sorted cheapest first. A Student can filter the deck by Amenity (Pet-friendly, Furnished, Utilities included, In-unit laundry, Parking) and by Commute (Walk to campus, Bus route, Car needed). Roommate match shows the Floor plans two Students have both Liked, cheapest first: the plans worth touring together. Anyone using the app can maintain the Catalog of Complexes and Floor plans and manage Student profiles.
+
+## User Stories
+
+### Choosing who is swiping
+
+1. As a Student, I want to pick my profile from a list, so that my Swipes, Shortlist and matches are mine.
+2. As a Student, I want the app to remember my profile for the rest of my browser session, so that I don't pick it on every screen.
+3. As a Student, I want to switch profiles, so that roommates sharing one phone or laptop can each swipe.
+4. As a Student, I want the deck, Shortlist and Roommate match screens to ask me to choose a profile when none is chosen, so that I never swipe anonymously.
+
+### Managing Student profiles
+
+5. As a new Student, I want to create a profile with a display name, so that I can start swiping.
+6. As a Student, I want a clear message when my display name is empty, longer than 50 characters, or already taken, so that I can fix it.
+7. As a Student, I want my typed name kept in the form when it's rejected, so that I don't retype it.
+8. As a Student, I want to see all profiles, rename mine, and delete mine after confirming, so that my profile stays accurate.
+9. As a Student, I want my Swipes deleted along with my profile, so that nothing is left behind.
+
+### Using the app on a phone
+
+10. As a Student on my phone, I want the app laid out for a phone screen, with the main screens in a tab bar at the bottom within reach of my thumb, so that it feels like an app rather than a website.
+11. As a Student on a laptop, I want the same screens to stay usable on a wide screen, so that I can also browse at a desk.
+
+### Swiping the deck
+
+12. As a Student, I want to see one Floor plan at a time with its name, Complex, Commute, beds, baths, rent per person, description and Amenities, so that I have what I need to decide.
+13. As a Student on a phone, I want to drag the card right to Like and left to Pass, so that swiping feels natural.
+14. As a Student, I want a short or slow drag to snap the card back without recording anything, so that I don't swipe by accident.
+15. As a Student, I want the card to tilt and show "Like" or "Pass" as I drag, so that I know what will happen when I let go.
+16. As a Student, I want Like and Pass buttons as well, so that I can swipe with a mouse, a keyboard, or with scripts turned off.
+17. As a Student, I want the deck to show only Floor plans I haven't swiped yet, in random order, so that I never decide twice and see a mix of Complexes.
+18. As a Student, I want to filter the deck by one or more Amenities, showing only Floor plans that have every one selected, so that a pet owner who needs parking sees only plans with both.
+19. As a Student, I want to filter the deck by Commute, so that I only see places I can actually get to campus from.
+20. As a Student, I want Amenity and Commute filters to combine and to stay in place after each Swipe, so that I set them once.
+21. As a Student who has swiped every Floor plan, I want a "you've seen everything" message, so that I know the deck is finished.
+22. As a Student who has seen everything, I want to reset my Passes after confirming, so that the plans I passed on come back while my Likes stay on my Shortlist.
+23. As a Student whose filters match nothing left, I want a message saying so rather than "you've seen everything", so that I know to loosen the filters.
+
+### Using the Shortlist
+
+24. As a Student, I want to see every Floor plan I've Liked in one list, cheapest first, so that I compare on price.
+25. As a Student, I want each Shortlist entry to show its Complex, Commute, beds, baths and rent, so that I can compare without opening each one.
+26. As a Student, I want to flip a Like to a Pass, or undo a Swipe to send the plan back to my deck, so that I can change my mind.
+27. As a Student with no Likes, I want an empty-Shortlist message that points me to the deck, so that I know what to do next.
+
+### Roommate match
+
+28. As a Student, I want to choose another Student and see the Floor plans we have both Liked, cheapest first, so that we know which places to tour together.
+29. As a Student, I want each matched plan to show its Complex, Commute, address, beds, baths and rent, so that we can plan the tour.
+30. As a Student, I want a message when we have no plans in common, pointing us both to the deck, so that we know to keep swiping.
+31. As a Student, I want to be stopped from matching with myself, so that the screen always compares two people.
+
+### Maintaining the Catalog: Complexes
+
+32. As anyone using the app, I want to list every Complex with its Commute, address and number of Floor plans, so that I can see what the Catalog covers.
+33. As anyone using the app, I want to view a Complex with its Floor plans, so that I see everything leased there.
+34. As anyone using the app, I want to add and edit a Complex with a name, address and Commute, all required, with a clear message for each missing or invalid field, so that every Complex is complete.
+35. As anyone using the app, I want deleting a Complex that still has Floor plans to be refused with a message, so that I can't wipe out plans and everyone's Swipes by accident.
+36. As anyone using the app, I want to delete an empty Complex after confirming, so that closed communities can be removed.
+
+### Maintaining the Catalog: Floor plans
+
+37. As anyone using the app, I want to list every Floor plan with its Complex, Commute, beds, baths, rent and Amenities, so that I can browse without swiping.
+38. As anyone using the app, I want to add a Floor plan with a name, Complex, beds, baths, rent per person, description and Amenities, so that new plans can be swiped on.
+39. As anyone using the app, I want a clear error when the name or description is empty, so that every plan is identifiable and described.
+40. As anyone using the app, I want a clear error when beds are not a whole number from 1 to 6, or baths are not 1 to 6 in half steps, so that layouts are believable.
+41. As anyone using the app, I want a clear error when rent is missing, not a number, below $200, above $2,500, or given to more than two decimal places, so that rents are believable.
+42. As anyone using the app, I want a clear error when the name already exists at the same Complex, while the same name at a different Complex is allowed, so that plans aren't duplicated.
+43. As anyone using the app, I want every typed value kept when a plan is rejected, so that I only fix what was wrong.
+44. As anyone using the app, I want to edit any field of a Floor plan with the same validation, including moving it to another Complex, so that the Catalog stays accurate.
+45. As anyone using the app, I want to delete a Floor plan after confirming, removing every Swipe on it, so that deleted plans vanish from every Shortlist and match.
+
+### First run and demo
+
+46. As a grader cloning the repo, I want the app to start with about 8 real Blacksburg Complexes across all three Commutes, about 30 Floor plans, the 5 Amenities, and 3 Students whose Likes overlap, so that every screen, including Roommate match, has something to show.
+47. As a grader, I want setup to be: load the schema, load the seed data, then run one command, so that I can run the app from a fresh clone.
+
+## Implementation Decisions
+
+### Modules
+
+- **Database configuration.** Unchanged from the existing app: settings from environment variables with defaults for the course's Docker setup. The database is renamed to the Hokie House Swiper database.
+- **Current Student.** Unchanged: session-backed choice, a picker in the shell, and a guard on screens that need a Student.
+- **App shell.** Phone-first. On narrow screens the main screens (Deck, Shortlist, Match, More) sit in a bottom tab bar, with the Catalog and Student screens under More. On wide screens the same destinations appear in a top bar and content stays in a centred column. The current Student is chosen from the shell.
+- **Students.** Unchanged screens and validation.
+- **Complexes.** Replaces Locations: list, detail with its Floor plans, add, edit, refused delete while plans exist. Fields: name, address, Commute.
+- **Floor plans.** Replaces Dishes: list, add, edit, delete, Amenities as checkboxes, the validation above.
+- **Deck.** One random unswiped Floor plan for the current Student, honoring Amenity and Commute filters carried in the URL. Like and Pass are forms; a drag gesture script submits the same form when the card is released past a threshold, and snaps back otherwise.
+- **Shortlist.** The current Student's Likes, cheapest first, with flip-to-Pass and undo.
+- **Reset.** From the finished deck, deletes the current Student's Passes only.
+- **Roommate match.** A Student picker (excluding the current Student) and the list of Floor plans both have Liked, cheapest first.
+
+### Schema
+
+| Table | Columns | Keys and rules |
+|---|---|---|
+| Complex | id, name, address, commute | Commute is Walk to campus, Bus route or Car needed; all required |
+| Floor plan | id, complex id, name, beds, baths, rent, description | Foreign key to Complex, **refusing delete**; name unique per Complex; beds 1–6; baths 1.0–6.0 in steps of 0.5; rent decimal 200.00–2500.00; description required |
+| Amenity | id, name | Name unique; seeded only |
+| Floor plan–Amenity | floor plan id, amenity id | Composite primary key; deleting a Floor plan removes its links |
+| Student | id, display name | Unique, required, at most 50 characters |
+| Swipe | student id, floor plan id, verdict, swiped at | Composite primary key; verdict Like or Pass; deleting a Student or Floor plan removes its Swipes |
+
+Relationships: Complex → Floor plan is one-to-many. Floor plan ↔ Amenity and Student ↔ Floor plan (through Swipe) are many-to-many. Roommate match is a query joining two Students' Likes.
+
+### Behavior
+
+- Server-side validation on every create and edit, with flash messages and typed values kept; database constraints back up uniqueness and ranges.
+- A Swipe on an already-swiped plan updates its verdict.
+- Every delete and the reset ask for confirmation.
+- Rent shows as dollars per person per month, for example "$650 / person".
+- The drag gesture works with touch and mouse, respects reduced-motion settings, and never replaces the buttons.
+
+### Data
+
+- Real Blacksburg student Complexes and addresses; Floor plans with approximate per-person rents; the seed file and README label rents and Amenities as demo data to confirm with each Complex.
+
+## Testing Decisions
+
+- **What makes a good test:** each test drives the app through an HTTP request with Flask's test client and checks the response and the database, never internal helpers or SQL text.
+- **The seam:** the test client against a real MySQL test database, rebuilt from the schema and seed files before each test. No mocks.
+- **The drag gesture:** it submits the same form as the buttons, so HTTP tests cover the outcome of a swipe. The gesture itself is checked in a real browser (headless and on a phone), not with a JavaScript test framework.
+- **What's tested:** Student validation; Complex validation and refused delete; Floor plan validation (each beds, baths, rent and text rule, duplicate names); deck filters (every selected Amenity, Commute, combined, kept across Swipes, the two empty messages); Swipe updates; reset of Passes only; Shortlist order and actions; Roommate match (common Likes only, cheapest first, none in common, not with yourself, no Student chosen); cascades; the current-Student guard.
+- **Prior art:** the existing pytest suite and its fixtures, adapted to the new schema.
+
+## Out of Scope
+
+- Passwords, login, admin roles.
+- Live availability, lease dates, applications, deposits or payments.
+- Scraping or fetching listings from complex websites or listing services.
+- Maps, directions or commute times; Commute is a fixed label.
+- Photos or file uploads.
+- Messaging between Students; Roommate match only shows common Likes.
+- Recommendations beyond Shortlist and match ordering.
+- Native iOS or Android apps, offline mode, push notifications.
+- Deployment.
+
+## Further Notes
+
+- **Decisions made while writing this PRD, not settled in the grill.** Review these first:
+  - The phone tab bar holds Deck, Shortlist, Match and More, with the Catalog and Students under More.
+  - A Complex's name is not required to be unique.
+  - The drag threshold: the card must travel about a third of its width to count as a Swipe.
+  - Roommate match is a separate screen rather than part of the Shortlist.
+- The pivot from food to housing is recorded in part 2 of `docs/grill-transcript.md`; the food-version PRD and issues are archived in `docs/archive/` and `issues/archive-food/`.
+- Domain vocabulary: `CONTEXT.md`.
