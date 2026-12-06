@@ -1,0 +1,27 @@
+{% extends "layouts/base.html" %}
+{% block title %}Settings{% endblock title %}
+{% block content %}
+<div class="screen narrow">
+    <header class="screen-head"><h1>Settings</h1></header>
+
+    <section class="card settings-card">
+        {% include "_student_switcher.html" %}
+    </section>
+
+    <section class="card settings-card">
+        <form method="post" action="{{ url_for('settings_appearance') }}">
+            <fieldset>
+                <legend>Appearance</legend>
+                <div class="segmented">
+                    {% for value, label in themes %}
+                    <input type="radio" name="theme" id="theme-{{ value }}" value="{{ value }}"{% if theme == value %} checked{% endif %} onchange="this.form.submit()">
+                    <label for="theme-{{ value }}">{{ label }}</label>
+                    {% endfor %}
+                </div>
+                <p class="card-note">System matches your phone or laptop.</p>
+            </fieldset>
+            <noscript><button class="btn btn-quiet" type="submit">Save</button></noscript>
+        </form>
+    </section>
+</div>
+{% endblock content %}

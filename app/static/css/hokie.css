@@ -10,27 +10,53 @@
    12 x 73.33 + 11 x 24 = 1120. span-8 = 8 x 73.33 + 7 x 24 = 754.7;
    span-4 = 4 x 73.33 + 3 x 24 = 341.3; 754.7 + 24 + 341.3 = 1120. */
 
-:root {
-    --ground: #f3f5f7;
-    --surface: #ffffff;
-    --raised: #f6f7f9;
-    --border: #e6e6e6;
-    --rule: #eef0f2;
-    --control: #d6d9dd;
-    --text: #1b1d1f;
-    --muted: #5c6064;
-    --accent: #861f41;          /* Hokie maroon */
-    --accent-hover: #6d1835;
-    --accent-soft: #fbe8ee;
-    --accent-ink: #6b1233;
-    --positive: #2f7a45;
-    --negative: #c41c29;
+/* Appearance: html[data-theme] is light, dark or system (follows the device).
+   Every colour token below carries both values through light-dark(). */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
-    /* Commutes: pale tile, ink the dark of the same hue (all >= 7:1). */
-    --walk-bg: #dff5e5; --walk-ink: #14532d;
-    --bus-bg:  #dcf1ff; --bus-ink:  #0a3a80;
-    --car-bg:  #fdf0d5; --car-ink:  #7a3d06;
-    --pill-neutral-bg: #eef1f4; --pill-neutral-ink: #3a3d40;
+:root {
+    --ground:  light-dark(#f3f5f7, #111214);
+    --surface: light-dark(#ffffff, #1b1d20);
+    --raised:  light-dark(#f6f7f9, #23262a);
+    --border:  light-dark(#e6e6e6, #2e3237);
+    --rule:    light-dark(#eef0f2, #272a2f);
+    --control: light-dark(#d6d9dd, #3d4248);
+    --text:    light-dark(#1b1d1f, #eceef0);
+    --muted:   light-dark(#5c6064, #a5aab0);
+    --accent:       light-dark(#861f41, #b02f5a);   /* Hokie maroon: fills */
+    --accent-hover: light-dark(#6d1835, #c43d69);
+    --accent-text:  light-dark(#861f41, #f2a0ba);   /* maroon as text on the ground */
+    --accent-soft:  light-dark(#fbe8ee, #3b1a26);
+    --accent-ink:   light-dark(#6b1233, #f6c2d2);
+    --on-accent: #ffffff;
+    --positive: light-dark(#2f7a45, #7fd69a);
+    --negative: light-dark(#c41c29, #ff8a8f);
+    --quiet:       light-dark(#e9ecef, #2a2e33);
+    --quiet-hover: light-dark(#dde1e5, #353a40);
+    --danger-bg:       light-dark(#ffedea, #3d1715);
+    --danger-bg-hover: light-dark(#ffdcd6, #4c1d1a);
+    --danger-ink:      light-dark(#831c1e, #ffb4ab);
+    --ok-bg:  light-dark(#dcfae5, #12301e);
+    --ok-ink: light-dark(#04250e, #a7efbd);
+
+    /* Commutes: pale tile, ink the dark of the same hue (all >= 7:1);
+       in dark, a deep tile inked in the light of the same hue. */
+    --walk-bg: light-dark(#dff5e5, #12301e); --walk-ink: light-dark(#14532d, #94e2ad);
+    --bus-bg:  light-dark(#dcf1ff, #102a44); --bus-ink:  light-dark(#0a3a80, #93ccff);
+    --car-bg:  light-dark(#fdf0d5, #382a0e); --car-ink:  light-dark(#7a3d06, #f5c97f);
+    --teal-bg: light-dark(#d9f3f0, #0f3330); --teal-ink: light-dark(#0f4c46, #8cded3);
+    --pill-neutral-bg: light-dark(#eef1f4, #2a2e33); --pill-neutral-ink: light-dark(#3a3d40, #d6d9dd);
+
+    /* Bootstrap's own colours, pointed at ours. */
+    --bs-body-bg: var(--surface);
+    --bs-body-color: var(--text);
+    --bs-emphasis-color: var(--text);
+    --bs-secondary-color: var(--muted);
+    --bs-secondary-bg: var(--raised);
+    --bs-tertiary-bg: var(--raised);
+    --bs-border-color: var(--control);
 
     --radius-card: 20px;
     --radius-inner: 10px;
@@ -63,8 +89,8 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
-a { color: var(--accent); text-underline-offset: 3px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent-text); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 /* ---------------------------------------------------------------- Hues */
 
@@ -73,10 +99,10 @@ a { color: var(--accent); text-underline-offset: 3px; }
 .tint-car-needed     { background: var(--car-bg);  color: var(--car-ink); }
 
 .person-0 { background: var(--accent-soft); color: var(--accent-ink); }
-.person-1 { background: #dcf1ff; color: #0a3a80; }
-.person-2 { background: #d9f3f0; color: #0f4c46; }
-.person-3 { background: #fdf0d5; color: #7a3d06; }
-.person-4 { background: #dff5e5; color: #14532d; }
+.person-1 { background: var(--bus-bg); color: var(--bus-ink); }
+.person-2 { background: var(--teal-bg); color: var(--teal-ink); }
+.person-3 { background: var(--car-bg); color: var(--car-ink); }
+.person-4 { background: var(--walk-bg); color: var(--walk-ink); }
 
 .pill {
     display: inline-block;
@@ -136,9 +162,6 @@ a { color: var(--accent); text-underline-offset: 3px; }
 
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; margin-right: auto; }
 .brand-mark { width: 30px; height: 30px; flex-shrink: 0; }
-.mark-tile { fill: var(--accent); }
-.mark-house { fill: var(--accent-soft); }
-.mark-heart { fill: var(--accent); }
 .brand-name { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
 
 .top-nav { display: none; }
@@ -186,7 +209,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 }
 
 .tab-bar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.tab-bar a[aria-current="page"] { color: var(--accent); }
+.tab-bar a[aria-current="page"] { color: var(--accent-text); }
 .tab-bar a[aria-current="page"] svg { stroke-width: 2.1; }
 
 /* ---------------------------------------------------------------- Page */
@@ -269,14 +292,14 @@ h1, .screen-head h1, .empty-state h1, .empty-state h2 {
 
 .flashes { margin-bottom: 18px; }
 .flash { margin: 0 0 8px; padding: 12px 16px; border-radius: var(--radius-inner); background: var(--surface); font-size: 15px; }
-.flash-success { background: #dcfae5; color: #04250e; }
-.flash-error   { background: #ffedea; color: #831c1e; }
+.flash-success { background: var(--ok-bg); color: var(--ok-ink); }
+.flash-error   { background: var(--danger-bg); color: var(--danger-ink); }
 
 /* ---------------------------------------------------------------- Floor plan drawings */
 
 .plan-art { padding: 12px; border-radius: var(--radius-inner); }
 .plan-drawing { display: block; width: 100%; height: auto; }
-.plan-drawing .shell { fill: rgba(255, 255, 255, 0.55); stroke: currentColor; stroke-width: 3.5; stroke-linejoin: round; }
+.plan-drawing .shell { fill: light-dark(rgba(255, 255, 255, 0.55), rgba(0, 0, 0, 0.18)); stroke: currentColor; stroke-width: 3.5; stroke-linejoin: round; }
 .plan-drawing .room rect { fill: transparent; stroke: currentColor; stroke-width: 1.3; }
 .plan-drawing .bath rect { fill: currentColor; fill-opacity: 0.12; }
 .plan-drawing .living rect { fill: currentColor; fill-opacity: 0.05; }
@@ -398,29 +421,29 @@ h1, .screen-head h1, .empty-state h1, .empty-state h2 {
 .btn-sm { min-height: 36px; padding: 5px 12px; font-size: 14px; border-radius: var(--radius-small); }
 .btn-lg { min-height: 52px; padding: 12px 24px; font-size: 16px; }
 
-.btn-primary, .btn-like { background: var(--accent); border: 0; color: #fff; }
-.btn-quiet, .btn-pass { background: #e9ecef; border: 0; color: var(--text); }
-.btn-danger-quiet { background: #ffedea; border: 0; color: #831c1e; }
+.btn-primary, .btn-like { background: var(--accent); border: 0; color: var(--on-accent); }
+.btn-quiet, .btn-pass { background: var(--quiet); border: 0; color: var(--text); }
+.btn-danger-quiet { background: var(--danger-bg); border: 0; color: var(--danger-ink); }
 
 .btn.btn-text {
     min-height: 32px;
     padding: 2px 0;
     border: 0;
     background: none;
-    color: var(--accent);
+    color: var(--accent-text);
     font-size: 14px;
     font-weight: 600;
 }
 
 .btn.btn-text.danger { color: var(--negative); }
 
-.btn-primary:active, .btn-like:active { background: var(--accent-hover); color: #fff; }
-.btn-quiet:active, .btn-pass:active { background: #dde1e5; }
+.btn-primary:active, .btn-like:active { background: var(--accent-hover); color: var(--on-accent); }
+.btn-quiet:active, .btn-pass:active { background: var(--quiet-hover); }
 
 @media (hover: hover) and (pointer: fine) {
-    .btn-primary:hover, .btn-like:hover { background: var(--accent-hover); color: #fff; }
-    .btn-quiet:hover, .btn-pass:hover { background: #dde1e5; color: var(--text); }
-    .btn-danger-quiet:hover { background: #ffdcd6; color: #831c1e; }
+    .btn-primary:hover, .btn-like:hover { background: var(--accent-hover); color: var(--on-accent); }
+    .btn-quiet:hover, .btn-pass:hover { background: var(--quiet-hover); color: var(--text); }
+    .btn-danger-quiet:hover { background: var(--danger-bg-hover); color: var(--danger-ink); }
     .btn.btn-text:hover { text-decoration: underline; }
     .tile-link:hover .tile-name, .complex-main:hover .complex-name, a.row-main:hover .row-title, .people a:hover .person-name { text-decoration: underline; text-underline-offset: 3px; }
     .tint-tile:hover { filter: brightness(0.97); }
@@ -549,8 +572,8 @@ legend { float: none; width: auto; padding: 0; }
     pointer-events: none;
 }
 
-.stamp-like { left: 24px; background: var(--accent); color: #fff; transform: rotate(-8deg); }
-.stamp-pass { right: 24px; background: var(--text); color: #fff; transform: rotate(8deg); }
+.stamp-like { left: 24px; background: var(--accent); color: var(--on-accent); transform: rotate(-8deg); }
+.stamp-pass { right: 24px; background: var(--text); color: var(--surface); transform: rotate(8deg); }
 
 @media (prefers-reduced-motion: reduce) {
     .plan-card.is-returning, .plan-card.is-leaving { transition: none; }
@@ -573,7 +596,7 @@ legend { float: none; width: auto; padding: 0; }
 
     .top-nav { display: flex; gap: 28px; margin-right: auto; margin-left: 16px; }
     .top-nav a { padding: 6px 0; color: var(--muted); font-size: 15px; font-weight: 500; text-decoration: none; }
-    .top-nav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+    .top-nav a[aria-current="page"] { color: var(--accent-text); font-weight: 600; }
 
     h1, .screen-head h1 { font-size: var(--fs-title); }
     .complex-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
@@ -591,4 +614,20 @@ legend { float: none; width: auto; padding: 0; }
 
 @media (max-width: 420px) {
     .tile-head { flex-direction: column; gap: 2px; }
+}
+
+/* ---------------------------------------------------------------- Settings */
+
+.settings-card { padding: var(--pad); margin-bottom: 16px; }
+.settings-card .switcher { max-width: none; margin: 0; }
+.segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 8px; padding: 4px; background: var(--raised); border-radius: var(--radius-inner); }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented label { display: flex; align-items: center; justify-content: center; min-height: 40px; border-radius: var(--radius-small); color: var(--muted); font-weight: 600; cursor: pointer; }
+.segmented input:checked + label { background: var(--surface); color: var(--text); }
+.segmented input:focus-visible + label { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
+/* Bootstrap's select arrow is a fixed dark image; give dark mode a light one. */
+:root[data-theme="dark"] .form-select { --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); }
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="system"] .form-select { --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); }
 }

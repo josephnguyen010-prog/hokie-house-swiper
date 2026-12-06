@@ -18,7 +18,10 @@ MORE = [('complexes', 'Complexes'), ('floor_plans', 'Floor plans'), ('students',
 # Which section each screen belongs to, by endpoint prefix. Checked in order.
 SECTION_OF = [('deck', 'deck'), ('swipe', 'deck'), ('reset', 'deck'), ('shortlist', 'shortlist'),
               ('match', 'match'), ('complex', 'complexes'), ('floor_plan', 'floor_plans'),
-              ('student', 'students'), ('more', 'more')]
+              ('student', 'students'), ('more', 'more'), ('settings', 'more')]
+# Appearance choices, kept in a cookie for a year. System follows the device.
+THEMES = [('light', 'Light'), ('dark', 'Dark'), ('system', 'System')]
+THEME_COOKIE = 'theme'
 
 
 def active_section(endpoint):
@@ -33,12 +36,34 @@ def inject_navigation():
         'active_section': active_section(request.endpoint),
         'all_students': query("SELECT student_id, display_name FROM student ORDER BY display_name"),
         'current_student': current_student(),
+        'theme': current_theme(),
     }
+
+
+def current_theme():
+    theme = request.cookies.get(THEME_COOKIE)
+    return theme if theme in dict(THEMES) else 'system'
 
 
 @app.route('/more')
 def more():
     return render_template('more.html')
+
+
+@app.route('/settings')
+def settings():
+    return render_template('settings.html', themes=THEMES)
+
+
+@app.route('/settings/appearance', methods=['POST'])
+def settings_appearance():
+    resp = redirect(url_for('settings'))
+    theme = request.form.get('theme')
+    if theme in dict(THEMES):
+        resp.set_cookie(THEME_COOKIE, theme, max_age=365 * 24 * 3600, samesite='Lax')
+    else:
+        flash("Choose Light, Dark or System.", 'error')
+    return resp
 
 
 # ---------------------------------------------------------------- Current Student

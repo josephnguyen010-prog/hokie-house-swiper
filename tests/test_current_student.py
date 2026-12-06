@@ -17,8 +17,8 @@ def test_top_bar_names_the_current_student_and_links_to_switching(client):
     assert 'name="student_id"' not in bar
 
 
-def test_switching_lives_under_more_and_students(client):
-    for url in ("/more", "/students"):
+def test_switching_lives_under_settings_and_students(client):
+    for url in ("/settings", "/students"):
         assert 'name="student_id"' in client.get(url).get_data(as_text=True)
 
 

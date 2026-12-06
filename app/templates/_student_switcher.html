@@ -1,4 +1,4 @@
-{# Switch who is swiping. Lives on More and Students. #}
+{# Switch who is swiping. Lives on Settings and Students. #}
 {% if all_students %}
 <form class="switcher" method="post" action="{{ url_for('choose_current_student') }}">
     <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
