@@ -39,15 +39,16 @@ def current_student():
     """The Student chosen in this browser session, or None.
 
     If the chosen Student has since been deleted, the session forgets them."""
-    if 'current_student' not in g:
+    student_id = session.get('student_id')
+    cached = g.get('current_student')
+    if cached is None or cached[0] != student_id:
         student = None
-        student_id = session.get('student_id')
         if student_id is not None:
             student = query_one("SELECT * FROM student WHERE student_id = %s", (student_id,))
             if student is None:
                 session.pop('student_id', None)
-        g.current_student = student
-    return g.current_student
+        cached = g.current_student = (student_id, student)
+    return cached[1]
 
 
 def requires_student(view):
@@ -412,6 +413,92 @@ def floor_plan_delete(floor_plan_id):
     execute("DELETE FROM floor_plan WHERE floor_plan_id = %s", (floor_plan_id,))  # Amenity links and Swipes cascade
     flash(f"Deleted {plan['name']} and every Swipe on it.", 'success')
     return redirect(url_for('complex_detail', complex_id=plan['complex_id']))
+
+
+# ---------------------------------------------------------------- Deck
+
+VERDICTS = ('Like', 'Pass')
+
+
+def read_deck_filters(source):
+    """The deck's filters from a query string or form. Anything invalid is ignored."""
+    valid = {a['amenity_id'] for a in all_amenities()}
+    amenity = sorted({int(a) for a in source.getlist('amenity') if a.isdigit() and int(a) in valid})
+    commute = source.get('commute', '')
+    return {'amenity': amenity, 'commute': commute if commute in COMMUTES else ''}
+
+
+def filters_active(filters):
+    return any(filters.values())
+
+
+def filter_args(filters):
+    """The filters as url_for arguments, leaving out the empty ones."""
+    return {k: v for k, v in filters.items() if v}
+
+
+def unswiped_plan_sql(student_id, filters):
+    where = [" NOT EXISTS (SELECT 1 FROM swipe w WHERE w.floor_plan_id = f.floor_plan_id AND w.student_id = %s)"]
+    args = [student_id]
+    if filters.get('amenity'):
+        marks = ', '.join(['%s'] * len(filters['amenity']))
+        # Only Floor plans that offer every selected Amenity.
+        where.append(f" f.floor_plan_id IN (SELECT floor_plan_id FROM floor_plan_amenity WHERE amenity_id IN ({marks})"
+                     f" GROUP BY floor_plan_id HAVING COUNT(DISTINCT amenity_id) = %s)")
+        args += filters['amenity'] + [len(filters['amenity'])]
+    if filters.get('commute'):
+        where.append(" c.commute = %s")
+        args.append(filters['commute'])
+    return " WHERE" + " AND".join(where), args
+
+
+@app.route('/deck')
+@requires_student
+def deck():
+    student_id = current_student()['student_id']
+    filters = read_deck_filters(request.args)
+    where, args = unswiped_plan_sql(student_id, filters)
+    plan = query_one(PLAN_COLUMNS + where + PLAN_GROUP + " ORDER BY RAND() LIMIT 1", args)
+    filtered_out = False
+    if plan is None and filters_active(filters):
+        where, args = unswiped_plan_sql(student_id, {})
+        filtered_out = query_one("SELECT COUNT(*) AS n FROM floor_plan f JOIN complex c"
+                                 " ON c.complex_id = f.complex_id" + where, args)['n'] > 0
+    return render_template('deck.html', plan=plan, filters=filters, filtered_out=filtered_out,
+                           amenities=all_amenities(), commutes=COMMUTES)
+
+
+@app.route('/deck/swipe', methods=['POST'])
+def swipe():
+    student = current_student()
+    if student is None:
+        flash("Choose a Student before swiping.", 'error')
+        return redirect(url_for('deck'))
+    verdict = request.form.get('verdict')
+    if verdict not in VERDICTS:
+        abort(400)
+    plan = get_or_404("SELECT floor_plan_id FROM floor_plan WHERE floor_plan_id = %s",
+                      (request.form.get('floor_plan_id', type=int),))
+    execute("INSERT INTO swipe (student_id, floor_plan_id, verdict) VALUES (%s, %s, %s)"
+            " ON DUPLICATE KEY UPDATE verdict = VALUES(verdict)",
+            (student['student_id'], plan['floor_plan_id'], verdict))
+    return redirect(url_for('deck', **filter_args(read_deck_filters(request.form))))
+
+
+@app.route('/deck/reset', methods=['POST'])
+@requires_student
+def reset_swipes():
+    """Delete the current Student's Passes only; their Likes stay on the Shortlist."""
+    student_id = current_student()['student_id']
+    passes = query_one("SELECT COUNT(*) AS n FROM swipe WHERE student_id = %s AND verdict = 'Pass'",
+                       (student_id,))['n']
+    if not passes:
+        flash("You have no Passes to reset.", 'info')
+        return redirect(url_for('deck'))
+    execute("DELETE FROM swipe WHERE student_id = %s AND verdict = 'Pass'", (student_id,))
+    flash(f"Reset {passes} Passes. Those Floor plans are back in your deck; your Likes are still on your Shortlist.",
+          'success')
+    return redirect(url_for('deck'))
 
 
 # ---------------------------------------------------------------- Shared

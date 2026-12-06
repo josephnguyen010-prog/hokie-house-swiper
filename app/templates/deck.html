@@ -1,0 +1,69 @@
+{% extends "layouts/base.html" %}
+{% block title %}Deck{% endblock title %}
+{% block content %}
+<div class="screen deck-screen">
+    <details class="filters"{% if filters.amenity or filters.commute %} open{% endif %}>
+        <summary>Filters{% set n = filters.amenity|length + (1 if filters.commute else 0) %}{% if n %} · {{ n }} on{% endif %}</summary>
+        <form method="get" action="{{ url_for('deck') }}" class="filter-form">
+            <fieldset>
+                <legend>Must have</legend>
+                {% for a in amenities %}
+                <label class="check"><input type="checkbox" name="amenity" id="f-amenity{{ a.amenity_id }}" value="{{ a.amenity_id }}" {% if a.amenity_id in filters.amenity %}checked{% endif %}> {{ a.name }}</label>
+                {% endfor %}
+            </fieldset>
+            <label for="f-commute">Commute</label>
+            <select class="form-select" name="commute" id="f-commute">
+                <option value="" {% if not filters.commute %}selected{% endif %}>Any commute</option>
+                {% for c in commutes %}
+                <option value="{{ c }}" {% if filters.commute == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Apply</button>
+                {% if filters.amenity or filters.commute %}<a class="btn btn-quiet" href="{{ url_for('deck') }}">Clear</a>{% endif %}
+            </div>
+        </form>
+    </details>
+
+    {% if plan %}
+    <article class="plan-card" data-plan-id="{{ plan.floor_plan_id }}">
+        <p class="plan-complex">{{ plan.complex_name }}</p>
+        <h1 class="plan-name">{{ plan.name }}</h1>
+        <p class="plan-rent"><span class="rent">{{ plan.rent|money }}</span> / person / month</p>
+        <ul class="plan-facts">
+            <li>{{ plan.beds }} bed</li>
+            <li>{{ plan.baths|baths }} bath</li>
+            <li class="commute commute-{{ plan.commute|lower|replace(' ', '-') }}">{{ plan.commute }}</li>
+        </ul>
+        <p class="plan-desc">{{ plan.description }}</p>
+        {% if plan.amenities %}<p class="amenities">{% for a in plan.amenities.split(', ') %}<span class="amenity">{{ a }}</span>{% endfor %}</p>{% endif %}
+        <p class="plan-address">{{ plan.address }}</p>
+    </article>
+    <div class="swipe-buttons">
+        {% for verdict in ['Pass', 'Like'] %}
+        <form method="post" action="{{ url_for('swipe') }}" data-verdict="{{ verdict }}">
+            <input type="hidden" name="floor_plan_id" value="{{ plan.floor_plan_id }}">
+            <input type="hidden" name="verdict" value="{{ verdict }}">
+            {% for a in filters.amenity %}<input type="hidden" name="amenity" value="{{ a }}">{% endfor %}
+            {% if filters.commute %}<input type="hidden" name="commute" value="{{ filters.commute }}">{% endif %}
+            <button type="submit" class="btn btn-{{ verdict|lower }}">{{ verdict }}</button>
+        </form>
+        {% endfor %}
+    </div>
+    {% elif filtered_out %}
+    <div class="empty-state">
+        <h1>No Floor plans match these filters</h1>
+        <p>You still have plans to swipe. <a href="{{ url_for('deck') }}">Clear the filters</a> or loosen them.</p>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h1>You've seen everything</h1>
+        <p>You've swiped every Floor plan. Your Likes are on your <a href="{{ url_for('shortlist') if 'shortlist' in nav_links|map('first')|list else '#' }}">Shortlist</a>.</p>
+        <form method="post" action="{{ url_for('reset_swipes') }}"
+              onsubmit='return confirm({{ "Reset your Passes? Plans you passed on come back into your deck. Your Likes stay on your Shortlist."|tojson }});'>
+            <button class="btn btn-quiet" type="submit">Reset my Passes</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endblock content %}

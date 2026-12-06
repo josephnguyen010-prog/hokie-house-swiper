@@ -1,6 +1,6 @@
 # 04 - The deck with Amenity and Commute filters
 
-Status: open
+Status: done
 Type: AFK
 PRD stories: 12, 16, 17, 18, 19, 20, 21, 23
 
@@ -10,11 +10,11 @@ The deck shows one random unswiped Floor plan card with its name, Complex, Commu
 
 ## Acceptance criteria
 
-- [ ] The card shows every field listed above.
-- [ ] Like and Pass record or update a Swipe and return to the deck with the same filters.
-- [ ] Swiped plans never appear.
-- [ ] Amenity filters require all selected; Commute filters by the Complex's Commute; both combine.
-- [ ] The two empty messages appear in the right cases.
+- [x] The card shows every field listed above.
+- [x] Like and Pass record or update a Swipe and return to the deck with the same filters.
+- [x] Swiped plans never appear.
+- [x] Amenity filters require all selected; Commute filters by the Complex's Commute; both combine.
+- [x] The two empty messages appear in the right cases.
 
 ## Blocked by
 
