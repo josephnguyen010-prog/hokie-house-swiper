@@ -931,3 +931,17 @@ legend { float: none; width: auto; padding: 0; }
     .map { height: calc(100vh - 220px); min-height: 480px; }
     .map-list { max-height: calc(100vh - 220px); min-height: 480px; overflow-y: auto; }
 }
+
+/* ---------------------------------------------------------------- Price order and directions */
+
+.sort-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--quiet); }
+.sort-switch a { padding: 6px 12px; border-radius: 999px; color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.sort-switch a[aria-current="true"] { background: var(--surface); color: var(--text); }
+.sort-switch a:hover { color: var(--text); }
+.pair + .sort-switch { margin: 0 0 16px; }
+.pop-links { display: flex; gap: 14px; margin-top: 6px; }
+.pop-links .pop-link { margin-top: 0; }
+.near-list li { position: relative; }
+.near-list a.near-directions { position: absolute; right: 8px; bottom: 6px; display: inline; padding: 0; border: 0; background: none; color: var(--accent-text); font-size: 12px; font-weight: 700; }
+.near-list a.near-directions:hover { text-decoration: underline; background: none; }
+.near-list li > a:first-child { padding-bottom: 22px; }

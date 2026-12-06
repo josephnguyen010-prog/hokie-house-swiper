@@ -1,15 +1,15 @@
 {% extends "layouts/base.html" %}
-{% from "macros.html" import plan_tile %}
+{% from "macros.html" import plan_tile, sort_switch %}
 {% block title %}Likes{% endblock title %}
 {% block content %}
 <div class="screen">
     <header class="screen-head">
         <h1>Likes</h1>
-        <p class="label">Cheapest first</p>
+        {{ sort_switch('likes', sort, {'show': 'passed'} if show == 'passed' else {}) }}
     </header>
     <nav class="view-tabs" aria-label="Likes or Passes">
-        <a href="{{ url_for('likes') }}"{% if show == 'liked' %} aria-current="page"{% endif %}>Likes <span class="count">{{ liked }}</span></a>
-        <a href="{{ url_for('likes', show='passed') }}"{% if show == 'passed' %} aria-current="page"{% endif %}>Passed <span class="count">{{ passed }}</span></a>
+        <a href="{{ url_for('likes', **({'sort': sort} if sort != 'cheapest' else {})) }}"{% if show == 'liked' %} aria-current="page"{% endif %}>Likes <span class="count">{{ liked }}</span></a>
+        <a href="{{ url_for('likes', show='passed', **({'sort': sort} if sort != 'cheapest' else {})) }}"{% if show == 'passed' %} aria-current="page"{% endif %}>Passed <span class="count">{{ passed }}</span></a>
     </nav>
     {% if plans %}
     <ol class="tile-grid">
@@ -18,15 +18,15 @@
             {{ plan_tile(p) }}
             <div class="tile-actions">
                 {% if show == 'liked' %}
-                <form method="post" action="{{ url_for('likes_pass', floor_plan_id=p.floor_plan_id) }}">
+                <form method="post" action="{{ url_for('likes_pass', floor_plan_id=p.floor_plan_id) }}">{% if sort != 'cheapest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
                     <button class="btn btn-text" type="submit">Move to Passed</button>
                 </form>
                 {% else %}
-                <form method="post" action="{{ url_for('likes_like', floor_plan_id=p.floor_plan_id) }}">
+                <form method="post" action="{{ url_for('likes_like', floor_plan_id=p.floor_plan_id) }}">{% if sort != 'cheapest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
                     <button class="btn btn-text" type="submit">Move to Liked</button>
                 </form>
                 {% endif %}
-                <form method="post" action="{{ url_for('likes_undo', floor_plan_id=p.floor_plan_id) }}">
+                <form method="post" action="{{ url_for('likes_undo', floor_plan_id=p.floor_plan_id) }}">{% if sort != 'cheapest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
                     <button class="btn btn-text" type="submit">Undo, back to deck</button>
                 </form>
             </div>
@@ -36,7 +36,7 @@
     {% elif show == 'liked' %}
     <div class="empty-state">
         <h2>You have no Likes yet</h2>
-        <p>Floor plans you Like on the deck land here, cheapest first.</p>
+        <p>Floor plans you Like on the deck land here, sorted by price.</p>
         <a class="btn btn-primary" href="{{ url_for('deck') }}">Go to the deck</a>
     </div>
     {% else %}

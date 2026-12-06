@@ -74,7 +74,7 @@ The gesture itself was checked in a real browser at phone size.
    snaps back. Filters: Amenities (a plan must have every one you tick), Commute, type (Apartment, Townhouse,
    House or Duplex), maximum rent per person, and number of bedrooms. They combine and stay set while you swipe. When you are caught up, a "More places on the way" card offers to reset your
    Passes; your Likes stay.
-3. **Likes:** your Likes, cheapest first, and a Passed view. Move a plan between them, or undo it to send it back
+3. **Likes:** your Likes, cheapest or priciest first, and a Passed view. Move a plan between them, or undo it to send it back
    to the deck.
 4. **Match:** two views.
    - **House hunt:** look as a group. Start one, name it and choose who's in. Each member sets a budget only they
@@ -84,7 +84,7 @@ The gesture itself was checked in a real browser at phone size.
    - **One roommate:** your roommates as cards, each with how many places you both Liked. Pick one to see those
      places, cheapest first, with addresses for touring.
 5. **Map** (its own tab, after Match): every place on a map of Blacksburg with campus marked, and a list
-   nearest first. Choose one to see a line to the Drillfield and its distance. Each deck card also shows how far
+   nearest first. Choose one to see a line to the Drillfield and its distance, or tap **Directions** to open Google Maps directions from where you are (walking, bus or driving, by its Commute). Each deck card also shows how far
    it is from campus, and links here.
 6. **Menu under your name:** add, edit and delete Complexes (with an optional map location), Floor plans and Students, and open Settings.
 

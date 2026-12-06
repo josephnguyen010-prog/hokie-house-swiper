@@ -53,7 +53,8 @@
       '<span class="pop-miles">' + p.miles.toFixed(1) + " mi to campus</span>" +
       '<span class="pop-meta">' + esc(p.type) + " · " + esc(p.commute) + "</span>" +
       '<span class="pop-meta">' + p.plans + " plan" + (p.plans === 1 ? "" : "s") + (p.from ? " from " + esc(p.from) : "") + "</span>" +
-      '<a class="pop-link" href="' + esc(p.url) + '">See plans</a>'
+      '<span class="pop-links"><a class="pop-link" href="' + esc(p.url) + '">See plans</a>' +
+      '<a class="pop-link" href="' + esc(p.directions) + '" target="_blank" rel="noopener">Directions</a></span>'
     );
     m.on("click", function () { choose(p, false); });
     markers[p.id] = m;

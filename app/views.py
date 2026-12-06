@@ -281,6 +281,19 @@ def distance(place):
     return '' if d is None else f"{d:.1f} mi"
 
 
+TRAVEL_MODES = {'Walk to campus': 'walking', 'Bus route': 'transit', 'Car needed': 'driving'}
+
+
+@app.template_filter('directions')
+def directions(place):
+    """A Google Maps link with directions from wherever you are to the place, by its Commute; '' if unmapped."""
+    if place.get('lat') is None or place.get('lng') is None:
+        return ''
+    return ("https://www.google.com/maps/dir/?api=1&destination="
+            f"{float(place['lat']):.6f},{float(place['lng']):.6f}"
+            f"&travelmode={TRAVEL_MODES.get(place.get('commute'), 'walking')}")
+
+
 def read_coordinate(raw, low, high):
     """A latitude or longitude from the form: a number in range, None when blank, False when invalid."""
     if raw == '':
@@ -374,7 +387,7 @@ def map_view():
     points = [{'id': r['complex_id'], 'name': r['name'], 'lat': float(r['lat']), 'lng': float(r['lng']),
                'commute': r['commute'], 'type': r['home_type'], 'miles': round(r['miles'], 1),
                'plans': r['plan_count'], 'from': money(r['from_rent']) if r['from_rent'] is not None else None,
-               'url': url_for('complex_detail', complex_id=r['complex_id'])} for r in mapped]
+               'url': url_for('complex_detail', complex_id=r['complex_id']), 'directions': directions(r)} for r in mapped]
     return render_template('map.html', mapped=mapped, unmapped=unmapped, points=points, campus=CAMPUS,
                            focus=request.args.get('focus', type=int))
 
@@ -699,23 +712,33 @@ def reset_swipes():
 # ---------------------------------------------------------------- Likes
 
 CHEAPEST_FIRST = " ORDER BY f.rent, c.name, f.name"
+# Price order for lists of plans: ?sort=priciest flips it; anything else is cheapest first.
+SORTS = {'cheapest': CHEAPEST_FIRST, 'priciest': " ORDER BY f.rent DESC, c.name, f.name"}
+
+
+def read_sort(source):
+    sort = source.get('sort', 'cheapest')
+    return sort if sort in SORTS else 'cheapest'
+
+
 LIKES_VIEWS = {'liked': 'Like', 'passed': 'Pass'}
 
 
 @app.route('/likes')
 @requires_student
 def likes():
-    """The current Student's Likes, or on the Passed view their Passes, cheapest first."""
+    """The current Student's Likes, or on the Passed view their Passes, cheapest or priciest first."""
     show = request.args.get('show', 'liked')
     if show not in LIKES_VIEWS:
         show = 'liked'
+    sort = read_sort(request.args)
     student_id = current_student()['student_id']
     plans = query(PLAN_COLUMNS + " JOIN swipe w ON w.floor_plan_id = f.floor_plan_id"
-                  " WHERE w.student_id = %s AND w.verdict = %s" + PLAN_GROUP + CHEAPEST_FIRST,
+                  " WHERE w.student_id = %s AND w.verdict = %s" + PLAN_GROUP + SORTS[sort],
                   (student_id, LIKES_VIEWS[show]))
     counts = {r['verdict']: r['n'] for r in query(
         "SELECT verdict, COUNT(*) AS n FROM swipe WHERE student_id = %s GROUP BY verdict", (student_id,))}
-    return render_template('likes.html', plans=plans, show=show,
+    return render_template('likes.html', plans=plans, show=show, sort=sort,
                            liked=counts.get('Like', 0), passed=counts.get('Pass', 0))
 
 
@@ -742,7 +765,10 @@ def my_swipe_or_404(floor_plan_id, verdict=None):
 
 
 def back_to_likes(verdict):
-    return redirect(url_for('likes', show='passed') if verdict == 'Pass' else url_for('likes'))
+    """Back to the view the plan was on, keeping its price order."""
+    sort = read_sort(request.form)
+    args = {'sort': sort} if sort != 'cheapest' else {}
+    return redirect(url_for('likes', show='passed', **args) if verdict == 'Pass' else url_for('likes', **args))
 
 
 @app.route('/likes/<int:floor_plan_id>/pass', methods=['POST'])
@@ -789,6 +815,7 @@ def match():
         " WHERE s.student_id <> %s GROUP BY s.student_id, s.display_name ORDER BY s.display_name",
         (me['student_id'], me['student_id']))
     other, plans = None, []
+    sort = read_sort(request.args)
     other_id = request.args.get('with', type=int)
     if other_id == me['student_id']:
         flash("Choose another Student. A Roommate match compares two people.", 'error')
@@ -807,8 +834,8 @@ def match():
                       " AND mine.student_id = %s AND mine.verdict = 'Like'"
                       " JOIN swipe theirs ON theirs.floor_plan_id = f.floor_plan_id"
                       " AND theirs.student_id = %s AND theirs.verdict = 'Like'"
-                      + PLAN_GROUP + CHEAPEST_FIRST, (me['student_id'], other_id))
-    return render_template('match.html', others=others, other=other, plans=plans)
+                      + PLAN_GROUP + SORTS[sort], (me['student_id'], other_id))
+    return render_template('match.html', others=others, other=other, plans=plans, sort=sort)
 
 
 # ---------------------------------------------------------------- House hunt

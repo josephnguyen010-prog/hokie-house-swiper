@@ -8,7 +8,7 @@
 <div class="screen">
     <header class="screen-head stacked">
         <h1>Map</h1>
-        <p class="lede">How far each place is from {{ campus.name }}, as the crow flies.</p>
+        <p class="lede">How far each place is from {{ campus.name }}, as the crow flies. Tap Directions to get there from where you are.</p>
     </header>
     <div class="map-layout">
         <div class="map-frame">
@@ -31,7 +31,8 @@
                         <span class="tile-meta">{{ c.home_type }} · {{ c.plan_count }} plan{{ 's' if c.plan_count != 1 }}{% if c.from_rent is not none %} from {{ c.from_rent|money }}{% endif %}</span>
                     </span>
                     {{ commute_pill(c.commute) }}
-                </a></li>
+                </a>
+                <a class="near-directions" href="{{ c|directions }}" target="_blank" rel="noopener" aria-label="Directions to {{ c.name }}">Directions</a></li>
                 {% endfor %}
             </ol>
             {% if unmapped %}

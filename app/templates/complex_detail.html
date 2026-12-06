@@ -6,7 +6,7 @@
     <header class="screen-head">
         <div>
             <h1>{{ complex.name }}</h1>
-            <p class="lede">{{ complex.home_type }} · {{ complex.address }}{% if complex|distance %} · <a href="{{ url_for('map_view', focus=complex.complex_id) }}">{{ complex|distance }} to campus</a>{% endif %} · {{ commute_pill(complex.commute) }}</p>
+            <p class="lede">{{ complex.home_type }} · {{ complex.address }}{% if complex|distance %} · <a href="{{ url_for('map_view', focus=complex.complex_id) }}">{{ complex|distance }} to campus</a> · <a href="{{ complex|directions }}" target="_blank" rel="noopener">Directions</a>{% endif %} · {{ commute_pill(complex.commute) }}</p>
         </div>
         <div class="head-actions">
             <a class="btn btn-quiet" href="{{ url_for('complex_edit', complex_id=complex.complex_id) }}">Edit</a>

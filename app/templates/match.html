@@ -1,5 +1,5 @@
 {% extends "layouts/base.html" %}
-{% from "macros.html" import plan_tile, avatar %}
+{% from "macros.html" import plan_tile, avatar, sort_switch %}
 {% block title %}Roommate match{% endblock title %}
 {% block content %}
 <div class="screen">
@@ -35,6 +35,7 @@
                 <p><span class="pair-figure">{{ plans|length }}</span> place{{ 's' if plans|length != 1 }} you both Liked · from {{ plans[0].rent|money }} per person</p>
             </div>
         </section>
+        {{ sort_switch('match', sort, {'with': other.student_id}) }}
         <ol class="tile-grid">
             {% for p in plans %}
             <li class="tile" data-plan-id="{{ p.floor_plan_id }}">{{ plan_tile(p, show_address=true) }}</li>

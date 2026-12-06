@@ -107,3 +107,18 @@ def test_an_impossible_location_is_refused(client, db):
 def test_editing_keeps_and_shows_the_location(client):
     page = client.get("/complexes/1/edit").get_data(as_text=True)
     assert re.search(r'name="lat" id="lat" class="form-control" value="37\.\d+"', page)
+
+
+def test_each_place_has_directions_by_its_commute(client):
+    data = map_data(client.get("/map").get_data(as_text=True))
+    by_name = {p["name"]: p["directions"] for p in data["points"]}
+    assert by_name["Turner NW"].startswith("https://www.google.com/maps/dir/?api=1&destination=37.")
+    assert by_name["Turner NW"].endswith("&travelmode=walking")
+    assert by_name["Foxridge"].endswith("&travelmode=transit")
+    page = client.get("/map").get_data(as_text=True)
+    assert page.count('class="near-directions"') == 18
+
+
+def test_a_complex_page_links_to_directions(client):
+    page = client.get("/complexes/4").get_data(as_text=True)
+    assert "travelmode=transit" in page and ">Directions</a>" in page

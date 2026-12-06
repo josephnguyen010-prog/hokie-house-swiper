@@ -124,3 +124,23 @@ def test_the_two_views_are_tabs_with_counts(client):
     page = client.get("/likes").get_data(as_text=True)
     assert re.search(r'href="/likes"[^>]*aria-current="page"[^>]*>Likes <span[^>]*>5</span>', page)
     assert re.search(r'href="/likes\?show=passed"[^>]*>Passed <span', page)
+
+
+def test_likes_can_be_priciest_first(client, db):
+    choose_student(client, 1)
+    page = client.get("/likes?sort=priciest").get_data(as_text=True)
+    assert listed_ids(page) == [2, 9, 17, 4, 12]
+    assert 'aria-current="true">Priciest first</a>' in page
+
+
+def test_an_unknown_order_means_cheapest_first(client):
+    choose_student(client, 1)
+    assert listed_ids(client.get("/likes?sort=random").get_data(as_text=True)) == [12, 4, 17, 9, 2]
+
+
+def test_the_order_is_kept_when_switching_views_and_moving_plans(client):
+    choose_student(client, 1)
+    page = client.get("/likes?sort=priciest").get_data(as_text=True)
+    assert 'href="/likes?show=passed&amp;sort=priciest"' in page
+    response = client.post("/likes/12/pass", data={"sort": "priciest"})
+    assert response.headers["Location"].endswith("/likes?sort=priciest")

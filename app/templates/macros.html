@@ -44,3 +44,12 @@
 {% macro avatar(s, size='') -%}
 <span class="avatar person-{{ s.student_id % 5 }} {{ size }}" aria-hidden="true">{{ s.display_name[:1] }}</span>
 {%- endmacro %}
+
+
+{# Cheapest first / Priciest first, keeping the page's other arguments. #}
+{% macro sort_switch(endpoint, sort, args={}) -%}
+<nav class="sort-switch" aria-label="Order by price">
+    <a href="{{ url_for(endpoint, **args) }}"{% if sort == 'cheapest' %} aria-current="true"{% endif %}>Cheapest first</a>
+    <a href="{{ url_for(endpoint, sort='priciest', **args) }}"{% if sort == 'priciest' %} aria-current="true"{% endif %}>Priciest first</a>
+</nav>
+{%- endmacro %}

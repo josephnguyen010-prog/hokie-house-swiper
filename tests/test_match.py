@@ -66,3 +66,12 @@ def test_unknown_or_invalid_student_is_ignored_or_404(client):
     choose_student(client, 1)
     assert client.get("/match?with=999").status_code == 404
     assert client.get("/match?with=abc").status_code == 200
+
+
+def test_a_match_can_be_priciest_first(client):
+    from conftest import choose_student
+    import re
+    choose_student(client, 1)
+    cheap = [int(i) for i in re.findall(r'class="tile" data-plan-id="(\d+)"', client.get("/match?with=2").get_data(as_text=True))]
+    dear = [int(i) for i in re.findall(r'class="tile" data-plan-id="(\d+)"', client.get("/match?with=2&sort=priciest").get_data(as_text=True))]
+    assert dear == list(reversed(cheap)) and len(dear) == 3
