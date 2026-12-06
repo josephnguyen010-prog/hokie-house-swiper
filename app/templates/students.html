@@ -21,7 +21,7 @@
                             <td>{{ s.likes or 0 }}</td>
                             <td>{{ s.swipes }}</td>
                             <td class="text-end">
-                                <a class="btn btn-sm btn-outline-dark" href="{{ url_for('student_edit', student_id=s.student_id) }}">Rename</a>
+                                <a class="btn btn-sm btn-outline-light" href="{{ url_for('student_edit', student_id=s.student_id) }}">Rename</a>
                                 <form class="inline-form" method="post" action="{{ url_for('student_delete', student_id=s.student_id) }}"
                                       onsubmit='return confirm({{ ("Delete " ~ s.display_name ~ " and all of their Swipes?")|tojson }});'>
                                     <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>

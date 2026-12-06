@@ -497,3 +497,8 @@ def reset_swipes():
     execute("DELETE FROM swipe WHERE student_id = %s", (current_student()['student_id'],))
     flash("Your Swipes are reset. The whole deck is back.", 'success')
     return redirect(url_for('deck'))
+
+
+@app.errorhandler(404)
+def not_found(error):
+    return render_template('page-404.html'), 404

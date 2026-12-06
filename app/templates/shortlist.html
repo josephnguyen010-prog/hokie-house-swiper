@@ -12,14 +12,14 @@
                     <span class="section-heading-lower">Shortlist</span>
                 </h2>
                 {% for g in groups %}
-                <div class="mb-4" data-location="{{ g.name }}" data-like-count="{{ g.dishes|length }}">
+                <div class="shortlist-group mb-3{% if loop.first %} top-pick{% endif %}" data-location="{{ g.name }}" data-like-count="{{ g.dishes|length }}">
                     <h3 class="h4 mb-2">
-                        {% if loop.first %}<span class="small text-uppercase text-primary d-block">Go here</span>{% endif %}
+                        {% if loop.first %}<span class="go-here d-block mb-1">Go here</span>{% endif %}
                         <a href="{{ url_for('location_detail', location_id=g.location_id) }}">{{ g.name }}</a>
                         <span class="area-badge">{{ g.area }}</span>
                         <span class="small">&middot; {{ g.dishes|length }} liked</span>
                     </h3>
-                    <ul class="list-unstyled">
+                    <ul class="list-unstyled mb-0">
                     {% for d in g.dishes %}
                         <li class="mb-2 d-flex justify-content-between align-items-start gap-2">
                             <div>
@@ -28,7 +28,7 @@
                             </div>
                             <div class="text-nowrap">
                                 <form class="inline-form" method="post" action="{{ url_for('shortlist_pass', dish_id=d.dish_id) }}">
-                                    <button class="btn btn-sm btn-outline-dark" type="submit">Pass</button>
+                                    <button class="btn btn-sm btn-outline-light" type="submit">Pass</button>
                                 </form>
                                 <form class="inline-form" method="post" action="{{ url_for('shortlist_remove', dish_id=d.dish_id) }}">
                                     <button class="btn btn-sm btn-outline-secondary" type="submit" title="Put this Dish back in your deck">Undo swipe</button>

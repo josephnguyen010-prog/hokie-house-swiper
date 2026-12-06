@@ -23,7 +23,7 @@
                             <td>{{ d.price|money }}</td>
                             <td>{% for t in (d.tags or '').split(', ') if t %}<span class="tag-badge">{{ t }}</span>{% endfor %}</td>
                             <td class="text-end text-nowrap">
-                                <a class="btn btn-sm btn-outline-dark" href="{{ url_for('dish_edit', dish_id=d.dish_id) }}">Edit</a>
+                                <a class="btn btn-sm btn-outline-light" href="{{ url_for('dish_edit', dish_id=d.dish_id) }}">Edit</a>
                                 <form class="inline-form" method="post" action="{{ url_for('dish_delete', dish_id=d.dish_id) }}"
                                       onsubmit='return confirm({{ ("Delete " ~ d.name ~ "? Every Student’s Swipe on it is deleted too.")|tojson }});'>
                                     <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>

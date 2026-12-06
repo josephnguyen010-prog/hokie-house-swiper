@@ -13,11 +13,11 @@
                 </h2>
                 <p>Swipe <strong>Like</strong> or <strong>Pass</strong> on Dishes one at a time. Your Likes become your
                     Shortlist, grouped by Location, so you know where to go and what to order.</p>
-                <p class="mb-4">
-                    {{ counts.locations }} Locations &middot;
-                    {{ counts.dishes }} Dishes &middot;
-                    {{ counts.students }} Students
-                </p>
+                <div class="hero-stats mb-4">
+                    <div class="hero-stat">{{ counts.locations }} Locations</div>
+                    <div class="hero-stat">{{ counts.dishes }} Dishes</div>
+                    <div class="hero-stat">{{ counts.students }} Students</div>
+                </div>
                 {% if nav_links|selectattr(0, 'equalto', 'deck')|list %}
                 <a class="btn btn-primary btn-xl" href="{{ url_for('deck') }}">Start swiping</a>
                 {% endif %}

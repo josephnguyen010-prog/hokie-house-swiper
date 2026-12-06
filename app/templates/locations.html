@@ -21,7 +21,7 @@
                             <td><span class="area-badge">{{ l.area }}</span></td>
                             <td data-dish-count="{{ l.dish_count }}">{{ l.dish_count }}</td>
                             <td class="text-end">
-                                <a class="btn btn-sm btn-outline-dark" href="{{ url_for('location_edit', location_id=l.location_id) }}">Edit</a>
+                                <a class="btn btn-sm btn-outline-light" href="{{ url_for('location_edit', location_id=l.location_id) }}">Edit</a>
                             </td>
                         </tr>
                     {% else %}

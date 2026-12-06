@@ -1,22 +1,19 @@
 {% extends "layouts/base.html" %}
 
-{% block title %} My Store - Home {% endblock title %}
-
-<!-- Specific Page CSS goes HERE  -->
-{% block stylesheets %}{% endblock stylesheets %}
+{% block title %}Not found{% endblock title %}
 
 {% block content %}
 <div class="container">
-	<img class="img-fluid rounded about-heading-img mb-3 mb-lg-0" style="height: 400px" src="/static/img/error-404.jpg" alt="..." />
-	<div class="page-inner">
-			<h2>Error 404</h2>
-			<h3 class="font-weight-light">
-				The page you’re looking for was not found.
-			</h3>
-	</div>
+    <div class="row">
+        <div class="col-xl-7 col-lg-8 mx-auto">
+            <div class="bg-faded p-5 text-center">
+                <h2 class="section-heading">
+                    <span class="section-heading-upper">404</span>
+                    <span class="section-heading-lower">Nothing on the menu here</span>
+                </h2>
+                <p class="mb-0">That page doesn't exist, or the item was deleted. <a href="{{ url_for('index') }}">Back to the home page</a>.</p>
+            </div>
+        </div>
+    </div>
 </div>
-
 {% endblock content %}
-
-<!-- Specific Page JS goes HERE  -->
-{% block javascripts %}{% endblock javascripts %}
