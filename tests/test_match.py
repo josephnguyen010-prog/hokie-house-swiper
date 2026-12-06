@@ -14,11 +14,23 @@ def test_match_asks_for_a_student_when_there_are_none(client, db):
     assert "Who's swiping?" in html.unescape(page)
 
 
-def test_picker_lists_everyone_but_me(client):
+def roommates(page):
+    return re.search(r'<ul class="roommates".*?</ul>', page, re.S).group(0)
+
+
+def test_roommates_are_everyone_but_me_with_their_count_in_common(client):
+    choose_student(client, 1)
+    cards = roommates(client.get("/match?with=3").get_data(as_text=True))
+    assert 'href="/match?with=2"' in cards and 'href="/match?with=3"' in cards and "with=1" not in cards
+    assert re.search(r'with=2".*?3 in common', cards, re.S)
+    assert re.search(r'with=3"[^>]*aria-current="page"', cards)
+
+
+def test_with_no_roommate_chosen_it_opens_on_the_one_i_share_most_with(client):
     choose_student(client, 1)
     page = client.get("/match").get_data(as_text=True)
-    picker = re.search(r'<select[^>]*name="with".*?</select>', page, re.S).group(0)
-    assert 'value="2"' in picker and 'value="3"' in picker and 'value="1"' not in picker
+    assert listed_ids(page) == [12, 4, 17]          # Jordan: three in common; Sam: none
+    assert "You &amp; Jordan" in page and re.search(r'pair-figure">3</span> places you both Liked', page)
 
 
 def test_common_likes_only_cheapest_first(client):
@@ -33,7 +45,7 @@ def test_each_match_shows_its_details(client):
     page = html.unescape(client.get("/match?with=2").get_data(as_text=True))
     for text in ("Foxridge", "750 Hethwood Blvd", "Bus route", "3 bed", "2 bath", "$560"):
         assert text in page
-    assert '<option value="2" selected' in page
+    assert re.search(r'with=2"[^>]*aria-current="page"', page)
 
 
 def test_a_like_and_a_pass_is_not_a_match(client):
@@ -47,7 +59,7 @@ def test_matching_with_myself_is_refused(client):
     choose_student(client, 1)
     resp = client.get("/match?with=1", follow_redirects=True)
     page = html.unescape(resp.get_data(as_text=True))
-    assert "Choose another Student" in page and listed_ids(page) == []
+    assert "Choose another Student" in page and "You & Alex" not in page
 
 
 def test_unknown_or_invalid_student_is_ignored_or_404(client):

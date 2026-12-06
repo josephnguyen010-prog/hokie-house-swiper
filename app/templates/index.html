@@ -13,7 +13,7 @@
             </p>
             {% else %}
             <h1>Where should you live next year?</h1>
-            <p class="finding">Swipe Blacksburg floor plans, keep a Shortlist cheapest first, and match with a roommate.</p>
+            <p class="finding">Swipe Blacksburg floor plans, keep your Likes cheapest first, and match with a roommate.</p>
             {% endif %}
         </div>
         <a class="btn btn-primary" href="{{ url_for('deck') }}">{% if mine and mine.total - mine.swiped %}Swipe the next {{ mine.total - mine.swiped }}{% else %}Open the deck{% endif %}</a>
@@ -25,10 +25,10 @@
             <section class="card">
                 <div class="card-head">
                     <div>
-                        <h2 class="card-title">Your Shortlist</h2>
+                        <h2 class="card-title">Your Likes</h2>
                         <p class="figure">{{ mine.likes }} <span class="of">Liked{% if likes %} · from {{ likes[0].rent|money }}{% endif %}</span></p>
                     </div>
-                    <a href="{{ url_for('shortlist') }}">View all</a>
+                    <a href="{{ url_for('history') }}">View all</a>
                 </div>
                 {% if likes %}
                 <ul class="tile-grid four">

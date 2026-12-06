@@ -5,12 +5,10 @@ def theme_of(page):
     return re.search(r'<html[^>]*data-theme="(\w+)"', page).group(1)
 
 
-def test_settings_is_reached_from_more_and_counts_as_more(client):
-    more = client.get("/more").get_data(as_text=True)
-    assert 'href="/settings"' in more
-    page = client.get("/settings").get_data(as_text=True)
-    tabs = re.search(r'<nav class="tab-bar".*?</nav>', page, re.S).group(0)
-    assert re.search(r'href="/more" aria-current="page"', tabs)
+def test_settings_is_in_the_menu_under_my_name(client):
+    page = client.get("/").get_data(as_text=True)
+    m = re.search(r'<details class="who-menu".*?</details>', page, re.S).group(0)
+    assert 'href="/settings"' in m
 
 
 def test_appearance_follows_the_system_until_chosen(client):

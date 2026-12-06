@@ -13,12 +13,14 @@ from app.db import execute, query, query_one, transaction
 
 
 # The phone's bottom tab bar. More holds the Catalog and Students.
-TABS = [('deck', 'Deck'), ('shortlist', 'Shortlist'), ('match', 'Match'), ('more', 'More')]
-MORE = [('complexes', 'Complexes'), ('floor_plans', 'Floor plans'), ('students', 'Students')]
+# Deck sits in the middle of the tabs: it is the main screen.
+TABS = [('history', 'History'), ('deck', 'Deck'), ('match', 'Match')]
+# Everything else lives in the menu under the current Student's name.
+MENU = [('complexes', 'Complexes'), ('floor_plans', 'Floor plans'), ('students', 'Students'), ('settings', 'Settings')]
 # Which section each screen belongs to, by endpoint prefix. Checked in order.
-SECTION_OF = [('deck', 'deck'), ('swipe', 'deck'), ('reset', 'deck'), ('shortlist', 'shortlist'),
+SECTION_OF = [('deck', 'deck'), ('swipe', 'deck'), ('reset', 'deck'), ('history', 'history'),
               ('match', 'match'), ('complex', 'complexes'), ('floor_plan', 'floor_plans'),
-              ('student', 'students'), ('more', 'more'), ('settings', 'more')]
+              ('student', 'students'), ('settings', 'settings')]
 # Appearance choices, kept in a cookie for a year. System follows the device.
 THEMES = [('light', 'Light'), ('dark', 'Dark'), ('system', 'System')]
 THEME_COOKIE = 'theme'
@@ -32,7 +34,7 @@ def active_section(endpoint):
 def inject_navigation():
     return {
         'tabs': TABS,
-        'more_links': MORE,
+        'menu_links': MENU,
         'active_section': active_section(request.endpoint),
         'all_students': query("SELECT student_id, display_name FROM student ORDER BY display_name"),
         'current_student': current_student(),
@@ -43,11 +45,6 @@ def inject_navigation():
 def current_theme():
     theme = request.cookies.get(THEME_COOKIE)
     return theme if theme in dict(THEMES) else 'system'
-
-
-@app.route('/more')
-def more():
-    return render_template('more.html')
 
 
 @app.route('/settings')
@@ -607,48 +604,80 @@ def reset_swipes():
     return redirect(url_for('deck'))
 
 
-# ---------------------------------------------------------------- Shortlist
+# ---------------------------------------------------------------- History
 
 CHEAPEST_FIRST = " ORDER BY f.rent, c.name, f.name"
+HISTORY_VIEWS = {'liked': 'Like', 'passed': 'Pass'}
+
+
+@app.route('/history')
+@requires_student
+def history():
+    """Everything the current Student has swiped: Liked (the Shortlist) or Passed, cheapest first."""
+    show = request.args.get('show', 'liked')
+    if show not in HISTORY_VIEWS:
+        show = 'liked'
+    student_id = current_student()['student_id']
+    plans = query(PLAN_COLUMNS + " JOIN swipe w ON w.floor_plan_id = f.floor_plan_id"
+                  " WHERE w.student_id = %s AND w.verdict = %s" + PLAN_GROUP + CHEAPEST_FIRST,
+                  (student_id, HISTORY_VIEWS[show]))
+    counts = {r['verdict']: r['n'] for r in query(
+        "SELECT verdict, COUNT(*) AS n FROM swipe WHERE student_id = %s GROUP BY verdict", (student_id,))}
+    return render_template('history.html', plans=plans, show=show,
+                           liked=counts.get('Like', 0), passed=counts.get('Pass', 0))
 
 
 @app.route('/shortlist')
-@requires_student
 def shortlist():
-    plans = query(PLAN_COLUMNS + " JOIN swipe w ON w.floor_plan_id = f.floor_plan_id"
-                  " WHERE w.student_id = %s AND w.verdict = 'Like'" + PLAN_GROUP + CHEAPEST_FIRST,
-                  (current_student()['student_id'],))
-    return render_template('shortlist.html', plans=plans)
+    """The Shortlist became the Liked half of History."""
+    return redirect(url_for('history'), 301)
 
 
-def my_like_or_404(floor_plan_id):
-    """The current Student's Like on this plan; anything else is not on their Shortlist."""
+def my_swipe_or_404(floor_plan_id, verdict=None):
+    """The current Student's Swipe on this plan (with that verdict, if given); otherwise 404."""
     student = current_student()
     if student is None:
         abort(404)
-    return get_or_404("SELECT w.student_id, w.floor_plan_id, f.name, c.name AS complex_name FROM swipe w"
-                      " JOIN floor_plan f ON f.floor_plan_id = w.floor_plan_id"
-                      " JOIN complex c ON c.complex_id = f.complex_id"
-                      " WHERE w.student_id = %s AND w.floor_plan_id = %s AND w.verdict = 'Like'",
-                      (student['student_id'], floor_plan_id))
+    sql = ("SELECT w.student_id, w.floor_plan_id, w.verdict, f.name, c.name AS complex_name FROM swipe w"
+           " JOIN floor_plan f ON f.floor_plan_id = w.floor_plan_id"
+           " JOIN complex c ON c.complex_id = f.complex_id"
+           " WHERE w.student_id = %s AND w.floor_plan_id = %s")
+    args = (student['student_id'], floor_plan_id)
+    if verdict:
+        sql += " AND w.verdict = %s"
+        args += (verdict,)
+    return get_or_404(sql, args)
 
 
-@app.route('/shortlist/<int:floor_plan_id>/pass', methods=['POST'])
-def shortlist_pass(floor_plan_id):
-    like = my_like_or_404(floor_plan_id)
+def back_to_history(verdict):
+    return redirect(url_for('history', show='passed') if verdict == 'Pass' else url_for('history'))
+
+
+@app.route('/history/<int:floor_plan_id>/pass', methods=['POST'])
+def history_pass(floor_plan_id):
+    like = my_swipe_or_404(floor_plan_id, 'Like')
     execute("UPDATE swipe SET verdict = 'Pass' WHERE student_id = %s AND floor_plan_id = %s",
             (like['student_id'], floor_plan_id))
-    flash(f"Moved {like['complex_name']} {like['name']} to your Passes.", 'success')
-    return redirect(url_for('shortlist'))
+    flash(f"Moved {like['complex_name']} {like['name']} to Passed.", 'success')
+    return back_to_history('Like')
 
 
-@app.route('/shortlist/<int:floor_plan_id>/undo', methods=['POST'])
-def shortlist_undo(floor_plan_id):
-    like = my_like_or_404(floor_plan_id)
+@app.route('/history/<int:floor_plan_id>/like', methods=['POST'])
+def history_like(floor_plan_id):
+    passed = my_swipe_or_404(floor_plan_id, 'Pass')
+    execute("UPDATE swipe SET verdict = 'Like' WHERE student_id = %s AND floor_plan_id = %s",
+            (passed['student_id'], floor_plan_id))
+    flash(f"Moved {passed['complex_name']} {passed['name']} to Liked.", 'success')
+    return back_to_history('Pass')
+
+
+@app.route('/history/<int:floor_plan_id>/undo', methods=['POST'])
+def history_undo(floor_plan_id):
+    swipe = my_swipe_or_404(floor_plan_id)
     execute("DELETE FROM swipe WHERE student_id = %s AND floor_plan_id = %s",
-            (like['student_id'], floor_plan_id))
-    flash(f"{like['complex_name']} {like['name']} is back in your deck.", 'success')
-    return redirect(url_for('shortlist'))
+            (swipe['student_id'], floor_plan_id))
+    flash(f"{swipe['complex_name']} {swipe['name']} is back in your deck.", 'success')
+    return back_to_history(swipe['verdict'])
 
 
 # ---------------------------------------------------------------- Roommate match
@@ -657,15 +686,30 @@ def shortlist_undo(floor_plan_id):
 @requires_student
 def match():
     me = current_student()
-    others = query("SELECT student_id, display_name FROM student WHERE student_id <> %s ORDER BY display_name",
-                   (me['student_id'],))
+    # Every other Student, with how many Floor plans we both Like and the cheapest of them.
+    others = query(
+        "SELECT s.student_id, s.display_name, COUNT(f.floor_plan_id) AS in_common, MIN(f.rent) AS from_rent"
+        " FROM student s"
+        " LEFT JOIN swipe theirs ON theirs.student_id = s.student_id AND theirs.verdict = 'Like'"
+        "   AND EXISTS (SELECT 1 FROM swipe mine WHERE mine.student_id = %s AND mine.verdict = 'Like'"
+        "               AND mine.floor_plan_id = theirs.floor_plan_id)"
+        " LEFT JOIN floor_plan f ON f.floor_plan_id = theirs.floor_plan_id"
+        " WHERE s.student_id <> %s GROUP BY s.student_id, s.display_name ORDER BY s.display_name",
+        (me['student_id'], me['student_id']))
     other, plans = None, []
     other_id = request.args.get('with', type=int)
     if other_id == me['student_id']:
         flash("Choose another Student. A Roommate match compares two people.", 'error')
         return redirect(url_for('match'))
+    if other_id is None:
+        # Open on the roommate we share the most with, so the page is never empty.
+        best = max(others, key=lambda o: o['in_common'], default=None)
+        if best and best['in_common']:
+            other_id = best['student_id']
     if other_id is not None:
-        other = get_or_404("SELECT student_id, display_name FROM student WHERE student_id = %s", (other_id,))
+        other = next((o for o in others if o['student_id'] == other_id), None)
+        if other is None:
+            abort(404)
         plans = query(PLAN_COLUMNS +
                       " JOIN swipe mine ON mine.floor_plan_id = f.floor_plan_id"
                       " AND mine.student_id = %s AND mine.verdict = 'Like'"

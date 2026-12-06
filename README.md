@@ -2,7 +2,7 @@
 
 Finding off-campus housing in Blacksburg means comparing dozens of complexes, each with several floor plans at
 different rents. Hokie House Swiper narrows them down. You swipe **Like** or **Pass** on Floor plans one at a time,
-by dragging the card or with the buttons. Your Likes become a Shortlist, sorted cheapest first. **Roommate match**
+by dragging the card or with the buttons. Your History keeps what you Liked and what you Passed, each sorted cheapest first. **Roommate match**
 shows the Floor plans you and a roommate both Liked: the places worth touring together.
 
 Built with Flask and MySQL for BIT 4444, through spec-driven development with an AI coding agent. It is phone-first:
@@ -66,15 +66,17 @@ The gesture itself was checked in a real browser at phone size.
 
 ## Using the app
 
-1. **Choose who's swiping** under More, then Settings, or add a Student under More, then Students. Settings
-   also has Light, Dark or System appearance.
+1. **Choose who's swiping** in Settings, from the menu under your name at the top right. That menu also has
+   Complexes, Floor plans and Students. Settings also has Light, Dark or System appearance.
 2. **Deck:** drag the card right to Like or left to Pass, or use the buttons (the arrow keys work too). A short drag
    snaps back. Filters: Amenities (a plan must have every one you tick), Commute, type (Apartment, Townhouse,
    House or Duplex), maximum rent per person, and number of bedrooms. They combine and stay set while you swipe. When you have seen everything, you can reset your
    Passes; your Likes stay.
-3. **Shortlist:** your Likes, cheapest first. Move one to your Passes, or undo it to send it back to the deck.
-4. **Match:** choose a roommate to see the Floor plans you both Liked, cheapest first, with addresses for touring.
-5. **More:** add, edit and delete Complexes, Floor plans and Students.
+3. **History:** Liked and Passed, each cheapest first. Move a plan between them, or undo it to send it back to the
+   deck.
+4. **Match:** your roommates as cards, each with how many places you both Liked. Pick one to see those places,
+   cheapest first, with addresses for touring.
+5. **Menu under your name:** add, edit and delete Complexes, Floor plans and Students, and open Settings.
 
 ## Repository layout
 

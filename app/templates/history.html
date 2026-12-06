@@ -1,0 +1,49 @@
+{% extends "layouts/base.html" %}
+{% from "macros.html" import plan_tile %}
+{% block title %}History{% endblock title %}
+{% block content %}
+<div class="screen">
+    <header class="screen-head">
+        <h1>History</h1>
+        <p class="label">Cheapest first</p>
+    </header>
+    <nav class="view-tabs" aria-label="History">
+        <a href="{{ url_for('history') }}"{% if show == 'liked' %} aria-current="page"{% endif %}>Liked <span class="count">{{ liked }}</span></a>
+        <a href="{{ url_for('history', show='passed') }}"{% if show == 'passed' %} aria-current="page"{% endif %}>Passed <span class="count">{{ passed }}</span></a>
+    </nav>
+    {% if plans %}
+    <ol class="tile-grid">
+        {% for p in plans %}
+        <li class="tile" data-plan-id="{{ p.floor_plan_id }}">
+            {{ plan_tile(p) }}
+            <div class="tile-actions">
+                {% if show == 'liked' %}
+                <form method="post" action="{{ url_for('history_pass', floor_plan_id=p.floor_plan_id) }}">
+                    <button class="btn btn-text" type="submit">Move to Passed</button>
+                </form>
+                {% else %}
+                <form method="post" action="{{ url_for('history_like', floor_plan_id=p.floor_plan_id) }}">
+                    <button class="btn btn-text" type="submit">Move to Liked</button>
+                </form>
+                {% endif %}
+                <form method="post" action="{{ url_for('history_undo', floor_plan_id=p.floor_plan_id) }}">
+                    <button class="btn btn-text" type="submit">Undo, back to deck</button>
+                </form>
+            </div>
+        </li>
+        {% endfor %}
+    </ol>
+    {% elif show == 'liked' %}
+    <div class="empty-state">
+        <h2>You have no Likes yet</h2>
+        <p>Floor plans you Like on the deck land here, cheapest first.</p>
+        <a class="btn btn-primary" href="{{ url_for('deck') }}">Go to the deck</a>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h2>You haven't passed on anything</h2>
+        <p>Floor plans you Pass on show up here, so you can change your mind.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock content %}

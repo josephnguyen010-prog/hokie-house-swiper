@@ -32,9 +32,9 @@ _Avoid_: User, account, tenant
 A Student's verdict on one Floor plan: either Like or Pass.
 _Avoid_: Rating, vote, review
 
-**Shortlist**:
-The Floor plans a Student has Liked, cheapest first.
-_Avoid_: Favorites, saved, picks
+**History**:
+The Floor plans a Student has swiped, in two views: Liked and Passed, each cheapest first.
+_Avoid_: Shortlist (its old name), favorites, saved, picks
 
 **Roommate match**:
 The Floor plans that two Students have both Liked.
