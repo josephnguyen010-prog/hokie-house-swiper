@@ -945,9 +945,13 @@ legend { float: none; width: auto; padding: 0; }
 /* ---------------------------------------------------------------- Route to campus */
 
 .tile-link { display: block; color: inherit; text-decoration: none; border-radius: var(--radius-inner); }
-.tile-link:hover .tile-route { text-decoration: underline; }
 .tile-link:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 4px; }
-.tile-route { margin: 8px 0 0; color: var(--accent-text); font-size: var(--fs-small); font-weight: 700; }
+/* Directions to campus: a real link under every place, tall enough for a thumb. */
+.tile-route { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 2px;
+  color: var(--accent-text); font-size: var(--fs-small); font-weight: 700; text-decoration: none; }
+.tile-route:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tile-route:focus-visible, .to-campus:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 4px; }
+.complex-info { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .back-link { display: inline-block; margin-bottom: 6px; color: var(--accent-text); font-weight: 600; text-decoration: none; }
 .back-link:hover { text-decoration: underline; }
 .dot-place { background: #1b1d1f; }

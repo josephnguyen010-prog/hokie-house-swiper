@@ -75,7 +75,7 @@
             <li>{{ plan.beds }} bed</li>
             <li>{{ plan.baths|baths }} bath</li>
             <li>{{ commute_pill(plan.commute) }}</li>
-            {% if plan|distance %}<li><a class="to-campus" href="{{ url_for('map_view', focus=plan.complex_id, **{'from': 'deck'}) }}">{{ plan|distance }} to campus</a></li>{% endif %}
+            {% if plan|distance %}<li><a class="to-campus" href="{{ url_for('map_view', focus=plan.complex_id, **{'from': 'deck'}) }}">Directions to campus · {{ plan|distance }}</a></li>{% endif %}
         </ul>
         <p class="plan-desc">{{ plan.description }}</p>
         {% if plan.amenities %}<p class="amenities">{% for a in plan.amenities.split(', ') %}<span class="amenity">{{ a }}</span>{% endfor %}</p>{% endif %}

@@ -31,7 +31,7 @@
                 </div>
                 {% if likes %}
                 <ul class="tile-grid four">
-                    {% for p in likes %}<li class="tile">{{ plan_tile(p) }}</li>{% endfor %}
+                    {% for p in likes %}<li class="tile">{{ plan_tile(p, came_from='home') }}</li>{% endfor %}
                 </ul>
                 {% else %}
                 <p class="card-note">Nothing Liked yet. <a href="{{ url_for('deck') }}">Start swiping</a> and your Likes land here, cheapest first.</p>
@@ -48,7 +48,7 @@
                 </div>
                 <ul class="tile-grid four">
                     {% for p in cheapest %}
-                    <li class="tile"><a class="tile-link" href="{{ url_for('complex_detail', complex_id=p.complex_id) }}">{{ plan_tile(p) }}</a></li>
+                    <li class="tile">{{ plan_tile(p, came_from='home', link_to=url_for('complex_detail', complex_id=p.complex_id)) }}</li>
                     {% endfor %}
                 </ul>
             </section>

@@ -29,7 +29,7 @@
             <ol class="tile-grid">
                 {% for p in shortlist %}
                 <li class="tile" data-plan-id="{{ p.floor_plan_id }}">
-                    {{ plan_tile(p, show_address=true) }}
+                    {{ plan_tile(p, show_address=true, came_from='group') }}
                     <p class="hunt-verdict tone-{{ p.tone }}">{{ p.verdict }}</p>
                     <p class="hunt-votes">{{ p.liked|length }} of {{ hunt.members|length }} Liked{% if p.too_small %} · only {{ p.beds }} bedroom{{ 's' if p.beds != 1 }}{% endif %}</p>
                 </li>

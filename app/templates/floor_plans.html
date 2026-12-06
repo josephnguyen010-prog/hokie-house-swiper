@@ -11,7 +11,7 @@
     <ul class="tile-grid">
     {% for f in plans %}
         <li class="tile">
-            {{ plan_tile(f) }}
+            {{ plan_tile(f, came_from='floor_plans') }}
             {% if f.amenities %}<p class="amenities">{% for a in f.amenities.split(', ') %}<span class="amenity">{{ a }}</span>{% endfor %}</p>{% endif %}
             <div class="tile-actions">
                 <a class="btn btn-text" href="{{ url_for('floor_plan_edit', floor_plan_id=f.floor_plan_id) }}">Edit</a>

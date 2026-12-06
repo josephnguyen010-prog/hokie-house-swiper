@@ -12,12 +12,15 @@
     {% for c in complexes %}
         {% if c.commute != ns.last %}{% set ns.last = c.commute %}<li class="group-head">{{ c.commute }}</li>{% endif %}
         <li class="complex-row">
+            <div class="complex-info">
             <a class="complex-main" href="{{ url_for('complex_detail', complex_id=c.complex_id) }}">
                 <span class="complex-name">{{ c.name }}</span>
-                <span class="tile-meta">{{ c.home_type }} · {{ c.address }}{% if c|distance %} · <a href="{{ url_for('map_view', focus=c.complex_id) }}">{{ c|distance }} to campus</a>{% endif %}</span>
+                <span class="tile-meta">{{ c.home_type }} · {{ c.address }}</span>
                 <span class="tile-meta">{{ commute_pill(c.commute) }}
                     <span data-plan-count="{{ c.plan_count }}">{{ c.plan_count }} plans{% if c.from_rent %} from <span class="money small">{{ c.from_rent|money }}</span>{% endif %}</span></span>
             </a>
+            {% if c|distance %}<a class="to-campus" href="{{ url_for('map_view', focus=c.complex_id, **{'from': 'complexes'}) }}">Directions to campus · {{ c|distance }}</a>{% endif %}
+            </div>
             <a class="mini-plans" href="{{ url_for('complex_detail', complex_id=c.complex_id) }}" tabindex="-1" aria-hidden="true">
                 {% for p in plans.get(c.complex_id, [])[:4] %}<span class="mini"><span class="plan-art {{ tint(c.commute) }}">{{ drawing(p) }}</span><span>{{ p.name }}</span></span>{% endfor %}
             </a>

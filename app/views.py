@@ -413,7 +413,9 @@ def map_view():
                'url': url_for('complex_detail', complex_id=r['complex_id']), 'directions': directions(r)} for r in mapped]
     focus = request.args.get('focus', type=int)
     back = request.args.get('from')
-    back = {'likes': ('likes', 'Likes'), 'deck': ('deck', 'Deck')}.get(back)
+    back = {'likes': ('likes', 'Likes'), 'deck': ('deck', 'Deck'), 'match': ('match', 'Match'),
+            'group': ('group', 'House hunt'), 'home': ('index', 'Home'), 'floor_plans': ('floor_plans', 'Floor plans'),
+            'complexes': ('complexes', 'Complexes')}.get(back)
     return render_template('map.html', mapped=mapped, unmapped=unmapped, points=points, campus=CAMPUS,
                            focus=focus, focused=next((p for p in points if p['id'] == focus), None), back=back)
 

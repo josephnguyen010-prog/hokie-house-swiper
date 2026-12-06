@@ -1,5 +1,5 @@
 {% extends "layouts/base.html" %}
-{% from "macros.html" import plan_tile, sort_switch %}
+{% from "macros.html" import plan_tile, route_url, sort_switch %}
 {% block title %}Likes{% endblock title %}
 {% block content %}
 <div class="screen">
@@ -15,7 +15,7 @@
     <ol class="tile-grid">
         {% for p in plans %}
         <li class="tile" data-plan-id="{{ p.floor_plan_id }}">
-            {{ plan_tile(p, route_from='likes') }}
+            {{ plan_tile(p, came_from='likes', link_to=(route_url(p.complex_id, 'likes') if p|distance else none)) }}
             <div class="tile-actions">
                 {% if show == 'liked' %}
                 <form method="post" action="{{ url_for('likes_pass', floor_plan_id=p.floor_plan_id) }}">{% if sort != 'cheapest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}

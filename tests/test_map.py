@@ -55,19 +55,19 @@ def test_the_deck_card_shows_how_far_it_is_from_campus(client, db):
     db("DELETE FROM swipe WHERE student_id = 1")
     db("INSERT INTO swipe (student_id, floor_plan_id, verdict) SELECT 1, floor_plan_id, 'Pass' FROM floor_plan WHERE complex_id <> 1")
     page = client.get("/deck").get_data(as_text=True)
-    assert re.search(r'<a class="to-campus" href="/map\?focus=1&amp;from=deck">0\.\d mi to campus</a>', page)
+    assert re.search(r'<a class="to-campus" href="/map\?focus=1&amp;from=deck">Directions to campus · 0\.\d mi</a>', page)
 
 
 def test_a_card_without_coordinates_shows_no_distance(client, db):
     choose_student(client, 1)
     db("UPDATE complex SET lat = NULL, lng = NULL")
     page = client.get("/deck").get_data(as_text=True)
-    assert "to campus</a>" not in page
+    assert "Directions to campus" not in page
 
 
 def test_complex_pages_show_the_distance(client):
-    assert re.search(r'0\.\d mi to campus', client.get("/complexes/1").get_data(as_text=True))
-    assert "mi to campus" in client.get("/complexes").get_data(as_text=True)
+    assert re.search(r'Directions to campus · 0\.\d mi', client.get("/complexes/1").get_data(as_text=True))
+    assert re.search(r'Directions to campus · \d+\.\d mi', client.get("/complexes").get_data(as_text=True))
 
 
 def form(**overrides):
@@ -108,9 +108,10 @@ def test_editing_keeps_and_shows_the_location(client):
     assert re.search(r'name="lat" id="lat" class="form-control" value="37\.\d+"', page)
 
 
-def test_a_complex_page_links_to_directions(client):
-    page = client.get("/complexes/4").get_data(as_text=True)
-    assert "travelmode=transit" in page and ">Directions</a>" in page
+def test_a_complex_page_links_to_directions_on_our_map(client):
+    page = client.get("/complexes/1").get_data(as_text=True)
+    assert re.search(r'<a class="to-campus" href="/map\?focus=1&amp;from=complexes">Directions to campus · 0\.\d mi</a>', page)
+    assert "google.com/maps" not in page
 
 
 def test_each_place_comes_with_its_nearest_bus_stops(client):
@@ -141,7 +142,39 @@ def test_each_like_opens_its_route_to_campus(client):
     choose_student(client, 1)
     page = client.get("/likes").get_data(as_text=True)
     assert re.search(r'<a class="tile-link" href="/map\?focus=\d+&amp;from=likes"', page)
-    assert "to campus · Route &amp; bus stops" in page
+    assert re.search(r'<a class="tile-route" href="/map\?focus=\d+&amp;from=likes">Directions to campus · \d+\.\d mi', page)
+
+
+DIRECTIONS = r'<a class="tile-route" href="/map\?focus=\d+&amp;from={}">Directions to campus · \d+\.\d mi'
+
+
+def test_every_place_listing_has_directions_to_campus(client):
+    choose_student(client, 1)
+    for url, source in [("/", "home"), ("/floor-plans", "floor_plans"), ("/match?with=2", "match"), ("/group", "group")]:
+        page = client.get(url).get_data(as_text=True)
+        assert re.search(DIRECTIONS.format(source), page), url
+
+
+def test_no_link_sits_inside_another(client):
+    choose_student(client, 1)
+    for url in ["/", "/likes", "/floor-plans", "/complexes", "/match?with=2", "/group", "/complexes/1"]:
+        page = client.get(url).get_data(as_text=True)
+        depth = 0
+        for tag in re.findall(r"<a[\s>]|</a>", page):
+            depth += 1 if tag != "</a>" else -1
+            assert depth <= 1, url
+
+
+def test_the_complexes_list_has_directions_to_campus(client):
+    page = client.get("/complexes").get_data(as_text=True)
+    assert re.search(r'<a class="to-campus" href="/map\?focus=\d+&amp;from=complexes">Directions to campus · \d+\.\d mi</a>', page)
+
+
+def test_the_route_view_leads_back_where_you_came_from(client):
+    for source, label in [("likes", "Likes"), ("deck", "Deck"), ("match", "Match"), ("group", "House hunt"),
+                          ("home", "Home"), ("floor_plans", "Floor plans"), ("complexes", "Complexes")]:
+        page = client.get(f"/map?focus=1&from={source}").get_data(as_text=True)
+        assert f'&larr; {label}</a>' in page, source
 
 
 def test_nearest_stops_are_measured_and_capped():

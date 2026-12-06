@@ -29,9 +29,15 @@
 <span class="pill {{ tint(commute) }}">{{ commute }}</span>
 {%- endmacro %}
 
-{# One Floor plan in a grid: the drawing, then the facts. #}
-{% macro plan_tile(p, show_address=false, route_from=none) -%}
-{% if route_from and p|distance %}<a class="tile-link" href="{{ url_for('map_view', focus=p.complex_id, **{'from': route_from}) }}" aria-label="{{ p.complex_name }} {{ p.name }}: route to campus">{% endif %}
+{# Our map's route view for a place: the fastest way to campus and the bus stops nearby. #}
+{% macro route_url(complex_id, came_from) -%}
+{{ url_for('map_view', focus=complex_id, **({'from': came_from} if came_from else {})) }}
+{%- endmacro %}
+
+{# One Floor plan in a grid: the drawing, then the facts, then Directions to campus when it is on the map.
+   link_to makes the drawing and facts a link; the directions link sits after it, never inside. #}
+{% macro plan_tile(p, show_address=false, came_from=none, link_to=none) -%}
+{% if link_to %}<a class="tile-link" href="{{ link_to }}">{% endif %}
 {{ plan_art(p) }}
 <div class="tile-head">
     <span class="tile-name">{{ p.complex_name }} · {{ p.name }}</span>
@@ -39,7 +45,8 @@
 </div>
 <p class="tile-meta">{{ p.beds }} bed · {{ p.baths|baths }} bath · {{ commute_pill(p.commute) }}</p>
 {% if show_address %}<p class="tile-meta">{{ p.address }}</p>{% endif %}
-{% if route_from and p|distance %}<p class="tile-route">{{ p|distance }} to campus · Route &amp; bus stops &rarr;</p></a>{% endif %}
+{% if link_to %}</a>{% endif %}
+{% if p|distance %}<a class="tile-route" href="{{ route_url(p.complex_id, came_from) }}">Directions to campus · {{ p|distance }} <span aria-hidden="true">&rarr;</span></a>{% endif %}
 {%- endmacro %}
 
 {# A Student's avatar in their own hue. #}

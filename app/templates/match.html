@@ -38,7 +38,7 @@
         {{ sort_switch('match', sort, {'with': other.student_id}) }}
         <ol class="tile-grid">
             {% for p in plans %}
-            <li class="tile" data-plan-id="{{ p.floor_plan_id }}">{{ plan_tile(p, show_address=true) }}</li>
+            <li class="tile" data-plan-id="{{ p.floor_plan_id }}">{{ plan_tile(p, show_address=true, came_from='match') }}</li>
             {% endfor %}
         </ol>
         {% else %}
