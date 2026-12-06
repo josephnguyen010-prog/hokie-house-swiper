@@ -10,7 +10,7 @@ on a phone the main screens sit in a tab bar at the bottom, and on a laptop they
 
 **Video:** _TODO: add the video link_
 
-**AI tool:** _TODO: note the permitted AI tool used_
+**AI tool:** Claude Code with Claude Opus
 
 ## Setup from a fresh clone
 
