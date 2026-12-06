@@ -103,9 +103,16 @@ def index():
         "       (SELECT COUNT(*) FROM student) AS students"
     )
     student = current_student()
-    mine, likes = None, []
+    mine, likes, roommates = None, [], []
     if student:
         mine = student_stats(student['student_id'])
+        roommates = query(
+            "SELECT s.student_id, s.display_name, COUNT(mine.floor_plan_id) AS in_common"
+            " FROM student s LEFT JOIN swipe theirs ON theirs.student_id = s.student_id AND theirs.verdict = 'Like'"
+            " LEFT JOIN swipe mine ON mine.floor_plan_id = theirs.floor_plan_id AND mine.student_id = %s"
+            "      AND mine.verdict = 'Like'"
+            " WHERE s.student_id <> %s GROUP BY s.student_id, s.display_name"
+            " ORDER BY in_common DESC, s.display_name", (student['student_id'], student['student_id']))
         likes = query(PLAN_COLUMNS + " JOIN swipe w ON w.floor_plan_id = f.floor_plan_id"
                       " WHERE w.student_id = %s AND w.verdict = 'Like'" + PLAN_GROUP + " ORDER BY f.rent, c.name, f.name"
                       " LIMIT 4", (student['student_id'],))
@@ -113,7 +120,7 @@ def index():
     commutes = query("SELECT c.commute, COUNT(f.floor_plan_id) AS plans, MIN(f.rent) AS from_rent"
                      " FROM complex c JOIN floor_plan f ON f.complex_id = c.complex_id"
                      " GROUP BY c.commute ORDER BY FIELD(c.commute, 'Walk to campus', 'Bus route', 'Car needed')")
-    return render_template('index.html', counts=counts, mine=mine, likes=likes, cheapest=cheapest,
+    return render_template('index.html', counts=counts, mine=mine, likes=likes, cheapest=cheapest, roommates=roommates,
                            commutes=commutes, most=max((c['plans'] for c in commutes), default=1))
 
 

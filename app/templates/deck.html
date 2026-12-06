@@ -1,5 +1,5 @@
 {% extends "layouts/base.html" %}
-{% from "macros.html" import drawing %}
+{% from "macros.html" import drawing, plan_art, commute_pill, tint %}
 {% block title %}Deck{% endblock title %}
 {% block content %}
 <div class="screen deck-screen">
@@ -44,25 +44,27 @@
             </div>
         </form>
     </details>
-    <p class="deck-progress label">{{ progress.swiped }} of {{ progress.total }} swiped · {{ progress.likes }} Liked</p>
+    <p class="deck-progress">{{ progress.swiped }} of {{ progress.total }} swiped · {{ progress.likes }} Liked</p>
     </div>
 
     {% if plan %}
     <article class="plan-card" data-plan-id="{{ plan.floor_plan_id }}">
         <span class="stamp stamp-like" aria-hidden="true">Like</span>
         <span class="stamp stamp-pass" aria-hidden="true">Pass</span>
-        <div class="card-drawing">{{ drawing(plan) }}</div>
+        {{ plan_art(plan) }}
+        <div class="card-body">
         <p class="plan-complex">{{ plan.complex_name }}</p>
         <h1 class="plan-name">{{ plan.name }}</h1>
-        <p class="plan-rent"><span class="rent">{{ plan.rent|money }}</span> / person / month</p>
+        <p class="plan-rent"><span class="money">{{ plan.rent|money }}</span> <span class="per">/ person / month</span></p>
         <ul class="plan-facts">
             <li>{{ plan.beds }} bed</li>
             <li>{{ plan.baths|baths }} bath</li>
-            <li class="commute commute-{{ plan.commute|lower|replace(' ', '-') }}">{{ plan.commute }}</li>
+            <li>{{ commute_pill(plan.commute) }}</li>
         </ul>
         <p class="plan-desc">{{ plan.description }}</p>
         {% if plan.amenities %}<p class="amenities">{% for a in plan.amenities.split(', ') %}<span class="amenity">{{ a }}</span>{% endfor %}</p>{% endif %}
         <p class="plan-address">{{ plan.address }}</p>
+        </div>
     </article>
     <div class="swipe-buttons">
         {% for verdict in ['Pass', 'Like'] %}
@@ -93,40 +95,35 @@
     </div>
     {% endif %}
 </div>
-<aside class="deck-rail rail" aria-label="Your progress">
-    <section class="block">
-        <h2 class="label-head"><span>Progress</span><span>{{ progress.swiped }}/{{ progress.total }}</span></h2>
-        <dl class="stat-strip compact">
-            <div><dd>{{ progress.total - progress.swiped }}</dd><dt>Left</dt></div>
-            <div><dd>{{ progress.likes }}</dd><dt>Liked</dt></div>
-            <div><dd>{{ progress.roommates }}</dd><dt>Matches</dt></div>
-        </dl>
-        <span class="bar wide" aria-hidden="true"><i style="width: {{ (progress.swiped / progress.total * 100)|round(0) if progress.total else 0 }}%"></i></span>
+<aside class="deck-rail" aria-label="Your progress">
+    <section class="card">
+        <h2 class="card-title">Left to swipe</h2>
+        <p class="figure">{{ progress.total - progress.swiped }} <span class="of">of {{ progress.total }}</span></p>
+        <span class="meter" aria-hidden="true"><i style="width: {{ (progress.swiped / progress.total * 100)|round(0) if progress.total else 0 }}%"></i></span>
+        <p class="card-note">{{ progress.likes }} Liked so far{% if progress.roommates %} · {{ progress.roommates }} roommate match{{ 'es' if progress.roommates != 1 }}{% endif %}</p>
     </section>
-    <section class="block">
-        <h2 class="label-head"><span>Cheapest Likes so far</span><a href="{{ url_for('shortlist') }}">Shortlist</a></h2>
+    <section class="card">
+        <div class="card-head"><h2 class="card-title">Cheapest Likes</h2><a href="{{ url_for('shortlist') }}">Shortlist</a></div>
         {% if top_likes %}
         <ol class="mini-list">
             {% for p in top_likes %}
-            <li><span class="mini">{{ drawing(p) }}</span>
+            <li><span class="mini plan-art {{ tint(p.commute) }}">{{ drawing(p) }}</span>
                 <span class="mini-text"><span class="tile-name">{{ p.complex_name }} · {{ p.name }}</span>
                 <span class="tile-meta">{{ p.beds }} bed · {{ p.commute }}</span></span>
-                <span class="rent">{{ p.rent|money }}</span></li>
+                <span class="money small">{{ p.rent|money }}</span></li>
             {% endfor %}
         </ol>
         {% else %}
-        <p class="empty">Nothing Liked yet. Floor plans you Like show up here, cheapest first.</p>
+        <p class="card-note">Nothing Liked yet. Floor plans you Like show up here, cheapest first.</p>
         {% endif %}
     </section>
-    <section class="block">
-        <h2 class="label-head"><span>Your Likes by commute</span></h2>
-        <ul class="bars">
-            {% for c in commutes %}{% set n = liked_by_commute.get(c, 0) %}
-            <li><span class="bar-name">{{ c }}</span>
-                <span class="bar" aria-hidden="true"><i style="width: {{ (n / progress.likes * 100)|round(0) if progress.likes else 0 }}%"></i></span>
-                <span class="bar-value">{{ n }}</span></li>
+    <section class="card">
+        <h2 class="card-title">Your Likes by commute</h2>
+        <div class="tint-tiles">
+            {% for c in commutes %}
+            <div class="tint-tile {{ tint(c) }}"><span class="tt-figure">{{ liked_by_commute.get(c, 0) }}</span><span class="tt-label">{{ c }}</span></div>
             {% endfor %}
-        </ul>
+        </div>
     </section>
 </aside>
 </div>

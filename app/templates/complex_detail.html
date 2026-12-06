@@ -1,12 +1,12 @@
 {% extends "layouts/base.html" %}
-{% from "macros.html" import drawing %}
+{% from "macros.html" import plan_art, drawing, commute_pill %}
 {% block title %}{{ complex.name }}{% endblock title %}
 {% block content %}
 <div class="screen">
     <header class="screen-head">
         <div>
             <h1>{{ complex.name }}</h1>
-            <p class="lede">{{ complex.address }} · <span class="commute commute-{{ complex.commute|lower|replace(' ', '-') }}">{{ complex.commute }}</span></p>
+            <p class="lede">{{ complex.address }} · {{ commute_pill(complex.commute) }}</p>
         </div>
         <div class="head-actions">
             <a class="btn btn-quiet" href="{{ url_for('complex_edit', complex_id=complex.complex_id) }}">Edit</a>
@@ -21,8 +21,8 @@
     <ul class="tile-grid">
     {% for f in plans %}
         <li class="tile">
-            <div class="tile-drawing">{{ drawing(f) }}</div>
-            <div class="tile-head"><span class="tile-name">{{ f.name }}</span><span class="rent">{{ f.rent|money }}</span></div>
+            <div class="plan-art {{ 'tint-' ~ complex.commute|lower|replace(' ', '-') }}">{{ drawing(f) }}</div>
+            <div class="tile-head"><span class="tile-name">{{ f.name }}</span><span class="money">{{ f.rent|money }}</span></div>
             <p class="tile-meta">{{ f.beds }} bed · {{ f.baths|baths }} bath</p>
             <p class="tile-desc">{{ f.description }}</p>
             <div class="tile-actions"><a class="btn btn-text" href="{{ url_for('floor_plan_edit', floor_plan_id=f.floor_plan_id) }}">Edit</a></div>

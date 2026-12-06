@@ -8,13 +8,30 @@
 </svg>
 {%- endmacro %}
 
-{# One Floor plan as a card in a grid: the drawing, then the facts. #}
+{% macro tint(commute) %}tint-{{ commute|lower|replace(' ', '-') }}{% endmacro %}
+
+{# The plan's drawing on a pale tile in its commute's hue. #}
+{% macro plan_art(p) -%}
+<div class="plan-art {{ tint(p.commute) }}">{{ drawing(p) }}</div>
+{%- endmacro %}
+
+{# A commute as a small pill in its own hue. #}
+{% macro commute_pill(commute) -%}
+<span class="pill {{ tint(commute) }}">{{ commute }}</span>
+{%- endmacro %}
+
+{# One Floor plan in a grid: the drawing, then the facts. #}
 {% macro plan_tile(p, show_address=false) -%}
-<div class="tile-drawing">{{ drawing(p) }}</div>
+{{ plan_art(p) }}
 <div class="tile-head">
     <span class="tile-name">{{ p.complex_name }} · {{ p.name }}</span>
-    <span class="rent">{{ p.rent|money }}</span>
+    <span class="money">{{ p.rent|money }}</span>
 </div>
-<p class="tile-meta">{{ p.beds }} bed · {{ p.baths|baths }} bath · <span class="commute commute-{{ p.commute|lower|replace(' ', '-') }}">{{ p.commute }}</span></p>
+<p class="tile-meta">{{ p.beds }} bed · {{ p.baths|baths }} bath · {{ commute_pill(p.commute) }}</p>
 {% if show_address %}<p class="tile-meta">{{ p.address }}</p>{% endif %}
+{%- endmacro %}
+
+{# A Student's avatar in their own hue. #}
+{% macro avatar(s, size='') -%}
+<span class="avatar person-{{ s.student_id % 5 }} {{ size }}" aria-hidden="true">{{ s.display_name[:1] }}</span>
 {%- endmacro %}

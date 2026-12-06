@@ -1,5 +1,5 @@
 {% extends "layouts/base.html" %}
-{% from "macros.html" import drawing %}
+{% from "macros.html" import drawing, commute_pill, tint %}
 {% block title %}Complexes{% endblock title %}
 {% block content %}
 <div class="screen">
@@ -15,11 +15,11 @@
             <a class="complex-main" href="{{ url_for('complex_detail', complex_id=c.complex_id) }}">
                 <span class="complex-name">{{ c.name }}</span>
                 <span class="tile-meta">{{ c.address }}</span>
-                <span class="tile-meta"><span class="commute commute-{{ c.commute|lower|replace(' ', '-') }}">{{ c.commute }}</span> ·
-                    <span data-plan-count="{{ c.plan_count }}">{{ c.plan_count }} plans{% if c.from_rent %} from <span class="rent">{{ c.from_rent|money }}</span>{% endif %}</span></span>
+                <span class="tile-meta">{{ commute_pill(c.commute) }}
+                    <span data-plan-count="{{ c.plan_count }}">{{ c.plan_count }} plans{% if c.from_rent %} from <span class="money small">{{ c.from_rent|money }}</span>{% endif %}</span></span>
             </a>
             <a class="mini-plans" href="{{ url_for('complex_detail', complex_id=c.complex_id) }}" tabindex="-1" aria-hidden="true">
-                {% for p in plans.get(c.complex_id, [])[:4] %}<span class="mini">{{ drawing(p) }}<span>{{ p.name }}</span></span>{% endfor %}
+                {% for p in plans.get(c.complex_id, [])[:4] %}<span class="mini"><span class="plan-art {{ tint(c.commute) }}">{{ drawing(p) }}</span><span>{{ p.name }}</span></span>{% endfor %}
             </a>
         </li>
     {% else %}
