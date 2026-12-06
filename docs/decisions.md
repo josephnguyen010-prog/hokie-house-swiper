@@ -13,3 +13,9 @@ The full questions and recommendations are in `docs/grill-transcript.md`.
 - **Agent recommended:** VT Eats.
 - **I decided:** Hokie Food Swiper.
 - **Why:** Because it sounds cooler.
+
+## H13 - App name (housing)
+
+- **Agent recommended:** Hokie Housing Swiper.
+- **I decided:** Hokie House Swiper.
+- **Why:** It just sounds better on the tongue.
