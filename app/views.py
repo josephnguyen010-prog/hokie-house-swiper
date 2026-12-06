@@ -174,6 +174,94 @@ def student_delete(student_id):
     return redirect(url_for('students'))
 
 
+# ---------------------------------------------------------------- Complexes
+
+COMMUTES = ('Walk to campus', 'Bus route', 'Car needed')
+
+
+def validate_complex(form):
+    errors = []
+    if not form['name']:
+        errors.append("Please enter a name for the Complex.")
+    elif len(form['name']) > 100:
+        errors.append("Complex names must be 100 characters or fewer.")
+    if not form['address']:
+        errors.append("Please enter an address for the Complex.")
+    elif len(form['address']) > 200:
+        errors.append("Addresses must be 200 characters or fewer.")
+    if form['commute'] not in COMMUTES:
+        errors.append("Please choose a Commute: Walk to campus, Bus route or Car needed.")
+    return errors
+
+
+@app.route('/complexes')
+def complexes():
+    rows = query(
+        "SELECT c.complex_id, c.name, c.address, c.commute, COUNT(f.floor_plan_id) AS plan_count,"
+        "       MIN(f.rent) AS from_rent"
+        " FROM complex c LEFT JOIN floor_plan f ON f.complex_id = c.complex_id"
+        " GROUP BY c.complex_id, c.name, c.address, c.commute"
+        " ORDER BY FIELD(c.commute, 'Walk to campus', 'Bus route', 'Car needed'), c.name"
+    )
+    return render_template('complexes.html', complexes=rows)
+
+
+@app.route('/complexes/<int:complex_id>')
+def complex_detail(complex_id):
+    cx = get_or_404("SELECT * FROM complex WHERE complex_id = %s", (complex_id,))
+    plans = query("SELECT * FROM floor_plan WHERE complex_id = %s ORDER BY rent, name", (complex_id,))
+    return render_template('complex_detail.html', complex=cx, plans=plans)
+
+
+def complex_form(cx=None):
+    form = {'name': cx['name'] if cx else '', 'address': cx['address'] if cx else '',
+            'commute': cx['commute'] if cx else ''}
+    if request.method == 'POST':
+        form = {k: request.form.get(k, '').strip() for k in ('name', 'address', 'commute')}
+        errors = validate_complex(form)
+        if not errors:
+            values = (form['name'], form['address'], form['commute'])
+            if cx:
+                execute("UPDATE complex SET name = %s, address = %s, commute = %s WHERE complex_id = %s",
+                        values + (cx['complex_id'],))
+                complex_id = cx['complex_id']
+            else:
+                complex_id = execute("INSERT INTO complex (name, address, commute) VALUES (%s, %s, %s)", values)
+            flash(f"Saved {form['name']}.", 'success')
+            return redirect(url_for('complex_detail', complex_id=complex_id))
+        for e in errors:
+            flash(e, 'error')
+    return render_template('complex_form.html', form=form, complex=cx, commutes=COMMUTES)
+
+
+@app.route('/complexes/new', methods=['GET', 'POST'])
+def complex_new():
+    return complex_form()
+
+
+@app.route('/complexes/<int:complex_id>/edit', methods=['GET', 'POST'])
+def complex_edit(complex_id):
+    return complex_form(get_or_404("SELECT * FROM complex WHERE complex_id = %s", (complex_id,)))
+
+
+@app.route('/complexes/<int:complex_id>/delete', methods=['POST'])
+def complex_delete(complex_id):
+    cx = get_or_404("SELECT * FROM complex WHERE complex_id = %s", (complex_id,))
+    n = query_one("SELECT COUNT(*) AS n FROM floor_plan WHERE complex_id = %s", (complex_id,))['n']
+    refused = f"{cx['name']} still has {n} Floor plans. Remove its Floor plans first."
+    if n:
+        flash(refused, 'error')
+        return redirect(url_for('complex_detail', complex_id=complex_id))
+    try:
+        execute("DELETE FROM complex WHERE complex_id = %s", (complex_id,))
+    except pymysql.err.IntegrityError:
+        # A Floor plan was added between the check and the delete; the foreign key refuses.
+        flash(f"{cx['name']} still has Floor plans. Remove its Floor plans first.", 'error')
+        return redirect(url_for('complex_detail', complex_id=complex_id))
+    flash(f"Deleted {cx['name']}.", 'success')
+    return redirect(url_for('complexes'))
+
+
 # ---------------------------------------------------------------- Shared
 
 @app.template_filter('money')
@@ -182,6 +270,12 @@ def money(value):
     if value == int(value):
         return f"${int(value):,}"
     return f"${value:,.2f}"
+
+
+@app.template_filter('baths')
+def baths(value):
+    """2.0 -> 2, 2.5 -> 2.5"""
+    return f"{value:g}"
 
 
 @app.errorhandler(404)

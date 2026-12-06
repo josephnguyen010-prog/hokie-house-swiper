@@ -1,0 +1,32 @@
+{% extends "layouts/base.html" %}
+{% block title %}{{ complex.name }}{% endblock title %}
+{% block content %}
+<div class="screen">
+    <header class="screen-head">
+        <div>
+            <h1>{{ complex.name }}</h1>
+            <p class="lede">{{ complex.address }} · <span class="commute commute-{{ complex.commute|lower|replace(' ', '-') }}">{{ complex.commute }}</span></p>
+        </div>
+        <div class="head-actions">
+            <a class="btn btn-quiet" href="{{ url_for('complex_edit', complex_id=complex.complex_id) }}">Edit</a>
+            <form class="inline-form" method="post" action="{{ url_for('complex_delete', complex_id=complex.complex_id) }}"
+                  onsubmit='return confirm({{ ("Delete " ~ complex.name ~ "?")|tojson }});'>
+                <button class="btn btn-danger-quiet" type="submit">Delete</button>
+            </form>
+        </div>
+    </header>
+    <h2 class="section-title">Floor plans ({{ plans|length }})</h2>
+    <ul class="rows">
+    {% for f in plans %}
+        <li class="row-item">
+            <span class="row-main"><strong>{{ f.name }}</strong>
+                <span class="row-sub">{{ f.beds }} bed · {{ f.baths|baths }} bath · {{ f.description }}</span></span>
+            <span class="row-meta"><span class="rent">{{ f.rent|money }}</span>
+        </li>
+    {% else %}
+        <li class="empty">No Floor plans yet.</li>
+    {% endfor %}
+    </ul>
+    <p><a href="{{ url_for('complexes') }}">All Complexes</a></p>
+</div>
+{% endblock content %}

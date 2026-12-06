@@ -1,0 +1,26 @@
+{% extends "layouts/base.html" %}
+{% block title %}Complexes{% endblock title %}
+{% block content %}
+<div class="screen">
+    <header class="screen-head">
+        <h1>Complexes</h1>
+        <a class="btn btn-primary" href="{{ url_for('complex_new') }}">Add a Complex</a>
+    </header>
+    <ul class="rows">
+    {% for c in complexes %}
+        <li class="row-item">
+            <a class="row-main" href="{{ url_for('complex_detail', complex_id=c.complex_id) }}">
+                <strong>{{ c.name }}</strong>
+                <span class="row-sub">{{ c.address }}</span>
+            </a>
+            <span class="row-meta">
+                <span class="commute commute-{{ c.commute|lower|replace(' ', '-') }}">{{ c.commute }}</span>
+                <span data-plan-count="{{ c.plan_count }}">{{ c.plan_count }} plans{% if c.from_rent %} from {{ c.from_rent|money }}{% endif %}</span>
+            </span>
+        </li>
+    {% else %}
+        <li class="empty">No Complexes yet.</li>
+    {% endfor %}
+    </ul>
+</div>
+{% endblock content %}
