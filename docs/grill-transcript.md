@@ -346,3 +346,150 @@ Do these seams match what you expect? Reply **"yes"** and I'll write the PRD, or
 > yes
 
 [Agent wrote `docs/prd.md` and committed it unedited, after committing `CONTEXT.md`.]
+
+---
+
+# Part 2: the pivot to student housing
+
+After the food app was built, the student decided to pivot. Copied word for word from the chat, from the pivot decision through confirmation. Agent messages that only discussed options before the pivot are summarized in [square brackets].
+
+[The student had asked about making the app feel more like a phone app, considered restarting with a poker trainer or the earlier Arrivals idea, and decided to keep the project. The agent recommended staying with food and doing a mobile-first redesign. The student then proposed apartments.]
+
+**Student:**
+
+> or like student housing instead of food. I think food is too generic let's pivot to this instead
+
+**Agent:**
+
+We'll pivot to student housing. Your reason, word for word, for `decisions.md` and the changelog: *"I think food is too generic."*
+
+**To keep the paper trail honest, I'll do it this way:**
+1. **A short new grill on housing**, starting now and recorded as a second part of `docs/grill-transcript.md`.
+2. **A new PRD from `to-prd`**, committed raw, which you then edit and log in the changelog as before.
+3. **New issues, then the build.** The current code converts well: Locations become complexes, Dishes become floor plans, Tags become amenities. Most of the work is renaming and reseeding, plus the mobile swipe redesign.
+
+The old food PRD and issues stay in git history as part of the story.
+
+**Housing grill, round 1.** Reply "yes" to accept a recommendation, and **give a reason with every "no."**
+
+---
+
+❓ **H1 - What gets swiped**: Should a Student swipe on **floor plans** ("2 bed / 2 bath at Foxridge, $650 per person") rather than whole complexes? Most Blacksburg leases are per bedroom, and the same complex often has a $550 plan and an $850 plan.
+
+➡️ Yes: swipe floor plans, each belonging to one complex.
+
+---
+
+❓ **H2 - How rent is shown**: Should rent be **per person per month**, required, between $200 and $2,500? That's how students compare places. The alternative is the total for the unit, which favors smaller units.
+
+➡️ Yes: per person per month, $200–$2,500.
+
+---
+
+❓ **H3 - Distance instead of Area**: The food app sorted places into On campus and Downtown. Should every complex instead get a **commute**: *Walk to campus*, *Bus route* or *Car needed*, with the deck filterable by it?
+
+➡️ Yes: those three commute options, plus a filter.
+
+---
+
+❓ **H4 - Amenities**: Should Tags become seeded **amenities**: Pet-friendly, Furnished, Utilities included, In-unit laundry and Parking? A filter would show only plans that have every amenity selected, as with the food Tags.
+
+➡️ Yes: those five amenities, with a filter that requires all selected ones.
+
+---
+
+❓ **H5 - Replace "Decide for me" with roommate matching**: A random pick makes sense for dinner, not for a 12-month lease. Should we cut it and add **"Match with a roommate"** instead? You'd pick another Student and see the floor plans you **both** Liked. That's the one feature only housing has, and it's the real Tinder idea: a mutual match.
+
+➡️ Yes: cut Decide for me and add roommate matching.
+
+---
+
+❓ **H6 - Mobile-first swiping**: Should the app become **phone-first**, with a bottom tab bar and a card you **drag** right to Like and left to Pass, keeping the buttons as a fallback? In the food grill you chose plain buttons (Q12), so this would reverse that. You gave the reason earlier: the idea is "based off a swiping base phone mechanic."
+
+➡️ Yes: phone-first, with drag-to-swipe.
+
+---
+
+Downstream questions wait for these answers: what the floor plan's description must cover, how the Shortlist is ordered, and the seed data (real complexes such as Foxridge, Terrace View, The Edge and Collegiate Suites, with approximate rents).
+
+---
+
+**Student:**
+
+> Yes, Yes, Yes, Yes, yes, Yes, Yes, Yes
+
+**Agent:**
+
+That's 8 yeses for 6 questions, so I'm reading it as **yes to H1–H6**. I'll record it that way unless you tell me otherwise.
+
+One honest note: that's six recommendations accepted with no overrides. You still have Q5 and Q16 from the food grill. If you see something below you'd really do differently, say so, with a reason.
+
+**Housing grill, round 2:**
+
+---
+
+❓ **H7 - What a floor plan holds**: Should a floor plan have a **name** ("2x2 Classic"), its **complex**, **beds** (whole number, 1–6), **baths** (1–6, in half steps, so 2.5 is fine), **rent** per person, and a required **description** (what's included, lease length, anything notable)? The name would have to be unique within its complex.
+
+➡️ Yes: those fields and rules.
+
+---
+
+❓ **H8 - Shortlist order**: For food, the Shortlist grouped Likes by Location, most-liked first. For housing, should it instead be **one list sorted by rent, cheapest first**, with each plan showing its complex and commute? Price is usually the first thing students compare.
+
+➡️ Yes: a flat list, cheapest first.
+
+---
+
+❓ **H9 - What a complex holds**: Should a complex have a **name**, a **commute** (H3) and a **street address**, all required? The address lets a Student look it up on a map. The alternative is no address.
+
+➡️ Yes: name, commute and address, all required.
+
+---
+
+❓ **H10 - Roommate match rules**: On "Match with a roommate," you pick any other Student and see the floor plans you've **both** Liked, cheapest first. If there are none, the page says so and points both of you to the deck. You can't match with yourself.
+
+➡️ Yes: those rules.
+
+---
+
+❓ **H11 - Deleting**: Should deletes work the same as in the food version? Deleting a complex that still has floor plans is refused. Deleting a floor plan or a Student also removes their Swipes.
+
+➡️ Yes: same rules as before.
+
+---
+
+❓ **H12 - Demo data**: Should the seed use about **8 real Blacksburg student complexes** spread across the three commute options, with about **30 floor plans** at approximate rents, labeled as demo data? The 3 Students would have Swipes, including some overlapping Likes so roommate matching has something to show.
+
+➡️ Yes: real complex names, approximate rents, overlapping Likes.
+
+---
+
+If you agree with all of these, the grill is done. Confirm that we've reached a shared understanding, and I'll generate the new PRD.
+
+---
+
+**Student:**
+
+> Yes, Yes, Yes, Yes, Yes, Yes
+
+**Agent:**
+
+All six accepted. One question is left that the pivot creates, and then a check that we're done:
+
+---
+
+❓ **H13 - App name**: "Hokie *Food* Swiper" no longer fits. Should it be **Hokie Housing Swiper**, which keeps the name you chose and swaps one word? You chose the original because it "sounds cooler," so this one is your call.
+
+➡️ Yes: Hokie Housing Swiper.
+
+---
+
+[The agent then listed H1–H12 as settled, noted what carries over from the food grill (profiles without passwords, the current Student chosen in the navigation, one Swipe per plan with changes allowed, random deck order, the fixed Catalog, open editing, a reset that clears only Passes), asked for "confirmed" and an answer to H13, and updated the glossary in `CONTEXT.md` to the housing terms.]
+
+---
+
+**Student:**
+
+> Yes Hokie House Swiper.
+
+[Grill confirmed. H13 overridden: the app is named Hokie House Swiper.]

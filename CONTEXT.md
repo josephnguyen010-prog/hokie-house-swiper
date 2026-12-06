@@ -1,37 +1,41 @@
-# Hokie Food Swiper
+# Hokie House Swiper
 
-A food picker for Virginia Tech students, covering campus and downtown Blacksburg: a student swipes through dishes to narrow too many options down to a short list of what to eat.
+A student housing picker for Virginia Tech students: a student swipes through floor plans at Blacksburg apartment complexes to narrow too many options down to a short list, and matches with roommates on the plans they both like.
 
 ## Language
 
-**Area**:
-Which part of Blacksburg a Location is in: On campus or Downtown.
-_Avoid_: Zone, region, neighborhood
+**Complex**:
+An apartment community in Blacksburg where Floor plans are leased, with a name, an address and a Commute.
+_Avoid_: Location, building, property, apartment
 
-**Dish**:
-A single menu item sold at exactly one Location. The same food sold at two Locations is two Dishes.
-_Avoid_: Item, food, option, meal
+**Commute**:
+How a Student gets from a Complex to campus: Walk to campus, Bus route, or Car needed.
+_Avoid_: Area, distance, zone
 
-**Location**:
-A place in Blacksburg where Dishes are sold: a VT dining location on campus, or a restaurant downtown.
-_Avoid_: Restaurant, dining hall, place, venue
+**Floor plan**:
+One leasable layout at exactly one Complex, with beds, baths and a rent per person per month.
+_Avoid_: Unit, listing, apartment, room
+
+**Amenity**:
+A feature a Floor plan offers, such as Pet-friendly, Furnished or Utilities included. A Floor plan can have several.
+_Avoid_: Tag, feature, perk
 
 **Student**:
-A person who swipes on Dishes, identified by a profile chosen from a list, with no password.
-_Avoid_: User, account, member
+A person who swipes on Floor plans, identified by a profile chosen from a list, with no password.
+_Avoid_: User, account, tenant
 
 **Swipe**:
-A Student's verdict on one Dish: either Like or Pass.
+A Student's verdict on one Floor plan: either Like or Pass.
 _Avoid_: Rating, vote, review
 
 **Shortlist**:
-The Dishes a Student has Liked, from which they choose what to eat.
-_Avoid_: Favorites, matches, picks
+The Floor plans a Student has Liked, cheapest first.
+_Avoid_: Favorites, saved, picks
 
-**Tag**:
-A dietary label on a Dish, such as Vegetarian, Vegan, Gluten-free or Halal. A Dish can carry several Tags.
-_Avoid_: Category, label, filter
+**Roommate match**:
+The Floor plans that two Students have both Liked.
+_Avoid_: Mutual likes, overlap, pairing
 
 **Catalog**:
-The fixed set of Locations and Dishes, entered by hand, with no dates or meal periods.
-_Avoid_: Menu
+The fixed set of Complexes and Floor plans, entered by hand.
+_Avoid_: Listings, inventory
