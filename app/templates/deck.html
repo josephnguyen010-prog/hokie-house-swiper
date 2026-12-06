@@ -3,10 +3,26 @@
 {% block title %}Deck{% endblock title %}
 {% block content %}
 <div class="screen deck-screen">
+<aside class="deck-rail deck-rail-left" aria-label="Your progress">
+    <section class="card">
+        <h2 class="card-title">Left to swipe</h2>
+        <p class="figure">{{ progress.total - progress.swiped }} <span class="of">of {{ progress.total }}</span></p>
+        <span class="meter" aria-hidden="true"><i style="width: {{ (progress.swiped / progress.total * 100)|round(0) if progress.total else 0 }}%"></i></span>
+        <p class="card-note">{{ progress.likes }} Liked so far{% if progress.roommates %} · {{ progress.roommates }} roommate match{{ 'es' if progress.roommates != 1 }}{% endif %}</p>
+    </section>
+    <section class="card">
+        <h2 class="card-title">Your Likes by commute</h2>
+        <div class="tint-tiles stacked">
+            {% for c in commutes %}
+            <div class="tint-tile {{ tint(c) }}"><span class="tt-label">{{ c }}</span><span class="tt-figure">{{ liked_by_commute.get(c, 0) }}</span></div>
+            {% endfor %}
+        </div>
+    </section>
+</aside>
 <div class="deck-main">
     {% set n = filters.amenity|length + (1 if filters.commute else 0) + (1 if filters.max_rent else 0) + (1 if filters.beds else 0) %}
     <div class="deck-bar">
-    <details class="filters"{% if n %} open{% endif %}>
+    <details class="filters">
         <summary>Filters{% if n %} · {{ n }} on{% endif %}</summary>
         <form method="get" action="{{ url_for('deck') }}" class="filter-form">
             <fieldset>
@@ -48,6 +64,7 @@
     </div>
 
     {% if plan %}
+    <div class="deck-page-stack">
     <article class="plan-card" data-plan-id="{{ plan.floor_plan_id }}">
         <span class="stamp stamp-like" aria-hidden="true">Like</span>
         <span class="stamp stamp-pass" aria-hidden="true">Pass</span>
@@ -66,6 +83,7 @@
         <p class="plan-address">{{ plan.address }}</p>
         </div>
     </article>
+    </div>
     <div class="swipe-buttons">
         {% for verdict in ['Pass', 'Like'] %}
         <form method="post" action="{{ url_for('swipe') }}" data-verdict="{{ verdict }}">
@@ -95,13 +113,7 @@
     </div>
     {% endif %}
 </div>
-<aside class="deck-rail" aria-label="Your progress">
-    <section class="card">
-        <h2 class="card-title">Left to swipe</h2>
-        <p class="figure">{{ progress.total - progress.swiped }} <span class="of">of {{ progress.total }}</span></p>
-        <span class="meter" aria-hidden="true"><i style="width: {{ (progress.swiped / progress.total * 100)|round(0) if progress.total else 0 }}%"></i></span>
-        <p class="card-note">{{ progress.likes }} Liked so far{% if progress.roommates %} · {{ progress.roommates }} roommate match{{ 'es' if progress.roommates != 1 }}{% endif %}</p>
-    </section>
+<aside class="deck-rail deck-rail-right" aria-label="Your Likes">
     <section class="card">
         <div class="card-head"><h2 class="card-title">Cheapest Likes</h2><a href="{{ url_for('shortlist') }}">Shortlist</a></div>
         {% if top_likes %}
@@ -116,14 +128,6 @@
         {% else %}
         <p class="card-note">Nothing Liked yet. Floor plans you Like show up here, cheapest first.</p>
         {% endif %}
-    </section>
-    <section class="card">
-        <h2 class="card-title">Your Likes by commute</h2>
-        <div class="tint-tiles">
-            {% for c in commutes %}
-            <div class="tint-tile {{ tint(c) }}"><span class="tt-figure">{{ liked_by_commute.get(c, 0) }}</span><span class="tt-label">{{ c }}</span></div>
-            {% endfor %}
-        </div>
     </section>
 </aside>
 </div>

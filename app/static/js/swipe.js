@@ -1,7 +1,8 @@
 // Drag the deck card right to Like, left to Pass.
-// Past about a third of the card's width (or a quick flick) the card flies off and
-// submits the same form as the buttons; otherwise it snaps back. Without this script
-// the buttons do the same job.
+// The card turns like a book page: dragging right lifts it on a spine at its right edge,
+// dragging left on a spine at its left edge. Past about a third of the card's width (or a
+// quick flick) the page turns over and submits the same form as the buttons; otherwise it
+// settles back. Without this script the buttons do the same job.
 (function () {
   "use strict";
 
@@ -15,7 +16,8 @@
   var stamps = { Like: card.querySelector(".stamp-like"), Pass: card.querySelector(".stamp-pass") };
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  var MAX_TILT = 12;          // degrees at the threshold
+  var LIFT = 38;              // degrees the page lifts at the threshold
+  var PERSPECTIVE = "perspective(1400px) ";
   var FLICK_SPEED = 0.7;      // px per ms
   var FLICK_MIN = 60;         // a flick still has to travel this far
 
@@ -27,9 +29,18 @@
 
   function threshold() { return card.offsetWidth / 3; }
 
+  // Lift the page on the spine opposite the drag, by progress (-1 to 1).
+  function turn(progress, angle) {
+    card.style.transformOrigin = progress >= 0 ? "right center" : "left center";
+    card.style.transform = PERSPECTIVE + "rotateY(" + angle + "deg)";
+    card.style.setProperty("--shade", Math.min(1, Math.abs(angle) / 90).toFixed(3));
+    card.classList.toggle("turning-right", progress > 0);
+    card.classList.toggle("turning-left", progress < 0);
+  }
+
   function paint(x) {
     var progress = Math.max(-1, Math.min(1, x / threshold()));
-    card.style.transform = "translateX(" + x + "px) rotate(" + (progress * MAX_TILT) + "deg)";
+    turn(progress, progress * LIFT);
     stamps.Like.style.opacity = Math.max(0, progress);
     stamps.Pass.style.opacity = Math.max(0, -progress);
   }
@@ -54,13 +65,14 @@
       return;
     }
     if (reduceMotion.matches) { submit(verdict); return; }
+    // Turn the page all the way over; its back is hidden, so it is gone past 90 degrees.
     card.classList.add("is-leaving");
-    var off = (dx > 0 ? 1 : -1) * (window.innerWidth + card.offsetWidth);
-    card.style.transform = "translateX(" + off + "px) rotate(" + (dx > 0 ? 1 : -1) * MAX_TILT * 1.5 + "deg)";
+    var side = dx > 0 ? 1 : -1;
+    turn(side, side * 180);
     var sent = false;
     function go() { if (!sent) { sent = true; submit(verdict); } }
     card.addEventListener("transitionend", go, { once: true });
-    setTimeout(go, 260);
+    setTimeout(go, 600);
   }
 
   card.addEventListener("pointerdown", function (e) {
@@ -109,6 +121,17 @@
     card.classList.add("is-returning");
     paint(0);
   });
+
+  // The filters drop down over the card: close them on a click elsewhere or Escape.
+  var filters = document.querySelector("details.filters");
+  if (filters) {
+    document.addEventListener("click", function (e) {
+      if (filters.open && !filters.contains(e.target)) filters.open = false;
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && filters.open) { filters.open = false; filters.querySelector("summary").focus(); }
+    });
+  }
 
   // Arrow keys swipe too, unless the Student is typing in a filter.
   document.addEventListener("keydown", function (e) {

@@ -504,8 +504,7 @@ legend { float: none; width: auto; padding: 0; }
 
 /* ---------------------------------------------------------------- Deck */
 
-.deck-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-.deck-bar .filters[open] { flex-basis: 100%; }
+.deck-bar { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .deck-progress { margin: 0; color: var(--muted); font-size: var(--fs-small); font-weight: 500; }
 .deck-rail { display: none; }
 
@@ -526,7 +525,21 @@ legend { float: none; width: auto; padding: 0; }
 .filters summary::after { content: "▾"; margin-left: 8px; color: var(--muted); }
 .filters[open] summary::after { content: "▴"; }
 
-.filter-form { display: flex; flex-direction: column; margin-top: 10px; padding: 8px 20px 20px; background: var(--surface); border-radius: var(--radius-card); }
+/* The filters drop down over the card instead of pushing it down. */
+.filters { position: relative; }
+.filter-form {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: min(360px, calc(100vw - 32px));
+    display: flex;
+    flex-direction: column;
+    padding: 8px 20px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16); /* taste-skill-ignore: a dropdown floats over the card */
+}
 
 .plan-card {
     position: relative;
@@ -548,11 +561,12 @@ legend { float: none; width: auto; padding: 0; }
 .plan-desc { margin: 0; font-size: 15px; color: var(--text); }
 .plan-address { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--muted); font-size: var(--fs-small); }
 
-.swipe-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.swipe-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 26px; }
 .swipe-buttons form { margin: 0; }
 .swipe-buttons .btn { width: 100%; min-height: 56px; font-size: 17px; border-radius: 999px; }
 
 .deck-rail .card + .card { margin-top: var(--gap); }
+.card > .card-title + .tint-tiles { margin-top: 14px; }
 .mini-list { list-style: none; margin: 0; padding: 0; }
 .mini-list li { display: grid; grid-template-columns: 60px 1fr auto; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
 .mini-list li:first-child { border-top: 0; }
@@ -563,8 +577,34 @@ legend { float: none; width: auto; padding: 0; }
 
 .plan-card { cursor: grab; user-select: none; -webkit-user-select: none; will-change: transform; }
 .plan-card.is-dragging { cursor: grabbing; box-shadow: 0 12px 30px rgba(27, 29, 31, 0.14); } /* taste-skill-ignore: lifted only while held */
-.plan-card.is-returning { transition: transform 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
-.plan-card.is-leaving { transition: transform 240ms cubic-bezier(0.4, 0, 1, 1); }
+/* The page turn: a shadow deepens toward the spine as the page lifts, and its back is hidden. */
+.plan-card { backface-visibility: hidden; --shade: 0; }
+.plan-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--shade);
+}
+.plan-card.turning-right::after { background: linear-gradient(to left, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0) 70%); }
+.plan-card.turning-left::after { background: linear-gradient(to right, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0) 70%); }
+.plan-card.is-returning { transition: transform 360ms cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+.plan-card.is-leaving { transition: transform 560ms cubic-bezier(0.45, 0.05, 0.4, 1); }
+/* A stack of pages under the card, so it reads as a book of Floor plans. */
+.deck-page-stack { position: relative; }
+.deck-page-stack::before, .deck-page-stack::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+}
+.deck-page-stack::before { bottom: -6px; height: 40px; opacity: 0.7; }
+.deck-page-stack::after { bottom: -12px; left: 22px; right: 22px; height: 40px; opacity: 0.4; }
+.deck-page-stack > .plan-card { z-index: 1; }
 .plan-card.is-returning .stamp { transition: opacity 200ms ease; }
 
 .stamp {
@@ -619,9 +659,10 @@ legend { float: none; width: auto; padding: 0; }
     .home-main { grid-column: span 8; }
     .home-side { grid-column: span 4; }
 
-    .deck-screen { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 40px; align-items: start; }
-    .deck-main { margin: 0; }
+    /* The deck in the middle; progress on the left, Likes on the right. */
+    .deck-screen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px) minmax(0, 1fr); gap: 32px; align-items: start; }
     .deck-rail { display: block; padding-top: 56px; }
+    .deck-rail-left { order: 0; } .deck-main { order: 1; } .deck-rail-right { order: 2; }
 }
 
 @media (max-width: 420px) {
