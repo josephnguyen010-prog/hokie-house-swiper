@@ -5,8 +5,12 @@ A student housing picker for Virginia Tech students: a student swipes through fl
 ## Language
 
 **Complex**:
-An apartment community in Blacksburg where Floor plans are leased, with a name, an address and a Commute.
+A place in Blacksburg where Floor plans are leased, with a name, an address, a Commute and a Home type: an apartment community, a townhouse community, or a street of rental houses or duplexes.
 _Avoid_: Location, building, property, apartment
+
+**Home type**:
+What kind of place a Complex is: Apartment, Townhouse, House or Duplex.
+_Avoid_: Category, kind, property type
 
 **Commute**:
 How a Student gets from a Complex to campus: Walk to campus, Bus route, or Car needed.

@@ -5,8 +5,8 @@ import pytest
 def test_home_shows_app_name_and_catalog_counts(client):
     page = client.get("/").get_data(as_text=True)
     assert "Hokie House Swiper" in page
-    assert "8 Complexes" in page
-    assert "30 Floor plans" in page
+    assert "19 Complexes" in page
+    assert "54 Floor plans" in page
     assert "3 Students" in page
 
 

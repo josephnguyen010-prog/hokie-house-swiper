@@ -43,6 +43,7 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 19. As a Student, I want to filter the deck by Commute, so that I only see places I can actually get to campus from.
 19a. As a Student on a budget, I want to set a maximum rent per person, so that the deck only shows Floor plans I can afford.
 19b. As a Student searching with a group, I want to filter the deck by number of bedrooms, so that I only see plans that fit my group.
+19c. As a Student, I want to filter the deck by type of place (Apartment, Townhouse, House or Duplex), so that I can look only at, say, houses for my group.
 20. As a Student, I want the Amenity, Commute, maximum rent and bedroom filters to combine and to stay in place after each Swipe, so that I set them once.
 21. As a Student who has swiped every Floor plan, I want a "you've seen everything" message, so that I know the deck is finished.
 22. As a Student who has seen everything, I want to reset my Passes after confirming, so that the plans I passed on come back while my Likes stay on my Shortlist.
@@ -66,7 +67,7 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 
 32. As anyone using the app, I want to list every Complex with its Commute, address and number of Floor plans, so that I can see what the Catalog covers.
 33. As anyone using the app, I want to view a Complex with its Floor plans, so that I see everything leased there.
-34. As anyone using the app, I want to add and edit a Complex with a name, address and Commute, all required, with a clear message for each missing or invalid field, so that every Complex is complete.
+34. As anyone using the app, I want to add and edit a Complex with a name, address, Commute and type, all required, with a clear message for each missing or invalid field, so that every Complex is complete.
 35. As anyone using the app, I want deleting a Complex that still has Floor plans to be refused with a message, so that I can't wipe out plans and everyone's Swipes by accident.
 36. As anyone using the app, I want to delete an empty Complex after confirming, so that closed communities can be removed.
 
@@ -84,7 +85,7 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 
 ### First run and demo
 
-46. As a grader cloning the repo, I want the app to start with about 8 real Blacksburg Complexes across all three Commutes, about 30 Floor plans, the 5 Amenities, and 3 Students whose Likes overlap, so that every screen, including Roommate match, has something to show.
+46. As a grader cloning the repo, I want the app to start with about 19 real Blacksburg places across all three Commutes and all four types (apartments, townhouses, houses and duplexes), about 54 Floor plans, the 5 Amenities, and 3 Students whose Likes overlap, so that every screen, including Roommate match, has something to show.
 47. As a grader, I want setup to be: load the schema, load the seed data, then run one command, so that I can run the app from a fresh clone.
 
 ## Implementation Decisions
@@ -96,7 +97,7 @@ Hokie House Swiper is a phone-first browser app. A Student swipes through a deck
 - **App shell.** Phone-first. On narrow screens the main screens (Deck, Shortlist, Match, More) sit in a bottom tab bar, with the Catalog and Student screens under More. On wide screens the same destinations appear in a top bar and content stays in a centred column. The current Student is shown in the shell and switched in Settings.
 - **Settings.** Under More. Two controls only: who is swiping, and appearance (Light, Dark or System, default System, which follows the device). The appearance is kept in a cookie for a year; an unknown value is refused with a message.
 - **Students.** Unchanged screens and validation.
-- **Complexes.** Replaces Locations: list, detail with its Floor plans, add, edit, refused delete while plans exist. Fields: name, address, Commute.
+- **Complexes.** Replaces Locations: list, detail with its Floor plans, add, edit, refused delete while plans exist. Fields: name, address, Commute, type (Apartment, Townhouse, House or Duplex). Houses and duplexes are listed by street only, standing for the many single rentals there.
 - **Floor plans.** Replaces Dishes: list, add, edit, delete, Amenities as checkboxes, the validation above.
 - **Deck.** One random unswiped Floor plan for the current Student, honoring Amenity, Commute, maximum rent and bedroom filters carried in the URL. The maximum rent is a whole-dollar amount (a plan at exactly that rent is shown); the bedroom filter is an exact number from 1 to 6. Invalid filter values are ignored. Like and Pass are forms; a drag gesture script submits the same form when the card is released past a threshold, and snaps back otherwise.
 - **Shortlist.** The current Student's Likes, cheapest first, with flip-to-Pass and undo.
@@ -133,7 +134,7 @@ Relationships: Complex → Floor plan is one-to-many. Floor plan ↔ Amenity and
 - **What makes a good test:** each test drives the app through an HTTP request with Flask's test client and checks the response and the database, never internal helpers or SQL text.
 - **The seam:** the test client against a real MySQL test database, rebuilt from the schema and seed files before each test. No mocks.
 - **The drag gesture:** it submits the same form as the buttons, so HTTP tests cover the outcome of a swipe. The gesture itself is checked in a real browser (headless and on a phone), not with a JavaScript test framework.
-- **What's tested:** Student validation; Complex validation and refused delete; Floor plan validation (each beds, baths, rent and text rule, duplicate names); deck filters (every selected Amenity, Commute, maximum rent including a plan at exactly the maximum, bedrooms, all combined, kept across Swipes, invalid values ignored, the two empty messages); Swipe updates; reset of Passes only; Shortlist order and actions; Roommate match (common Likes only, cheapest first, none in common, not with yourself, no Student chosen); cascades; the automatic choice of Student and the prompt when no Students exist; the appearance choice (default System, remembered on every screen, unknown values refused).
+- **What's tested:** Student validation; Complex validation and refused delete; Floor plan validation (each beds, baths, rent and text rule, duplicate names); deck filters (every selected Amenity, Commute, type, maximum rent including a plan at exactly the maximum, bedrooms, all combined, kept across Swipes, invalid values ignored, the two empty messages); Swipe updates; reset of Passes only; Shortlist order and actions; Roommate match (common Likes only, cheapest first, none in common, not with yourself, no Student chosen); cascades; the automatic choice of Student and the prompt when no Students exist; the appearance choice (default System, remembered on every screen, unknown values refused).
 - **Prior art:** the existing pytest suite and its fixtures, adapted to the new schema.
 
 ## Out of Scope

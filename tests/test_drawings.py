@@ -5,7 +5,7 @@ from conftest import choose_student
 
 def test_every_plan_list_draws_each_plan(client, db):
     choose_student(client, 1)
-    for url, n in (("/floor-plans", 30), ("/shortlist", 5), ("/match?with=2", 3), ("/complexes/4", 5)):
+    for url, n in (("/floor-plans", 54), ("/shortlist", 5), ("/match?with=2", 3), ("/complexes/4", 5)):
         page = client.get(url).get_data(as_text=True)
         assert page.count('<svg class="plan-drawing"') == n, url
 

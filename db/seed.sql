@@ -1,19 +1,31 @@
 -- Hokie House Swiper demo data. Load after schema.sql.
 -- Complexes and addresses are real Blacksburg student housing (from Virginia Tech's
--- off-campus housing listings). Floor plans, per-person rents, Commutes and Amenities
+-- off-campus housing listings). The houses and duplexes are listed by street only,
+-- since they stand for the many single rentals there, not one real home. Floor plans, per-person rents, Commutes and Amenities
 -- are approximate demo data: always confirm current details with each Complex.
 
 USE hokie_house_swiper;
 
-INSERT INTO complex (complex_id, name, address, commute) VALUES
-    (1, 'Turner NW',                         '208 Turner St NW, Blacksburg, VA 24060', 'Walk to campus'),
-    (2, 'Tech Terrace',                      '301-307 Webb St, Blacksburg, VA 24060',  'Walk to campus'),
-    (3, 'South Main 701',                    '701 S Main St, Blacksburg, VA 24060',    'Walk to campus'),
-    (4, 'Foxridge',                          '750 Hethwood Blvd, Blacksburg, VA 24060', 'Bus route'),
-    (5, 'The Edge',                          '321 Edge Way, Blacksburg, VA 24060',     'Bus route'),
-    (6, 'Terrace View',                      '413 Hunt Club Rd, Blacksburg, VA 24060', 'Bus route'),
-    (7, 'Collegiate Suites & Hunters Ridge', '1310 Henry Ln, Blacksburg, VA 24060',    'Bus route'),
-    (8, 'Pheasant Run',                      'Pheasant Run Dr, Blacksburg, VA 24060',  'Car needed');
+INSERT INTO complex (complex_id, name, address, commute, home_type) VALUES
+    (1, 'Turner NW',                         '208 Turner St NW, Blacksburg, VA 24060', 'Walk to campus', 'Apartment'),
+    (2, 'Tech Terrace',                      '301-307 Webb St, Blacksburg, VA 24060',  'Walk to campus', 'Apartment'),
+    (3, 'South Main 701',                    '701 S Main St, Blacksburg, VA 24060',    'Walk to campus', 'Apartment'),
+    (4, 'Foxridge',                          '750 Hethwood Blvd, Blacksburg, VA 24060', 'Bus route', 'Apartment'),
+    (5, 'The Edge',                          '321 Edge Way, Blacksburg, VA 24060',     'Bus route', 'Apartment'),
+    (6, 'Terrace View',                      '413 Hunt Club Rd, Blacksburg, VA 24060', 'Bus route', 'Apartment'),
+    (7, 'Collegiate Suites & Hunters Ridge', '1310 Henry Ln, Blacksburg, VA 24060',    'Bus route', 'Apartment'),
+    (8, 'Pheasant Run',                      'Pheasant Run Dr, Blacksburg, VA 24060',  'Car needed', 'Apartment'),
+    (9, 'Oak Manor Townhomes', '100 Huntington Ln, Blacksburg, VA 24060', 'Bus route', 'Townhouse'),
+    (10, 'Village at Toms Creek', 'Village Way, Blacksburg, VA 24060', 'Bus route', 'Townhouse'),
+    (11, 'Hethwood Townhomes', 'Wellesley Ct, Blacksburg, VA 24060', 'Bus route', 'Townhouse'),
+    (12, 'Windsor Hills', '200 Hampton Ct, Blacksburg, VA 24060', 'Bus route', 'Apartment'),
+    (13, 'Fourteen35', '1435 Toms Creek Rd, Blacksburg, VA 24060', 'Bus route', 'Apartment'),
+    (14, 'Stonegate', '500 Broce Dr, Blacksburg, VA 24060', 'Bus route', 'Apartment'),
+    (15, 'The Chase', '421-461 Roanoke St, Blacksburg, VA 24060', 'Walk to campus', 'Apartment'),
+    (16, 'Sturbridge Square', '201 Church St, Blacksburg, VA 24060', 'Walk to campus', 'Apartment'),
+    (17, 'Houses near downtown', 'Downtown Blacksburg, VA 24060', 'Walk to campus', 'House'),
+    (18, 'Murril Ln duplexes', 'Murril Ln, Blacksburg, VA 24060', 'Bus route', 'Duplex'),
+    (19, 'Prices Fork Rd houses', 'Prices Fork Rd, Blacksburg, VA 24060', 'Car needed', 'House');
 
 INSERT INTO amenity (amenity_id, name) VALUES
     (1, 'Pet-friendly'),
@@ -52,7 +64,31 @@ INSERT INTO floor_plan (floor_plan_id, complex_id, name, beds, baths, rent, desc
     (27, 8, '1x1',               1, 1.0,  700.00, 'Quiet one-bedroom. You will want a car.'),
     (28, 8, '2x1',               2, 1.0,  520.00, 'Two bedrooms sharing one bath. Pets allowed.'),
     (29, 8, '3x2',               3, 2.0,  480.00, 'Three-bedroom with a private parking spot each.'),
-    (30, 8, '4x2',               4, 2.0,  430.00, 'Four-bedroom, the cheapest per person in the Catalog.');
+    (30, 8, '4x2',               4, 2.0,  430.00, 'Four-bedroom, the cheapest apartment per person in the Catalog.'),
+    (31, 9, '4x3.5 Townhouse', 4, 3.5, 595.00, 'Three-level townhouse with a bath on every floor and a half bath by the kitchen.'),
+    (32, 9, '3x2.5 Townhouse', 3, 2.5, 620.00, 'Two-level townhouse with a deck. Washer and dryer included.'),
+    (33, 10, '3x2.5 Townhouse', 3, 2.5, 680.00, 'Newer townhouse with a garage spot. 12-month lease.'),
+    (34, 10, '4x3.5 End Unit', 4, 3.5, 650.00, 'End-unit townhouse with extra windows and a small yard.'),
+    (35, 11, '3x1.5 Townhouse', 3, 1.5, 520.00, 'Older townhouse with a fenced patio. Pets considered.'),
+    (36, 11, '4x2.5 Townhouse', 4, 2.5, 495.00, 'Four-bedroom townhouse with two parking spaces.'),
+    (37, 12, 'Studio', 1, 1.0, 825.00, 'Studio near shopping and Route 460.'),
+    (38, 12, '2x1', 2, 1.0, 610.00, 'Two bedrooms sharing one bath. Pool in summer.'),
+    (39, 12, '3x2', 3, 2.0, 540.00, 'Three-bedroom with a balcony.'),
+    (40, 13, '2x2', 2, 2.0, 720.00, 'Two private suites, furnished, on the Toms Creek bus line.'),
+    (41, 13, '4x4', 4, 4.0, 705.00, 'Four private suites, furnished, with a study lounge downstairs.'),
+    (42, 14, '2x2', 2, 2.0, 575.00, 'Two-bedroom with a dishwasher. Bus stop out front.'),
+    (43, 14, '3x2', 3, 2.0, 525.00, 'Three-bedroom with in-unit laundry.'),
+    (44, 15, '2x1', 2, 1.0, 690.00, 'Two-bedroom a short walk to downtown and the Drillfield.'),
+    (45, 15, '3x2', 3, 2.0, 650.00, 'Three-bedroom, walk to class.'),
+    (46, 16, '1x1', 1, 1.0, 950.00, 'One-bedroom three blocks from campus.'),
+    (47, 16, '2x1', 2, 1.0, 735.00, 'Two-bedroom three blocks from campus.'),
+    (48, 17, '4-bedroom house', 4, 2.0, 700.00, 'Whole house with a porch and a yard, rented to a group.'),
+    (49, 17, '5-bedroom house', 5, 2.0, 665.00, 'Big older house near downtown. Room for a group of five.'),
+    (50, 17, '6-bedroom house', 6, 3.0, 640.00, 'Six bedrooms over three floors. Off-street parking for three cars.'),
+    (51, 18, '3x2 Duplex side', 3, 2.0, 560.00, 'One side of a duplex with its own front door and driveway.'),
+    (52, 18, '2x1 Duplex side', 2, 1.0, 585.00, 'One side of a duplex with a shared backyard.'),
+    (53, 19, '3-bedroom house', 3, 2.0, 480.00, 'Quiet house outside town with a big yard. You will want a car.'),
+    (54, 19, '4-bedroom house', 4, 2.0, 445.00, 'Four-bedroom house with a garage, the cheapest house per person.');
 
 -- 1 Pet-friendly, 2 Furnished, 3 Utilities included, 4 In-unit laundry, 5 Parking
 INSERT INTO floor_plan_amenity (floor_plan_id, amenity_id) VALUES
@@ -66,7 +102,31 @@ INSERT INTO floor_plan_amenity (floor_plan_id, amenity_id) VALUES
     (19, 3), (19, 5), (20, 4), (20, 5), (21, 1), (21, 5), (22, 5),
     (23, 2), (23, 3), (23, 4), (23, 5), (24, 2), (24, 3), (24, 4), (24, 5),
     (25, 2), (25, 3), (25, 4), (25, 5), (26, 2), (26, 3), (26, 4), (26, 5),
-    (27, 1), (27, 5), (28, 1), (28, 5), (29, 1), (29, 5), (30, 1), (30, 5);
+    (27, 1), (27, 5), (28, 1), (28, 5), (29, 1), (29, 5), (30, 1), (30, 5),
+    (31, 4), (31, 5),
+    (32, 4), (32, 5),
+    (33, 4), (33, 5),
+    (34, 1), (34, 4), (34, 5),
+    (35, 1), (35, 5),
+    (36, 4), (36, 5),
+    (37, 3), (37, 5),
+    (38, 1), (38, 5),
+    (39, 1), (39, 5),
+    (40, 2), (40, 4), (40, 5),
+    (41, 2), (41, 3), (41, 4), (41, 5),
+    (42, 4), (42, 5),
+    (43, 4), (43, 5),
+    (44, 3),
+    (45, 3), (45, 4),
+    (46, 3),
+    (47, 3),
+    (48, 1), (48, 4), (48, 5),
+    (49, 4), (49, 5),
+    (50, 4), (50, 5),
+    (51, 1), (51, 4), (51, 5),
+    (52, 1), (52, 5),
+    (53, 1), (53, 5),
+    (54, 1), (54, 4), (54, 5);
 
 INSERT INTO student (student_id, display_name) VALUES
     (1, 'Alex'),

@@ -16,7 +16,8 @@ CREATE TABLE complex (
     complex_id INT AUTO_INCREMENT PRIMARY KEY,
     name       VARCHAR(100) NOT NULL,
     address    VARCHAR(200) NOT NULL,
-    commute    ENUM('Walk to campus', 'Bus route', 'Car needed') NOT NULL
+    commute    ENUM('Walk to campus', 'Bus route', 'Car needed') NOT NULL,
+    home_type  ENUM('Apartment', 'Townhouse', 'House', 'Duplex') NOT NULL DEFAULT 'Apartment'
 );
 
 -- One leasable layout at exactly one Complex. Rent is per person per month.

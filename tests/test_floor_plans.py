@@ -53,13 +53,13 @@ def test_adding_a_valid_floor_plan_with_amenities(client, db):
 def test_invalid_floor_plan_is_rejected_with_message(client, db, overrides, message):
     page = client.post("/floor-plans/new", data=form(**overrides)).get_data(as_text=True)
     assert message in page
-    assert plan_count(db) == 30
+    assert plan_count(db) == 54
 
 
 def test_boundaries_are_accepted(client, db):
     client.post("/floor-plans/new", data=form(name="A", beds="1", baths="1", rent="200"))
     client.post("/floor-plans/new", data=form(name="B", beds="6", baths="5.5", rent="2500.00"))
-    assert plan_count(db) == 32
+    assert plan_count(db) == 56
 
 
 def test_same_name_at_a_different_complex_is_accepted(client, db):

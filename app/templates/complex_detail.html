@@ -6,7 +6,7 @@
     <header class="screen-head">
         <div>
             <h1>{{ complex.name }}</h1>
-            <p class="lede">{{ complex.address }} · {{ commute_pill(complex.commute) }}</p>
+            <p class="lede">{{ complex.home_type }} · {{ complex.address }} · {{ commute_pill(complex.commute) }}</p>
         </div>
         <div class="head-actions">
             <a class="btn btn-quiet" href="{{ url_for('complex_edit', complex_id=complex.complex_id) }}">Edit</a>

@@ -248,6 +248,7 @@ def student_delete(student_id):
 # ---------------------------------------------------------------- Complexes
 
 COMMUTES = ('Walk to campus', 'Bus route', 'Car needed')
+HOME_TYPES = ('Apartment', 'Townhouse', 'House', 'Duplex')
 
 
 def validate_complex(form):
@@ -262,16 +263,18 @@ def validate_complex(form):
         errors.append("Addresses must be 200 characters or fewer.")
     if form['commute'] not in COMMUTES:
         errors.append("Please choose a Commute: Walk to campus, Bus route or Car needed.")
+    if form['home_type'] not in HOME_TYPES:
+        errors.append("Please choose a type: Apartment, Townhouse, House or Duplex.")
     return errors
 
 
 @app.route('/complexes')
 def complexes():
     rows = query(
-        "SELECT c.complex_id, c.name, c.address, c.commute, COUNT(f.floor_plan_id) AS plan_count,"
+        "SELECT c.complex_id, c.name, c.address, c.commute, c.home_type, COUNT(f.floor_plan_id) AS plan_count,"
         "       MIN(f.rent) AS from_rent"
         " FROM complex c LEFT JOIN floor_plan f ON f.complex_id = c.complex_id"
-        " GROUP BY c.complex_id, c.name, c.address, c.commute"
+        " GROUP BY c.complex_id, c.name, c.address, c.commute, c.home_type"
         " ORDER BY FIELD(c.commute, 'Walk to campus', 'Bus route', 'Car needed'), c.name"
     )
     plans = {}
@@ -288,24 +291,25 @@ def complex_detail(complex_id):
 
 
 def complex_form(cx=None):
-    form = {'name': cx['name'] if cx else '', 'address': cx['address'] if cx else '',
-            'commute': cx['commute'] if cx else ''}
+    fields = ('name', 'address', 'commute', 'home_type')
+    form = {k: cx[k] if cx else '' for k in fields}
     if request.method == 'POST':
-        form = {k: request.form.get(k, '').strip() for k in ('name', 'address', 'commute')}
+        form = {k: request.form.get(k, '').strip() for k in fields}
         errors = validate_complex(form)
         if not errors:
-            values = (form['name'], form['address'], form['commute'])
+            values = tuple(form[k] for k in fields)
             if cx:
-                execute("UPDATE complex SET name = %s, address = %s, commute = %s WHERE complex_id = %s",
-                        values + (cx['complex_id'],))
+                execute("UPDATE complex SET name = %s, address = %s, commute = %s, home_type = %s"
+                        " WHERE complex_id = %s", values + (cx['complex_id'],))
                 complex_id = cx['complex_id']
             else:
-                complex_id = execute("INSERT INTO complex (name, address, commute) VALUES (%s, %s, %s)", values)
+                complex_id = execute("INSERT INTO complex (name, address, commute, home_type)"
+                                     " VALUES (%s, %s, %s, %s)", values)
             flash(f"Saved {form['name']}.", 'success')
             return redirect(url_for('complex_detail', complex_id=complex_id))
         for e in errors:
             flash(e, 'error')
-    return render_template('complex_form.html', form=form, complex=cx, commutes=COMMUTES)
+    return render_template('complex_form.html', form=form, complex=cx, commutes=COMMUTES, home_types=HOME_TYPES)
 
 
 @app.route('/complexes/new', methods=['GET', 'POST'])
@@ -340,7 +344,7 @@ def complex_delete(complex_id):
 
 PLAN_COLUMNS = (
     "SELECT f.floor_plan_id, f.name, f.beds, f.baths, f.rent, f.description, f.complex_id,"
-    "       c.name AS complex_name, c.address, c.commute,"
+    "       c.name AS complex_name, c.address, c.commute, c.home_type,"
     "       GROUP_CONCAT(a.name ORDER BY a.amenity_id SEPARATOR ', ') AS amenities"
     " FROM floor_plan f"
     " JOIN complex c ON c.complex_id = f.complex_id"
@@ -348,7 +352,7 @@ PLAN_COLUMNS = (
     " LEFT JOIN amenity a ON a.amenity_id = fa.amenity_id"
 )
 PLAN_GROUP = (" GROUP BY f.floor_plan_id, f.name, f.beds, f.baths, f.rent, f.description, f.complex_id,"
-              " c.name, c.address, c.commute")
+              " c.name, c.address, c.commute, c.home_type")
 
 
 def all_amenities():
@@ -498,11 +502,13 @@ def read_deck_filters(source):
     valid = {a['amenity_id'] for a in all_amenities()}
     amenity = sorted({int(a) for a in source.getlist('amenity') if a.isdigit() and int(a) in valid})
     commute = source.get('commute', '')
+    home_type = source.get('home_type', '')
     max_rent = source.get('max_rent', '').strip()
     beds = source.get('beds', '').strip()
     return {
         'amenity': amenity,
         'commute': commute if commute in COMMUTES else '',
+        'home_type': home_type if home_type in HOME_TYPES else '',
         # Whole dollars only; anything else is ignored rather than refused.
         'max_rent': int(max_rent) if max_rent.isdigit() and int(max_rent) > 0 else None,
         'beds': int(beds) if beds.isdigit() and 1 <= int(beds) <= 6 else None,
@@ -530,6 +536,9 @@ def unswiped_plan_sql(student_id, filters):
     if filters.get('commute'):
         where.append(" c.commute = %s")
         args.append(filters['commute'])
+    if filters.get('home_type'):
+        where.append(" c.home_type = %s")
+        args.append(filters['home_type'])
     if filters.get('max_rent'):
         where.append(" f.rent <= %s")
         args.append(filters['max_rent'])
@@ -561,7 +570,7 @@ def deck():
                       " WHERE w.student_id = %s AND w.verdict = 'Like'" + PLAN_GROUP + " ORDER BY f.rent, c.name, f.name"
                       " LIMIT 3", (student_id,))
     return render_template('deck.html', plan=plan, filters=filters, filtered_out=filtered_out,
-                           amenities=all_amenities(), commutes=COMMUTES, progress=progress, top_likes=top_likes,
+                           amenities=all_amenities(), commutes=COMMUTES, home_types=HOME_TYPES, progress=progress, top_likes=top_likes,
                            liked_by_commute=liked_by_commute)
 
 

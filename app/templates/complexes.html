@@ -14,7 +14,7 @@
         <li class="complex-row">
             <a class="complex-main" href="{{ url_for('complex_detail', complex_id=c.complex_id) }}">
                 <span class="complex-name">{{ c.name }}</span>
-                <span class="tile-meta">{{ c.address }}</span>
+                <span class="tile-meta">{{ c.home_type }} · {{ c.address }}</span>
                 <span class="tile-meta">{{ commute_pill(c.commute) }}
                     <span data-plan-count="{{ c.plan_count }}">{{ c.plan_count }} plans{% if c.from_rent %} from <span class="money small">{{ c.from_rent|money }}</span>{% endif %}</span></span>
             </a>

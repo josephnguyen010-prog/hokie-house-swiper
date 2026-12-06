@@ -15,6 +15,13 @@
             <option value="{{ c }}" {% if form.commute == c %}selected{% endif %}>{{ c }}</option>
             {% endfor %}
         </select>
+        <label for="home_type">Type</label>
+        <select name="home_type" id="home_type" class="form-select">
+            <option value="" {% if form.home_type not in home_types %}selected{% endif %}>Choose a type</option>
+            {% for t in home_types %}
+            <option value="{{ t }}" {% if form.home_type == t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+        </select>
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Save</button>
             <a class="btn btn-quiet" href="{{ url_for('complex_detail', complex_id=complex.complex_id) if complex else url_for('complexes') }}">Cancel</a>

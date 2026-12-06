@@ -20,7 +20,7 @@
     </section>
 </aside>
 <div class="deck-main">
-    {% set n = filters.amenity|length + (1 if filters.commute else 0) + (1 if filters.max_rent else 0) + (1 if filters.beds else 0) %}
+    {% set n = filters.amenity|length + (1 if filters.commute else 0) + (1 if filters.home_type else 0) + (1 if filters.max_rent else 0) + (1 if filters.beds else 0) %}
     <div class="deck-bar">
     <details class="filters">
         <summary>Filters{% if n %} · {{ n }} on{% endif %}</summary>
@@ -36,6 +36,13 @@
                 <option value="" {% if not filters.commute %}selected{% endif %}>Any commute</option>
                 {% for c in commutes %}
                 <option value="{{ c }}" {% if filters.commute == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+            <label for="f-home-type">Type</label>
+            <select class="form-select" name="home_type" id="f-home-type">
+                <option value="" {% if not filters.home_type %}selected{% endif %}>Any type</option>
+                {% for t in home_types %}
+                <option value="{{ t }}" {% if filters.home_type == t %}selected{% endif %}>{{ t }}</option>
                 {% endfor %}
             </select>
             <div class="field-row">
@@ -70,7 +77,7 @@
         <span class="stamp stamp-pass" aria-hidden="true">Pass</span>
         {{ plan_art(plan) }}
         <div class="card-body">
-        <p class="plan-complex">{{ plan.complex_name }}</p>
+        <p class="plan-complex">{{ plan.home_type }} · {{ plan.complex_name }}</p>
         <h1 class="plan-name">{{ plan.name }}</h1>
         <p class="plan-rent"><span class="money">{{ plan.rent|money }}</span> <span class="per">/ person / month</span></p>
         <ul class="plan-facts">
@@ -91,6 +98,7 @@
             <input type="hidden" name="verdict" value="{{ verdict }}">
             {% for a in filters.amenity %}<input type="hidden" name="amenity" value="{{ a }}">{% endfor %}
             {% if filters.commute %}<input type="hidden" name="commute" value="{{ filters.commute }}">{% endif %}
+            {% if filters.home_type %}<input type="hidden" name="home_type" value="{{ filters.home_type }}">{% endif %}
             {% if filters.max_rent %}<input type="hidden" name="max_rent" value="{{ filters.max_rent }}">{% endif %}
             {% if filters.beds %}<input type="hidden" name="beds" value="{{ filters.beds }}">{% endif %}
             <button type="submit" class="btn btn-{{ verdict|lower }}">{{ verdict }}</button>

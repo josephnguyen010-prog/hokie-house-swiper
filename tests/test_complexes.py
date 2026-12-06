@@ -1,4 +1,5 @@
-VALID = {"name": "Maple Ridge", "address": "100 Maple Dr, Blacksburg, VA 24060", "commute": "Bus route"}
+VALID = {"name": "Maple Ridge", "address": "100 Maple Dr, Blacksburg, VA 24060", "commute": "Bus route",
+         "home_type": "Townhouse"}
 
 
 def form(**overrides):
@@ -49,7 +50,7 @@ def test_each_missing_field_has_its_own_message_and_values_are_kept(client, db):
     page = client.post("/complexes/new", data=form(address="")).get_data(as_text=True)
     assert 'value="Maple Ridge"' in page
     assert '<option value="Bus route" selected' in page
-    assert complex_count(db) == 8
+    assert complex_count(db) == 19
 
 
 def test_editing_a_complex(client, db):
@@ -67,14 +68,14 @@ def test_editing_applies_validation(client, db):
 def test_deleting_a_complex_with_floor_plans_is_refused(client, db):
     page = client.post("/complexes/4/delete", follow_redirects=True).get_data(as_text=True)
     assert "Remove its Floor plans first" in page
-    assert complex_count(db) == 8
+    assert complex_count(db) == 19
 
 
 def test_deleting_an_empty_complex_works(client, db):
     client.post("/complexes/new", data=VALID)
     cid = db("SELECT complex_id FROM complex WHERE name = 'Maple Ridge'")[0]["complex_id"]
     client.post(f"/complexes/{cid}/delete")
-    assert complex_count(db) == 8
+    assert complex_count(db) == 19
 
 
 def test_delete_asks_for_confirmation(client):

@@ -30,8 +30,14 @@ You need Docker and the course's MySQL container, listening on port **3309** (ro
    docker exec -i mysql mysql -uroot -pchange-me hokie_house_swiper < db/seed.sql
    ```
    (`mysql` is the name of the MySQL container; use yours if it differs.) This creates the `hokie_house_swiper`
-   database with 8 Complexes, 30 Floor plans, 5 Amenities and 3 Students whose Likes overlap. Running both files
-   again resets it to the demo data.
+   database with 19 places (apartments, townhouses, houses and duplexes), 54 Floor plans, 5 Amenities and 3
+   Students whose Likes overlap. Running both files again resets it to the demo data.
+
+   **Already set up from an earlier version?** Instead of resetting, run `db/upgrade-home-types.sql` once. It adds
+   the types and the new places and keeps your Students and Swipes:
+   ```bash
+   docker exec -i mysql mysql -uroot -pchange-me hokie_house_swiper < db/upgrade-home-types.sql
+   ```
 
 2. **Run the app (one command):**
    ```bash
@@ -60,10 +66,11 @@ The gesture itself was checked in a real browser at phone size.
 
 ## Using the app
 
-1. **Choose who's swiping** from the dropdown at the top, or add a Student under More, then Students.
+1. **Choose who's swiping** under More, then Settings, or add a Student under More, then Students. Settings
+   also has Light, Dark or System appearance.
 2. **Deck:** drag the card right to Like or left to Pass, or use the buttons (the arrow keys work too). A short drag
-   snaps back. Filters: Amenities (a plan must have every one you tick), Commute, maximum rent per person, and
-   number of bedrooms. They combine and stay set while you swipe. When you have seen everything, you can reset your
+   snaps back. Filters: Amenities (a plan must have every one you tick), Commute, type (Apartment, Townhouse,
+   House or Duplex), maximum rent per person, and number of bedrooms. They combine and stay set while you swipe. When you have seen everything, you can reset your
    Passes; your Likes stay.
 3. **Shortlist:** your Likes, cheapest first. Move one to your Passes, or undo it to send it back to the deck.
 4. **Match:** choose a roommate to see the Floor plans you both Liked, cheapest first, with addresses for touring.
