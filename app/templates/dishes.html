@@ -25,7 +25,7 @@
                             <td class="text-end text-nowrap">
                                 <a class="btn btn-sm btn-outline-dark" href="{{ url_for('dish_edit', dish_id=d.dish_id) }}">Edit</a>
                                 <form class="inline-form" method="post" action="{{ url_for('dish_delete', dish_id=d.dish_id) }}"
-                                      onsubmit="return confirm('Delete {{ d.name|e }}? Every Student\'s Swipe on it is deleted too.');">
+                                      onsubmit='return confirm({{ ("Delete " ~ d.name ~ "? Every Student’s Swipe on it is deleted too.")|tojson }});'>
                                     <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
                                 </form>
                             </td>

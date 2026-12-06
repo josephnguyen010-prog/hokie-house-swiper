@@ -14,7 +14,7 @@
                 <p>
                     <a class="btn btn-sm btn-outline-dark" href="{{ url_for('location_edit', location_id=location.location_id) }}">Edit</a>
                     <form class="inline-form" method="post" action="{{ url_for('location_delete', location_id=location.location_id) }}"
-                          onsubmit="return confirm('Delete {{ location.name|e }}?');">
+                          onsubmit='return confirm({{ ("Delete " ~ location.name ~ "?")|tojson }});'>
                         <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
                     </form>
                 </p>
