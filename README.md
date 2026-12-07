@@ -8,7 +8,7 @@ shows the Floor plans you and a roommate both Liked: the places worth touring to
 Built with Flask and MySQL for BIT 4444, through spec-driven development with an AI coding agent. It is phone-first:
 on a phone the main screens sit in a tab bar at the bottom, and on a laptop they move to a top bar.
 
-**Video:** _TODO: add the video link_
+**Video:** submitted on Canvas.
 
 **AI tool:** Claude Code with Claude Opus
 
