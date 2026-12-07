@@ -1,21 +1,9 @@
 # Decisions: where I overrode the agent
 
-The full questions and recommendations are in `docs/grill-transcript.md`.
+The full questions and recommendations are in [`docs/grill-transcript.md`](grill-transcript.md).
 
-## Q5 - Which places count
-
-- **Agent recommended:** on-campus VT Dining Services locations only.
-- **I decided:** campus plus downtown Blacksburg restaurants.
-- **Why:** It matters because you want people to have multiple options if they only narrow it down to a couple of options then the there won't be a lot of swiping.
-
-## Q16 - App name
-
-- **Agent recommended:** VT Eats.
-- **I decided:** Hokie Food Swiper.
-- **Why:** Because it sounds cooler.
-
-## H13 - App name (housing)
-
-- **Agent recommended:** Hokie Housing Swiper.
-- **I decided:** Hokie House Swiper.
-- **Why:** It just sounds better on the tongue.
+| Transcript line | Agent's recommendation | My decision | Reason |
+|---|---|---|---|
+| [Q5, line 45](https://github.com/josephnguyen010-prog/hokie-house-swiper/blob/main/docs/grill-transcript.md?plain=1#L45) (my answer: [line 245](https://github.com/josephnguyen010-prog/hokie-house-swiper/blob/main/docs/grill-transcript.md?plain=1#L245)) | On-campus VT Dining Services locations only. | Campus plus downtown Blacksburg restaurants. | It matters because you want people to have multiple options if they only narrow it down to a couple of options then the there won't be a lot of swiping. |
+| [Q16, line 202](https://github.com/josephnguyen010-prog/hokie-house-swiper/blob/main/docs/grill-transcript.md?plain=1#L202) (my answer: [line 222](https://github.com/josephnguyen010-prog/hokie-house-swiper/blob/main/docs/grill-transcript.md?plain=1#L222)) | VT Eats. | Hokie Food Swiper. | Because it sounds cooler. |
+| [H13, line 481](https://github.com/josephnguyen010-prog/hokie-house-swiper/blob/main/docs/grill-transcript.md?plain=1#L481) (my answer: [line 493](https://github.com/josephnguyen010-prog/hokie-house-swiper/blob/main/docs/grill-transcript.md?plain=1#L493)) | Hokie Housing Swiper. | Hokie House Swiper. | It just sounds better on the tongue. |

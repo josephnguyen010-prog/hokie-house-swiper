@@ -2,20 +2,8 @@
 
 Defects I caught in the agent's work, and how they were fixed.
 
-## 1. Floor plans had no labels
-
-- **What I caught:** The floor plans weren't labeled and just looked like squares
-- **Fix:** the floor plans are now drawn like real ones, with walls, doors, windows and furniture, and every room is labelled (Bedroom, Bath, Living, Kitchen and so on).
-- **Commit:** `5cd0510`
-
-## 2. Filters pushed the page down
-
-- **What I caught:** The filter moved everything down instead of being a dropdown
-- **Fix:** the filters now open as a dropdown panel over the deck, so nothing else moves. Clicking outside it or pressing Escape closes it.
-- **Commit:** `421e500`
-
-## 3. Like and Pass buttons had no animation
-
-- **What I caught:** The like and pass buttons didn't have any animation
-- **Fix:** pressing Like or Pass now slides the card off the same way a drag does, and the next card slides in from the other side, like a carousel.
-- **Commits:** `e218321`, then `e6e958c` (changed to a carousel)
+| Issue | What was wrong | How I caught it | Fix commit |
+|---|---|---|---|
+| [03 Floor plans](../issues/03-floor-plans.md) (drawings added in [`65a539b`](https://github.com/josephnguyen010-prog/hokie-house-swiper/commit/65a539b)) | The floor plans weren't labeled and just looked like squares | _TODO: in your own words_ | [`5cd0510`](https://github.com/josephnguyen010-prog/hokie-house-swiper/commit/5cd0510) |
+| [04 The deck](../issues/04-deck.md) | The filter moved everything down instead of being a dropdown | _TODO: in your own words_ | [`421e500`](https://github.com/josephnguyen010-prog/hokie-house-swiper/commit/421e500) |
+| [09 Drag to swipe](../issues/09-drag-to-swipe.md) | The like and pass buttons didn't have any animation | _TODO: in your own words_ | [`e218321`](https://github.com/josephnguyen010-prog/hokie-house-swiper/commit/e218321), then [`e6e958c`](https://github.com/josephnguyen010-prog/hokie-house-swiper/commit/e6e958c) |
