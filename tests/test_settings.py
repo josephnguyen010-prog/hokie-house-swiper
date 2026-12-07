@@ -1,4 +1,5 @@
 import re
+from conftest import choose_student
 
 
 def theme_of(page):
@@ -38,3 +39,28 @@ def test_an_unknown_appearance_is_refused(client):
     page = client.get("/settings").get_data(as_text=True)
     assert theme_of(page) == "dark"
     assert "Choose Light, Dark or System." in page
+
+
+def test_settings_offers_a_confirmed_reset_for_the_current_student(client):
+    choose_student(client, 2)
+    page = client.get("/settings").get_data(as_text=True)
+    assert 'action="/settings/reset"' in page and "confirm(" in page
+    assert "Reset my Likes and Passes" in page and "Jordan" in page
+
+
+def test_reset_clears_likes_and_passes_for_the_current_student_only(client, db):
+    choose_student(client, 1)
+    assert db("SELECT * FROM swipe WHERE student_id = 1")
+    others = db("SELECT * FROM swipe WHERE student_id <> 1 ORDER BY student_id, floor_plan_id")
+    resp = client.post("/settings/reset")
+    assert resp.status_code == 302 and resp.headers["Location"].endswith("/settings")
+    assert not db("SELECT * FROM swipe WHERE student_id = 1")
+    assert db("SELECT * FROM swipe WHERE student_id <> 1 ORDER BY student_id, floor_plan_id") == others
+    assert "Every Floor plan is back in the deck." in client.get("/settings").get_data(as_text=True)
+
+
+def test_reset_with_nothing_swiped_says_so(client):
+    choose_student(client, 1)
+    client.post("/settings/reset")
+    page = client.post("/settings/reset", follow_redirects=True).get_data(as_text=True)
+    assert "has no Likes or Passes to reset." in page

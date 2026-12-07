@@ -737,6 +737,21 @@ def reset_swipes():
     return redirect(url_for('deck'))
 
 
+@app.route('/settings/reset', methods=['POST'])
+@requires_student
+def settings_reset():
+    """Delete every Swipe the current Student has made, Likes and Passes, so the whole deck comes back."""
+    student = current_student()
+    swipes = query_one("SELECT COUNT(*) AS n FROM swipe WHERE student_id = %s", (student['student_id'],))['n']
+    if swipes:
+        execute("DELETE FROM swipe WHERE student_id = %s", (student['student_id'],))
+        flash(f"Started over: cleared {swipes} Swipes for {student['display_name']}. Every Floor plan is back in "
+              "the deck.", 'success')
+    else:
+        flash(f"{student['display_name']} has no Likes or Passes to reset.", 'info')
+    return redirect(url_for('settings'))
+
+
 # ---------------------------------------------------------------- Likes
 
 CHEAPEST_FIRST = " ORDER BY f.rent, c.name, f.name"

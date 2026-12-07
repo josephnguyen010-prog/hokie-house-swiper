@@ -23,5 +23,20 @@
             <noscript><button class="btn btn-quiet" type="submit">Save</button></noscript>
         </form>
     </section>
+
+    {% if current_student %}
+    <section class="card settings-card">
+        <form method="post" action="{{ url_for('settings_reset') }}"
+              onsubmit='return confirm({{ ("Clear all of " ~ current_student.display_name ~ "’s Likes and Passes? Every Floor plan goes back in the deck.")|tojson }});'>
+            <fieldset>
+                <legend>Start over</legend>
+                <p class="card-note">Clears all of {{ current_student.display_name }}'s Likes and Passes, so every Floor plan is back in the deck. Other Students' swipes stay.</p>
+                <div class="form-actions">
+                    <button class="btn btn-danger-quiet" type="submit">Reset my Likes and Passes</button>
+                </div>
+            </fieldset>
+        </form>
+    </section>
+    {% endif %}
 </div>
 {% endblock content %}
