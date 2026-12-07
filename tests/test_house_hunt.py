@@ -200,6 +200,46 @@ def test_the_last_one_out_closes_the_hunt(client, db):
     assert db("SELECT COUNT(*) AS n FROM house_hunt")[0]["n"] == 0
 
 
+def test_removing_another_member(client, db):
+    choose_student(client, 1)
+    page = client.post("/group/remove", data={"student_id": "3"}, follow_redirects=True).get_data(as_text=True)
+    assert "Removed Sam from The Hokie house." in page
+    assert {r["student_id"] for r in db("SELECT student_id FROM hunt_member")} == {1, 2}
+    assert db("SELECT COUNT(*) AS n FROM swipe WHERE student_id = 3")[0]["n"] > 0
+
+
+def test_each_other_member_has_a_remove_button_but_not_me(client):
+    choose_student(client, 1)
+    members = members_section(client.get("/group").get_data(as_text=True))
+    assert 'aria-label="Remove Jordan"' in members and 'aria-label="Remove Sam"' in members
+    assert 'aria-label="Remove Alex"' not in members
+
+
+def test_you_cannot_remove_yourself_or_an_outsider(client, db):
+    db("DELETE FROM hunt_member WHERE student_id = 3")
+    choose_student(client, 1)
+    for sid in ("1", "3"):
+        page = client.post("/group/remove", data={"student_id": sid}, follow_redirects=True).get_data(as_text=True)
+        assert "Please choose someone else in your House hunt." in page
+    assert {r["student_id"] for r in db("SELECT student_id FROM hunt_member")} == {1, 2}
+
+
+def test_deleting_the_hunt_for_everyone(client, db):
+    choose_student(client, 2)
+    page = client.post("/group/delete", follow_redirects=True).get_data(as_text=True)
+    assert "Deleted The Hokie house." in page
+    assert db("SELECT COUNT(*) AS n FROM house_hunt")[0]["n"] == 0
+    assert db("SELECT COUNT(*) AS n FROM hunt_member")[0]["n"] == 0
+    assert db("SELECT COUNT(*) AS n FROM swipe WHERE verdict = 'Like'")[0]["n"] > 0
+
+
+def test_without_a_hunt_there_is_nothing_to_delete(client, db):
+    db("DELETE FROM house_hunt")
+    choose_student(client, 1)
+    assert client.post("/group/delete").status_code == 404
+    assert client.post("/group/remove", data={"student_id": "2"}).status_code == 404
+
+
 def test_deleting_a_student_takes_them_out_of_the_hunt(client, db):
     db("DELETE FROM student WHERE student_id = 3")
     assert {r["student_id"] for r in db("SELECT student_id FROM hunt_member")} == {1, 2}

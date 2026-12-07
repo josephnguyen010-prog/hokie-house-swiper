@@ -64,7 +64,14 @@
                 <ul class="member-list">
                     {% for m in hunt.members %}
                     <li>{{ avatar(m) }}<span class="member-name">{{ m.display_name }}{% if m.student_id == current_student.student_id %} (you){% endif %}</span>
-                        <span class="member-meta">{{ 'Budget set' if m.max_rent is not none else 'No budget yet' }}</span></li>
+                        <span class="member-meta">{{ 'Budget set' if m.max_rent is not none else 'No budget yet' }}</span>
+                        {% if m.student_id != current_student.student_id %}
+                        <form method="post" action="{{ url_for('group_remove') }}" class="member-remove"
+                              onsubmit='return confirm({{ ("Remove " ~ m.display_name ~ " from " ~ hunt.name ~ "? Their Likes stay theirs.")|tojson }});'>
+                            <input type="hidden" name="student_id" value="{{ m.student_id }}">
+                            <button class="btn btn-text danger" type="submit" aria-label="Remove {{ m.display_name }}">Remove</button>
+                        </form>
+                        {% endif %}</li>
                     {% endfor %}
                 </ul>
                 {% if free %}
@@ -76,10 +83,16 @@
                     <button class="btn btn-quiet" type="submit">Add</button>
                 </form>
                 {% endif %}
-                <form method="post" action="{{ url_for('group_leave') }}"
-                      onsubmit='return confirm({{ ("Leave " ~ hunt.name ~ "? Your Likes stay yours.")|tojson }});'>
-                    <button class="btn btn-text" type="submit">Leave {{ hunt.name }}</button>
-                </form>
+                <div class="hunt-exit">
+                    <form method="post" action="{{ url_for('group_leave') }}"
+                          onsubmit='return confirm({{ ("Leave " ~ hunt.name ~ "? Your Likes stay yours.")|tojson }});'>
+                        <button class="btn btn-text" type="submit">Leave {{ hunt.name }}</button>
+                    </form>
+                    <form method="post" action="{{ url_for('group_delete') }}"
+                          onsubmit='return confirm({{ ("Delete " ~ hunt.name ~ " for everyone? Everyone keeps their Likes.")|tojson }});'>
+                        <button class="btn btn-text danger" type="submit">Delete {{ hunt.name }}</button>
+                    </form>
+                </div>
             </section>
         </aside>
     </div>

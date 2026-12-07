@@ -1044,6 +1044,38 @@ def group_leave():
     return redirect(url_for('group'))
 
 
+@app.route('/group/remove', methods=['POST'])
+@requires_student
+def group_remove():
+    """Take another member out of my House hunt; their Likes stay theirs."""
+    me = current_student()
+    hunt = my_hunt(me['student_id'])
+    if hunt is None:
+        abort(404)
+    sid = request.form.get('student_id', type=int)
+    member = next((m for m in hunt['members'] if m['student_id'] == sid), None)
+    if member is None or sid == me['student_id']:
+        flash("Please choose someone else in your House hunt.", 'error')
+        return redirect(url_for('group'))
+    execute("DELETE FROM hunt_member WHERE student_id = %s AND hunt_id = %s", (sid, hunt['hunt_id']))
+    flash(f"Removed {member['display_name']} from {hunt['name']}.", 'success')
+    return redirect(url_for('group'))
+
+
+@app.route('/group/delete', methods=['POST'])
+@requires_student
+def group_delete():
+    """Close my House hunt for everyone in it; every member's Likes stay theirs."""
+    hunt = my_hunt(current_student()['student_id'])
+    if hunt is None:
+        abort(404)
+    with transaction():
+        execute("DELETE FROM hunt_member WHERE hunt_id = %s", (hunt['hunt_id'],))
+        execute("DELETE FROM house_hunt WHERE hunt_id = %s", (hunt['hunt_id'],))
+    flash(f"Deleted {hunt['name']}.", 'success')
+    return redirect(url_for('group'))
+
+
 # ---------------------------------------------------------------- Floor plan drawings
 #
 # An architectural-style plan drawn from beds and baths. Bedrooms and baths line the top
