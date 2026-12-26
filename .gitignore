@@ -6,3 +6,6 @@ venv/
 .DS_Store
 __MACOSX/
 .pytest_cache/
+
+browser/dist/
+browser/node_modules/

@@ -120,6 +120,9 @@
     if (!forms[verdict]) return;
     forms[verdict].addEventListener("submit", function (e) {
       if (done) return;
+      // With reduced motion there is no slide to wait for. Let this submit through: a form
+      // can't be submitted again from inside its own submit event.
+      if (reduceMotion.matches) { done = true; return; }
       e.preventDefault();
       dx = (verdict === "Like" ? 1 : -1) * threshold();
       settle();

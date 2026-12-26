@@ -1,0 +1,7 @@
+{
+  "name": "hokie-house-swiper-browser",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "nunjucks": "3.2.4" }
+}
